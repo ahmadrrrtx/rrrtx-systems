@@ -7,7 +7,30 @@ export type ServiceDetail = {
   image: string;
 };
 
-export const serviceData: Record<string, Omit<ServiceDetail, "slug">> = {
+/**
+ * Catalog metadata for the statically authored services.
+ *
+ * `serviceData` is the canonical service catalog: every slug here owns a real
+ * route (`/services/<slug>` is statically generated), appears in navigation,
+ * and is listed in the sitemap. The extra fields below keep the catalog
+ * synchronized with the database contract (`services` table) so that:
+ *
+ *  - listings can supplement CMS rows that have not been created yet
+ *    (e.g. services introduced by an upgrade before the dashboard data
+ *    caught up) — see `getPublicServices` in `src/lib/queries.ts`;
+ *  - seed and data-sync tooling can create matching rows.
+ *
+ * `isPrimary` mirrors the homepage "What We Build" bento design. Editorial
+ * content (title/description) stays owned by the dashboard whenever a
+ * database row exists.
+ */
+export type ServiceCatalogEntry = Omit<ServiceDetail, "slug"> & {
+  iconName: string;
+  isPrimary: boolean;
+  sortOrder: number;
+};
+
+export const serviceData: Record<string, ServiceCatalogEntry> = {
   ecommerce: {
     title: "Custom Ecommerce",
     headline: "Stores That Sell. Not Just Look Good.",
@@ -23,6 +46,9 @@ export const serviceData: Record<string, Omit<ServiceDetail, "slug">> = {
       "Search-ready product and category architecture",
     ],
     image: "/assets/abstract-commerce-grid.webp",
+    iconName: "ShoppingCart",
+    isPrimary: true,
+    sortOrder: 1,
   },
   "ai-automation": {
     title: "AI Systems & Agents",
@@ -39,6 +65,27 @@ export const serviceData: Record<string, Omit<ServiceDetail, "slug">> = {
       "Full code ownership and auditability",
     ],
     image: "/assets/ai-agent-network.webp",
+    iconName: "Bot",
+    isPrimary: true,
+    sortOrder: 2,
+  },
+  "automation-workflow-engineering": {
+    title: "Automation & Workflow Engineering",
+    headline: "Your Systems, Talking To Each Other. Finally.",
+    description:
+      "We connect the tools your team already uses and remove the repetitive operational work between them. Make.com scenarios, n8n workflows, webhooks, API integrations, CRM workflows and scheduled syncs are engineered as one monitored pipeline — with retries, alerts and documentation, not fragile glue.",
+    features: [
+      "Make.com and n8n scenario design & rebuilds",
+      "Webhook and API integrations between your tools",
+      "CRM workflows and scheduled data syncs",
+      "Error handling, retries and alerting",
+      "Run logs and handover documentation",
+      "Infrastructure you control and own",
+    ],
+    image: "/assets/service-automation-workflow.webp",
+    iconName: "Workflow",
+    isPrimary: true,
+    sortOrder: 3,
   },
   "lead-generation": {
     title: "Lead Generation Systems",
@@ -55,21 +102,9 @@ export const serviceData: Record<string, Omit<ServiceDetail, "slug">> = {
       "Privacy-conscious data collection",
     ],
     image: "/assets/service-lead-generation.webp",
-  },
-  "automation-workflow-engineering": {
-    title: "Automation & Workflow Engineering",
-    headline: "Your Systems, Talking To Each Other. Finally.",
-    description:
-      "We connect the tools your team already uses and remove the repetitive operational work between them. Make.com scenarios, n8n workflows, webhooks, API integrations, CRM workflows and scheduled syncs are engineered as one monitored pipeline — with retries, alerts and documentation, not fragile glue.",
-    features: [
-      "Make.com and n8n scenario design & rebuilds",
-      "Webhook and API integrations between your tools",
-      "CRM workflows and scheduled data syncs",
-      "Error handling, retries and alerting",
-      "Run logs and handover documentation",
-      "Infrastructure you control and own",
-    ],
-    image: "/assets/service-automation-workflow.webp",
+    iconName: "Target",
+    isPrimary: true,
+    sortOrder: 4,
   },
   "graphic-design": {
     title: "Graphic & Brand Design",
@@ -85,6 +120,9 @@ export const serviceData: Record<string, Omit<ServiceDetail, "slug">> = {
       "Consistent handoff into the web build",
     ],
     image: "/assets/service-graphic-design.webp",
+    iconName: "Palette",
+    isPrimary: true,
+    sortOrder: 5,
   },
   rebuilds: {
     title: "Conversion Engineering & Website Rebuilds",
@@ -101,6 +139,9 @@ export const serviceData: Record<string, Omit<ServiceDetail, "slug">> = {
       "SEO and structured-data remediation",
     ],
     image: "/assets/service-rebuilds.webp",
+    iconName: "RefreshCw",
+    isPrimary: true,
+    sortOrder: 6,
   },
   chatbots: {
     title: "Chatbots & AI Assistants",
@@ -117,6 +158,9 @@ export const serviceData: Record<string, Omit<ServiceDetail, "slug">> = {
       "Privacy, retention, and quality controls",
     ],
     image: "/assets/service-chatbots.webp",
+    iconName: "MessageSquare",
+    isPrimary: false,
+    sortOrder: 7,
   },
   seo: {
     title: "SEO & AEO",
@@ -133,8 +177,26 @@ export const serviceData: Record<string, Omit<ServiceDetail, "slug">> = {
       "Search Console and conversion reporting",
     ],
     image: "/assets/service-seo.webp",
+    iconName: "Search",
+    isPrimary: true,
+    sortOrder: 8,
   },
 };
+
+/**
+ * Legacy seed values for services created before the 2.0 catalog existed.
+ * Used only by data-sync tooling to detect untouched legacy rows (safe to
+ * refresh) versus dashboard-edited rows (must be preserved).
+ */
+export const legacySeedTitles: Record<string, string> = {
+  ecommerce: "Custom Ecommerce",
+  "ai-automation": "AI Automations & Agents",
+  "lead-generation": "Lead Generation Systems",
+  rebuilds: "Website Rebuilds & Conversion Upgrades",
+  chatbots: "Chatbots & AI Assistants",
+  seo: "SEO & AEO",
+};
+
 
 export function mergeServiceDetail(
   slug: string,

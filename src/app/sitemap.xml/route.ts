@@ -47,6 +47,11 @@ export async function GET() {
     "/about",
     "/blog",
     "/resources",
+    // Static tools introduced with the 2.0 resource library. They are
+    // indexable pages linked from navigation, so they must be discoverable
+    // here alongside the downloadable-resource library itself.
+    "/resources/automation-readiness-check",
+    "/resources/ai-opportunity-mapper",
     "/open-source",
     "/audit",
     "/roi",
@@ -54,6 +59,7 @@ export async function GET() {
     "/faq",
     "/partners",
     "/partners/apply",
+    "/stack",
     // Legal pages are indexable so they can be found when needed, but they are
     // listed after the marketing routes rather than treated as primary content.
     "/privacy",

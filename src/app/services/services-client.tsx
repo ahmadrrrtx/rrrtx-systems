@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, ShoppingCart, Bot, Target, RefreshCw, MessageSquare, Search, type LucideIcon } from "lucide-react";
+import { ArrowRight, ShoppingCart, Bot, Target, RefreshCw, MessageSquare, Search, Workflow, Palette, type LucideIcon } from "lucide-react";
 import { getIcon } from "@/lib/icon-map";
 
 type ServiceItem = {
@@ -24,10 +24,17 @@ const allServices: ServiceItem[] = [
   },
   {
     icon: Bot,
-    title: "AI Automations & Agents",
-    description: "Custom agents that monitor, classify, summarize, and act on real business data. Running on your infrastructure.",
+    title: "AI Systems & Agents",
+    description: "AI systems that monitor, classify, summarize, and act on real business data — with guardrails, monitoring, and infrastructure you control.",
     href: "/services/ai-automation",
     tags: ["Python", "Local LLMs", "Slack", "APIs"],
+  },
+  {
+    icon: Workflow,
+    title: "Automation & Workflow Engineering",
+    description: "Make.com, n8n, webhooks, and API integrations engineered as one monitored pipeline — with retries, alerts, and documentation.",
+    href: "/services/automation-workflow-engineering",
+    tags: ["Make.com", "n8n", "Webhooks", "CRM Sync"],
   },
   {
     icon: Target,
@@ -37,9 +44,16 @@ const allServices: ServiceItem[] = [
     tags: ["Forms", "CRM", "Scoring", "Email"],
   },
   {
+    icon: Palette,
+    title: "Graphic & Brand Design",
+    description: "Brand identity, social creatives, campaign assets, and presentation design — produced with engineering discipline, on brand and on time.",
+    href: "/services/graphic-design",
+    tags: ["Identity", "Social", "Campaigns", "Templates"],
+  },
+  {
     icon: RefreshCw,
-    title: "Website Rebuilds & Conversion Upgrades",
-    description: "Audit, rebuild, and optimize — turning dead traffic into qualified leads and sales.",
+    title: "Conversion Engineering & Website Rebuilds",
+    description: "Audit, rebuild, and optimize — turning dead traffic into qualified leads and sales without losing what already works.",
     href: "/services/rebuilds",
     tags: ["CRO", "A/B Testing", "Performance", "SEO"],
   },
@@ -101,9 +115,9 @@ export function ServicesPageClient({ items }: { items?: ServiceItem[] }) {
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 mb-6">
                     <Icon className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors">
+                  <h2 className="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors">
                     {service.title}
-                  </h3>
+                  </h2>
                   <p className="text-sm text-slate-400 leading-relaxed mb-6">
                     {service.description}
                   </p>

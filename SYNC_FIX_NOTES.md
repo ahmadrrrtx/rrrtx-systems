@@ -3,6 +3,51 @@
 This document explains the fixes applied so that everything added in the admin
 dashboard appears on the public website automatically and safely.
 
+## Catalog synchronization after the 2.0 upgrade (latest)
+
+**What was broken.** The RRRTX 2.0 upgrade redefined the service catalog in
+code — two new services (`automation-workflow-engineering`,
+`graphic-design`), renamed titles (`AI Systems & Agents`,
+`Conversion Engineering & Website Rebuilds`), and a new homepage "primary"
+set — but databases seeded before the upgrade still held the pre-2.0 rows.
+Because public listings prefer database rows whenever any exist, the live
+site showed the stale catalog: `/services` omitted both new services, the
+homepage "What We Build" bento collapsed to three cards, and service detail
+pages carried titles that no longer matched navigation. The two new tools
+(`/resources/automation-readiness-check`, `/resources/ai-opportunity-mapper`)
+and the new `/stack` page were also missing from `sitemap.xml`, and the
+navbar Tools dropdown omitted the two new tools.
+
+**What was fixed.**
+
+- `getPublicServices` (`src/lib/queries.ts`) now supplements the database
+  result with the statically authored catalog: every `serviceData` slug
+  without a database row is still listed (its route exists, it is in
+  navigation, and it is in the sitemap). A database row always wins once it
+  exists, including its `isActive` deactivation state. During a database
+  outage the full static catalog is served instead of an empty list.
+- `src/lib/service-data.ts` now carries the catalog metadata (`iconName`,
+  `isPrimary`, `sortOrder`) plus the legacy seed titles, so listings, seed,
+  and sync tooling share one canonical definition.
+- The homepage passes each service's `slug` to `ServicesGrid`, so bento card
+  designs match by slug instead of by array position.
+- `src/lib/seed.ts` seeds the full 8-service 2.0 catalog (new services,
+  current titles, primary flags, sort order).
+- `scripts/sync-service-catalog.ts` synchronizes an existing database
+  (production included) with the catalog: inserts missing services, repairs
+  stale titles/icons/primary flags/sort order, and preserves every
+  dashboard-edited value. Idempotent; never deletes; never reactivates
+  services an admin deactivated. See DEPLOYMENT_GUIDE.md for the runbook.
+- `sitemap.xml` now lists `/stack`, `/resources/automation-readiness-check`,
+  and `/resources/ai-opportunity-mapper`.
+- The navbar Tools dropdown includes both new static tools (desktop and
+  mobile share the same link source).
+- `route-existence.ts` consults the database even for statically authored
+  service slugs so a deactivated service returns a real 404 instead of a
+  streamed soft 404.
+
+## Earlier fixes (historical)
+
 ## What was broken
 
 1. **Production build was failing.** The homepage (`/`) read the `testimonials`

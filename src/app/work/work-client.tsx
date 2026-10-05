@@ -113,9 +113,9 @@ export function WorkPageClient({ items }: { items?: WorkItem[] }) {
                     </span>
                     <span className="text-[10px] text-slate-500">{project.client}</span>
                   </div>
-                  <h3 className="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">
+                  <h2 className="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">
                     {project.title}
-                  </h3>
+                  </h2>
                   <p className="text-sm text-slate-400 leading-relaxed mb-4">
                     {project.description}
                   </p>

@@ -80,7 +80,7 @@ export function AboutPageClient() {
                 <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 mb-4">
                   <value.icon className="w-4 h-4 text-cyan-400" />
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">{value.title}</h3>
+                <h2 className="text-lg font-bold text-white mb-2">{value.title}</h2>
                 <p className="text-sm text-slate-400 leading-relaxed">{value.description}</p>
               </motion.div>
             ))}

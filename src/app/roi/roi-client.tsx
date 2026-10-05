@@ -78,7 +78,7 @@ export default function ROICalculatorClient() {
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* Input Form Column */}
             <div className="lg:col-span-5 p-6 rounded-2xl bg-slate-950/40 border border-slate-800/60 space-y-4">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2 border-b border-slate-900 pb-2">Enter Your Metrics</h3>
+              <h2 className="text-sm font-bold text-white uppercase tracking-wider mb-2 border-b border-slate-900 pb-2">Enter Your Metrics</h2>
               <form onSubmit={handleCalculate} className="space-y-4">
                 <div>
                   <label htmlFor="roi-leads" className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Monthly Traffic / Leads</label>
@@ -203,7 +203,7 @@ export default function ROICalculatorClient() {
                     className="p-8 rounded-2xl border border-dashed border-slate-800 text-center py-20 bg-slate-950/10"
                   >
                     <HelpCircle className="w-10 h-10 text-slate-600 mx-auto mb-4" />
-                    <h3 className="text-lg font-bold text-slate-300">Formulas Ready to Calculate</h3>
+                    <h2 className="text-lg font-bold text-slate-300">Formulas Ready to Calculate</h2>
                     <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 leading-relaxed">
                       Enter your current monthly traffic, order rates, and operational manual costs in the left panel to calculate your annual savings and revenue uplift.
                     </p>

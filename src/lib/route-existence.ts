@@ -28,18 +28,23 @@ import { posts, projects, partnerDocuments, services } from "./schema";
 import { serviceData } from "./service-data";
 
 export async function serviceSlugExists(slug: string): Promise<boolean | null> {
-  // Statically authored services never need a database round trip.
-  if (serviceData[slug]) return true;
   try {
+    // A database row is authoritative even for statically authored services:
+    // an admin-deactivated service must receive a real 404 here, otherwise the
+    // page's own notFound() would stream inside a 200 (soft 404).
     const rows = await db
-      .select({ id: services.id })
+      .select({ id: services.id, isActive: services.isActive })
       .from(services)
-      .where(and(eq(services.slug, slug), eq(services.isActive, true)))
+      .where(eq(services.slug, slug))
       .limit(1);
-    return rows.length > 0;
+    if (rows.length > 0) return rows[0].isActive;
+    // No row: statically authored services still own real routes.
+    return Boolean(serviceData[slug]);
   } catch (error) {
     console.error("proxy serviceSlugExists failed:", error);
-    return null;
+    // Database unavailable: allow statically authored services through so an
+    // outage cannot take canonical routes offline.
+    return serviceData[slug] ? true : null;
   }
 }
 

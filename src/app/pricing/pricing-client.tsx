@@ -125,7 +125,7 @@ export function PricingPageClient({ items }: { items?: Tier[] }) {
                 )}
 
                 <div className="mb-6">
-                  <h3 className="text-lg font-bold text-white mb-1">{tier.name}</h3>
+                  <h2 className="text-lg font-bold text-white mb-1">{tier.name}</h2>
                   <p className="text-sm text-slate-400">{tier.description}</p>
                 </div>
 

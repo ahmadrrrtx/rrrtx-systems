@@ -70,6 +70,7 @@ export default async function Home() {
     title: service.title,
     description: service.shortDescription || service.fullDescription || "",
     href: `/services/${service.slug}`,
+    slug: service.slug,
     iconName: service.iconName,
   }));
 

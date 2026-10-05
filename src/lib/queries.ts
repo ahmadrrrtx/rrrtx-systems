@@ -2,6 +2,7 @@ import { cache } from "react";
 import { db } from "./db";
 import { services, projects, pricingTiers, testimonials, teamMembers, contentPages, posts, siteSettings, resources } from "./schema";
 import { eq, and, asc, desc, lte } from "drizzle-orm";
+import { serviceData, type ServiceCatalogEntry } from "./service-data";
 
 /**
  * Safe, server-side data fetchers for the PUBLIC site.
@@ -20,18 +21,62 @@ export type DbPricingTier = typeof pricingTiers.$inferSelect;
 export type DbTestimonial = typeof testimonials.$inferSelect;
 export type DbTeamMember = typeof teamMembers.$inferSelect;
 
+/**
+ * Rows for statically authored services that have no database row yet.
+ *
+ * Every slug in `serviceData` owns a real, statically generated route
+ * (`/services/<slug>`), appears in navigation, and is listed in the sitemap.
+ * When the CMS has not caught up with the catalog (for example a service
+ * introduced by an upgrade, before its dashboard row was created), the public
+ * listings must still show it — otherwise navigation, sitemap, and search
+ * point at pages the service index silently omits. A database row always
+ * wins once it exists (including its `isActive` deactivation state).
+ */
+function supplementalServiceRows(existingSlugs: Set<string>): DbService[] {
+  return Object.entries(serviceData)
+    .filter(([slug]) => !existingSlugs.has(slug))
+    .map(([slug, entry], index) => catalogRow(slug, entry, index));
+}
+
+function catalogRow(slug: string, entry: ServiceCatalogEntry, index: number): DbService {
+  return {
+    id: -1 - index,
+    slug,
+    title: entry.title,
+    shortDescription: entry.headline,
+    fullDescription: entry.description,
+    iconName: entry.iconName,
+    isPrimary: entry.isPrimary,
+    isAddon: false,
+    sortOrder: entry.sortOrder,
+    isActive: true,
+    // Invalid on purpose: consumers fall back to their static lastmod date
+    // for catalog rows (see toDateString in the sitemap).
+    createdAt: new Date(NaN),
+  };
+}
+
 export async function getPublicServices(opts?: { primaryOnly?: boolean }): Promise<DbService[]> {
+  let allRows: DbService[] = [];
   try {
-    const rows = await db
+    allRows = await db
       .select()
       .from(services)
-      .where(eq(services.isActive, true))
       .orderBy(asc(services.sortOrder));
-    return opts?.primaryOnly ? rows.filter((s) => s.isPrimary) : rows;
   } catch (error) {
     console.error("getPublicServices error:", error);
-    return [];
+    // Database unavailable: degrade to the full static catalog instead of an
+    // empty list, so public listings keep their content during an outage.
+    const fallbackRows = Object.entries(serviceData).map(([slug, entry], index) => catalogRow(slug, entry, index));
+    return opts?.primaryOnly ? fallbackRows.filter((s) => s.isPrimary) : fallbackRows;
   }
+  const rows = allRows.filter((row) => row.isActive);
+  // A slug with ANY database row (active or deactivated) is CMS-managed: the
+  // row wins, and a deactivated service must stay hidden instead of being
+  // resurrected by the static catalog.
+  const dbSlugs = new Set(allRows.map((row) => row.slug));
+  const merged = [...rows, ...supplementalServiceRows(dbSlugs)];
+  return opts?.primaryOnly ? merged.filter((s) => s.isPrimary) : merged;
 }
 
 export async function getServiceBySlug(slug: string): Promise<DbService | null> {

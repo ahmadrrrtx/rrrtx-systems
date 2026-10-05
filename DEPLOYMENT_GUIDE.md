@@ -26,6 +26,18 @@ Optional lead notification variables are `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, 
 
 This release does not require a production schema migration.
 
+One **data** synchronization is recommended (idempotent, never destructive): the 2.0 upgrade redefined the service catalog in code, and databases seeded before the upgrade still carry the pre-2.0 service rows (old titles, old primary flags, and no rows for `automation-workflow-engineering` / `graphic-design`). The public site renders the correct catalog either way — listings supplement missing rows from the static catalog — but running the sync makes the dashboard manage the same catalog the site presents:
+
+```bash
+# Preview the exact changes first:
+TURSO_DATABASE_URL="libsql://…" TURSO_AUTH_TOKEN="…" npx tsx scripts/sync-service-catalog.ts --dry-run
+
+# Apply (after the usual Turso backup):
+TURSO_DATABASE_URL="libsql://…" TURSO_AUTH_TOKEN="…" npx tsx scripts/sync-service-catalog.ts
+```
+
+The script inserts missing canonical services, repairs stale titles/icons/primary flags/sort order, preserves any dashboard-edited values, never deletes rows, never reactivates services an admin deactivated, and never touches `full_description`.
+
 Never recreate or reset the Turso database. Do not use `drizzle-kit push` against production as part of a normal Vercel build. Future schema changes must use an additive expand–migrate–contract sequence and a tested backup.
 
 ## Deployment sequence

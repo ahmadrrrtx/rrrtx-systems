@@ -140,7 +140,7 @@ export function ResourcesClient({ initialItems }: { initialItems: Resource[] }) 
         {filteredItems.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-slate-800/80 rounded-2xl max-w-md mx-auto">
             <FileText className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-            <h3 className="text-sm font-bold text-slate-300">No Resources Found</h3>
+            <h2 className="text-sm font-bold text-slate-300">No Resources Found</h2>
             <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
               Our engineering team is actively preparing custom checklists. Check back soon!
             </p>
@@ -179,9 +179,9 @@ export function ResourcesClient({ initialItems }: { initialItems: Resource[] }) 
                 {/* Info Content */}
                 <div className="flex flex-1 flex-col justify-between space-y-5 p-6">
                   <div>
-                    <h3 className="line-clamp-2 text-lg font-bold tracking-[-0.015em] text-white transition-colors duration-300 group-hover/resource:text-cyan-300">
+                    <h2 className="line-clamp-2 text-lg font-bold tracking-[-0.015em] text-white transition-colors duration-300 group-hover/resource:text-cyan-300">
                       {res.title}
-                    </h3>
+                    </h2>
                     <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider block mt-1">
                       Category: {res.category}
                     </span>

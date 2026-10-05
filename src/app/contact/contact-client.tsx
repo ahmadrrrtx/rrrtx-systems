@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Send, CheckCircle, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { trackEvent } from "@/components/AnalyticsClient";
+import { whatsappLink, WHATSAPP_DISPLAY } from "@/lib/site-config";
 
 const services = [
   "Custom Ecommerce",
@@ -84,6 +85,17 @@ export function ContactPageClient() {
             </h1>
             <p className="text-slate-400 max-w-xl mx-auto">
               Tell us what you&apos;re building. We&apos;ll review the details and respond with a clear next step.
+            </p>
+            <p className="text-slate-400 text-sm mt-3">
+              Faster to message? WhatsApp us at{" "}
+              <a
+                href={whatsappLink("Assalam o Alaikum! I want to discuss a project with RRRTX Systems.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
+              >
+                {WHATSAPP_DISPLAY}
+              </a>
             </p>
           </motion.div>
 

@@ -1,9 +1,10 @@
 import { cache } from "react";
 import { db } from "./db";
 import { services, projects, pricingTiers, testimonials, teamMembers, contentPages, posts, siteSettings, resources } from "./schema";
-import { eq, and, asc, desc, lte } from "drizzle-orm";
+import { eq, and, asc, desc } from "drizzle-orm";
 import { serviceData, type ServiceCatalogEntry } from "./service-data";
 import { catalogProjectRows, supplementalProjectRows } from "./project-data";
+import { catalogPostRows, supplementalPostRows, postCatalog } from "./post-data";
 
 /**
  * Safe, server-side data fetchers for the PUBLIC site.
@@ -224,29 +225,41 @@ export async function getPublicTeam(): Promise<DbTeamMember[]> {
 export type DbPost = typeof posts.$inferSelect;
 
 export async function getPublicPosts(): Promise<DbPost[]> {
+  // Same merge model as services and projects: database rows win, statically
+  // authored posts supplement missing slugs, a database outage falls back to
+  // the static catalog.
   try {
-    return await db
-      .select()
-      .from(posts)
-      .where(and(eq(posts.status, "published"), lte(posts.publishedAt, new Date())))
-      .orderBy(desc(posts.publishedAt));
+    const allRows = await db.select().from(posts).orderBy(desc(posts.publishedAt));
+    const now = new Date();
+    const published = allRows.filter((row) => row.status === "published" && row.publishedAt && row.publishedAt <= now);
+    const existingSlugs = new Set(allRows.map((row) => row.slug));
+    return [...published, ...supplementalPostRows(existingSlugs)].sort(
+      (a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0)
+    );
   } catch (error) {
     console.error("getPublicPosts error:", error);
-    return [];
+    return catalogPostRows();
   }
 }
 
 export const getPostBySlug = cache(async function getPostBySlug(slug: string): Promise<DbPost | null> {
   try {
+    // Any-status lookup: a draft row suppresses the statically authored post
+    // (unpublishing from the dashboard must produce a real 404), while no row
+    // at all falls through to the static catalog.
     const rows = await db
       .select()
       .from(posts)
-      .where(and(eq(posts.slug, slug), eq(posts.status, "published"), lte(posts.publishedAt, new Date())))
+      .where(eq(posts.slug, slug))
       .limit(1);
-    return rows[0] || null;
+    if (rows[0]) {
+      if (rows[0].status !== "published" || !rows[0].publishedAt || rows[0].publishedAt > new Date()) return null;
+      return rows[0];
+    }
+    return postCatalog[slug] || null;
   } catch (error) {
     console.error("getPostBySlug error:", error);
-    return null;
+    return postCatalog[slug] || null;
   }
 });
 

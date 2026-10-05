@@ -8,6 +8,7 @@ import {
   projectSlugExists,
   serviceSlugExists,
 } from "@/lib/route-existence";
+import { serviceAreaCity } from "@/lib/location-data";
 
 /**
  * Proxied dynamic routes.
@@ -63,6 +64,15 @@ async function checkContentExists(request: NextRequest): Promise<NextResponse | 
     const slug = segmentAfter(pathname, "/blog/");
     if (!slug || pathname !== `/blog/${slug}`) return null;
     if ((await postSlugExists(slug)) === false) return notFound(request);
+    return null;
+  }
+
+  if (pathname.startsWith("/locations/")) {
+    const slug = segmentAfter(pathname, "/locations/");
+    if (!slug || pathname !== `/locations/${slug}`) return null;
+    // Statically authored service-area pages: no database involvement, the
+    // static catalog is authoritative.
+    if (!serviceAreaCity(slug)) return notFound(request);
     return null;
   }
 
@@ -132,6 +142,7 @@ export const config = {
     "/services/:slug",
     "/work/:slug",
     "/blog/:slug",
+    "/locations/:slug",
     "/verify/:id",
   ],
 };

@@ -6,9 +6,9 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = createMetadata({
-  title: "AI Opportunity Mapper",
+  title: "Free AI Opportunity Mapper — Find Automation Opportunities in Your Business",
   description:
-    "Pick the function and the bottleneck — get a concrete automation pattern, the system components involved, and a sensible first step.",
+    "Free tool, no signup: pick a business function and its bottleneck and get a concrete AI automation pattern, the components involved, and a sensible first step.",
   path: "/resources/ai-opportunity-mapper",
 });
 

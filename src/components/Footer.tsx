@@ -109,6 +109,9 @@ export async function Footer() {
                   <Link prefetch={false} href={link.href} className="footer-link text-sm text-slate-400">{link.label}</Link>
                 </li>
               ))}
+              <li>
+                <Link prefetch={false} href="/locations" className="footer-link text-sm text-slate-400">Service Areas</Link>
+              </li>
             </ul>
           </nav>
 

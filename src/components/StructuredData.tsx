@@ -1,5 +1,6 @@
 import { JsonLd } from "./JsonLd";
-import { SITE_NAME, SITE_URL } from "@/lib/site-config";
+import { SITE_NAME, SITE_URL, WHATSAPP_TEL } from "@/lib/site-config";
+import { SERVICE_AREA_CITIES } from "@/lib/location-data";
 
 export function StructuredData() {
   const data = {
@@ -26,10 +27,20 @@ export function StructuredData() {
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "sales",
-          availableLanguage: ["English"],
+          telephone: WHATSAPP_TEL,
+          availableLanguage: ["English", "Urdu"],
           url: `${SITE_URL}/contact`,
         },
-        areaServed: "Worldwide",
+        // Local service cities (Punjab, Pakistan) alongside worldwide delivery —
+        // keeps Name/Phone consistency with the Google Business Profile.
+        areaServed: [
+          "Worldwide",
+          ...SERVICE_AREA_CITIES.map((city) => ({
+            "@type": "City",
+            name: `${city.name}, Punjab, Pakistan`,
+            sameAs: `${SITE_URL}/locations/${city.slug}`,
+          })),
+        ],
       },
       {
         "@type": "WebSite",

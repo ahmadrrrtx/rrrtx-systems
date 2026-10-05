@@ -22,11 +22,12 @@
  * streaming behaviour instead of taking the route offline.
  */
 
-import { and, eq, lte } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "./db";
 import { posts, projects, partnerDocuments, services } from "./schema";
 import { serviceData } from "./service-data";
 import { projectCatalog } from "./project-data";
+import { postCatalog } from "./post-data";
 
 export async function serviceSlugExists(slug: string): Promise<boolean | null> {
   try {
@@ -84,15 +85,17 @@ export async function projectSlugExists(slug: string): Promise<boolean | null> {
 export async function postSlugExists(slug: string): Promise<boolean | null> {
   try {
     const rows = await db
-      .select({ id: posts.id })
+      .select({ id: posts.id, status: posts.status, publishedAt: posts.publishedAt })
       .from(posts)
-      .where(
-        and(eq(posts.slug, slug), eq(posts.status, "published"), lte(posts.publishedAt, new Date()))
-      )
+      .where(eq(posts.slug, slug))
       .limit(1);
-    return rows.length > 0;
+    if (rows.length > 0) {
+      return rows[0].status === "published" && rows[0].publishedAt !== null && rows[0].publishedAt <= new Date();
+    }
+    // No row: statically authored posts still own real routes.
+    return Boolean(postCatalog[slug]);
   } catch (error) {
     console.error("proxy postSlugExists failed:", error);
-    return null;
+    return postCatalog[slug] ? true : null;
   }
 }

@@ -6,9 +6,9 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = createMetadata({
-  title: "Automation Readiness Check",
+  title: "Free Automation Readiness Check — Score Your Business in 2 Minutes",
   description:
-    "Answer eight quick questions about your workflows and see how ready your business is for automation — and which systems to build first.",
+    "Free tool, no signup: answer eight quick questions about your workflows and see how automation-ready your business is — and which systems to build first.",
   path: "/resources/automation-readiness-check",
 });
 

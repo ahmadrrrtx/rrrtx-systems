@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPublicProjects, getPublicPosts, getPublicServices } from "@/lib/queries";
 import { SITE_URL } from "@/lib/site-config";
 import { serviceData } from "@/lib/service-data";
+import { SERVICE_AREA_CITIES } from "@/lib/location-data";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,10 @@ export async function GET() {
     // here alongside the downloadable-resource library itself.
     "/resources/automation-readiness-check",
     "/resources/ai-opportunity-mapper",
+    // Local service-area landing pages (SSG, no database) — listed for local
+    // search discoverability.
+    "/locations",
+    ...SERVICE_AREA_CITIES.map((city) => `/locations/${city.slug}`),
     "/open-source",
     "/audit",
     "/roi",

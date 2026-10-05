@@ -16,37 +16,39 @@ type WorkItem = {
 
 const defaultProjects: WorkItem[] = [
   {
-    client: "Janjua Sports",
+    client: "Janjua Sports — Sialkot",
     industry: "Ecommerce / DTC",
-    title: "Full-Stack Ecommerce Platform",
+    title: "Janjua Sports — Full-Stack Ecommerce Platform",
     description:
-      "Custom Next.js storefront with category architecture, product grid, cart logic, WhatsApp order integration, and COD checkout — built from scratch for a sports brand in Sialkot.",
-    image: "/assets/abstract-commerce-grid.webp",
-    link: "https://janjua-sports.vercel.app/",
-    tags: ["Next.js", "Custom Cart", "WhatsApp API", "COD"],
-    metrics: "Production storefront and mobile order flow",
+      "A full-stack Next.js storefront for a Sialkot sports brand — seven category stores, COD-first checkout, per-product WhatsApp ordering and a wholesale lane, built and owned end-to-end.",
+    image: "/assets/work-janjua-sports.webp",
+    link: "/work/janjua-sports-ecommerce",
+    tags: ["Next.js", "Custom Cart", "COD Checkout", "WhatsApp Ordering", "Wholesale Lane"],
+    metrics:
+      "7 category storefronts · COD-first checkout · WhatsApp ordering built-in · 15K+ orders delivered (brand-reported)",
   },
   {
-    client: "RRRTX Internal",
+    client: "Love Bites Pizza Co.",
+    industry: "Restaurant / Hospitality",
+    title: "Love Bites — A Brand-First Restaurant Website",
+    description:
+      "An editorial, brand-first website for a three-city pizza company — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
+    image: "/assets/work-lovebites.webp",
+    link: "/work/lovebites-restaurant-website",
+    tags: ["Next.js", "Brand Experience", "Menu as Content", "Multi-Branch", "Local Discovery"],
+    metrics:
+      "3 branches, one brand system · 56-item menu priced per city · 1,700+ public reviews quoted · 0 checkout buttons — by design",
+  },
+  {
+    client: "RRRTX Systems — Open Source",
     industry: "AI / Automation",
     title: "Gemma 4 RSS Intelligence Agent",
     description:
-      "Autonomous developer-news agent powered by Gemma 4 E4B. Monitors 25+ RSS feeds, classifies signal vs. noise, and posts clean digests to Slack — running on a $7/month VPS with zero API costs.",
-    image: "/assets/ai-agent-network.webp",
-    link: "https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor",
-    tags: ["Python", "Gemma 4", "Slack API", "Local LLM"],
-    metrics: "Self-hosted local-model monitoring workflow",
-  },
-  {
-    client: "Client Project",
-    industry: "Automation / CRM",
-    title: "Make.com → Custom Automation Migration",
-    description:
-      "Rebuilt the client's chained automation workflows as a custom Python automation pipeline. Lead scoring, CRM sync, and follow-up sequences now run on infrastructure the client controls.",
-    image: "/assets/hero-core-visual.webp",
-    link: "/contact",
-    tags: ["Make.com", "Python", "CRM Integration", "Lead Scoring"],
-    metrics: "Monitored custom workflow with controlled retries",
+      "A self-hosted Python agent that reads 25+ developer feeds every six hours, uses Gemma 4 E4B (128K context, via Ollama) to separate signal from noise, and posts clean Slack digests — $0 in API costs.",
+    image: "/assets/work-gemma-agent.webp",
+    link: "/work/gemma-rss-intelligence-agent",
+    tags: ["Python", "Gemma 4", "Ollama", "Slack Digests", "Open Source"],
+    metrics: "25+ feeds every 6 hours · $0 monthly AI cost · $7/month total infra · 128K-context local model",
   },
 ];
 
@@ -129,12 +131,18 @@ export function FeaturedWork({ items }: { items?: WorkItem[] }) {
                     aria-label={`Open ${projects[0].title}`}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-cyan-400 transition-colors"
                   >
-                    {projects[0].link.includes("github") ? (
+                    {projects[0].link.startsWith("/") ? (
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    ) : projects[0].link.includes("github") ? (
                       <Code className="w-3.5 h-3.5" />
                     ) : (
                       <ExternalLink className="w-3.5 h-3.5" />
                     )}
-                    {projects[0].link.includes("github") ? "View Code" : "Live Site"}
+                    {projects[0].link.startsWith("/")
+                      ? "View Case Study"
+                      : projects[0].link.includes("github")
+                        ? "View Code"
+                        : "Live Site"}
                   </Link>
                 </div>
               </div>
@@ -195,7 +203,9 @@ export function FeaturedWork({ items }: { items?: WorkItem[] }) {
                       aria-label={`Open ${project.title}`}
                       className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-cyan-400 transition-colors shrink-0"
                     >
-                      {project.link.includes("github") ? (
+                      {project.link.startsWith("/") ? (
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      ) : project.link.includes("github") ? (
                         <Code className="w-3.5 h-3.5" />
                       ) : (
                         <ExternalLink className="w-3.5 h-3.5" />

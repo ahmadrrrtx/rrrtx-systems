@@ -26,6 +26,7 @@ import { and, eq, lte } from "drizzle-orm";
 import { db } from "./db";
 import { posts, projects, partnerDocuments, services } from "./schema";
 import { serviceData } from "./service-data";
+import { projectCatalog } from "./project-data";
 
 export async function serviceSlugExists(slug: string): Promise<boolean | null> {
   try {
@@ -64,15 +65,19 @@ export async function documentIdExists(documentId: string): Promise<boolean | nu
 
 export async function projectSlugExists(slug: string): Promise<boolean | null> {
   try {
+    // Any-status lookup: a database row is authoritative even for statically
+    // authored case studies (a draft row must 404, mirroring services).
     const rows = await db
-      .select({ id: projects.id })
+      .select({ id: projects.id, status: projects.status })
       .from(projects)
-      .where(and(eq(projects.slug, slug), eq(projects.status, "published")))
+      .where(eq(projects.slug, slug))
       .limit(1);
-    return rows.length > 0;
+    if (rows.length > 0) return rows[0].status === "published";
+    // No row: statically authored case studies still own real routes.
+    return Boolean(projectCatalog[slug]);
   } catch (error) {
     console.error("proxy projectSlugExists failed:", error);
-    return null;
+    return projectCatalog[slug] ? true : null;
   }
 }
 

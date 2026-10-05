@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SmartImage } from "@/components/SmartImage";
 import { JsonLd } from "@/components/JsonLd";
 import { getPublicProjectBySlug } from "@/lib/queries";
+import { getProjectMeta } from "@/lib/project-data";
 import { createMetadata, absoluteUrl } from "@/lib/seo";
 import { parseMetrics } from "@/lib/content-parsers";
 import { SITE_URL } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
 
+// generateMetadata and the page resolve the same slug; cache() deduplicates
+// the lookup across both renders.
+const resolveProject = cache(async (slug: string) => getPublicProjectBySlug(slug));
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getPublicProjectBySlug(slug);
+  const project = await resolveProject(slug);
   if (!project) {
     return createMetadata({ title: "Case Study Not Found", description: "The requested project is not available.", path: `/work/${slug}`, noIndex: true });
   }
@@ -30,9 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const project = await getPublicProjectBySlug(slug);
+  const project = await resolveProject(slug);
   if (!project) notFound();
 
+  const liveUrl = getProjectMeta(slug)?.liveUrl;
   const metrics = parseMetrics(project.metrics);
   const url = absoluteUrl(`/work/${slug}`);
   const schema = {
@@ -71,7 +78,21 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </Link>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-purple-400 mb-4">{project.industry || "Case Study"}</p>
           <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-white leading-tight mb-5">{project.title}</h1>
-          <p className="text-lg text-slate-300 mb-10">{project.clientName || "Client project"}</p>
+          <p className={`text-lg text-slate-300 ${liveUrl ? "mb-6" : "mb-10"}`}>{project.clientName || "Client project"}</p>
+
+          {liveUrl && (
+            <div className="flex flex-wrap gap-3 mb-10">
+              <a
+                href={liveUrl.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full border border-slate-700 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/40 transition-colors"
+              >
+                {liveUrl.label}
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              </a>
+            </div>
+          )}
 
           {project.imageUrl && (
             <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-slate-800 mb-14">

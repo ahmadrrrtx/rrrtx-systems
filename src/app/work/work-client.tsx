@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ExternalLink, Code } from "lucide-react";
+import { ExternalLink, Code, ArrowRight } from "lucide-react";
 import { SmartImage } from "@/components/SmartImage";
 
 type WorkItem = {
@@ -18,37 +18,51 @@ type WorkItem = {
 
 const defaultProjects: WorkItem[] = [
   {
-    client: "Janjua Sports",
+    client: "Janjua Sports — Sialkot",
     industry: "Ecommerce / DTC",
-    title: "Full-Stack Ecommerce Platform",
+    title: "Janjua Sports — Full-Stack Ecommerce Platform",
     description:
-      "Custom Next.js storefront with category architecture, product grid, cart logic, WhatsApp order integration, and COD checkout — built from scratch for a sports brand in Sialkot.",
-    image: "/assets/abstract-commerce-grid.webp",
-    link: "https://janjua-sports.vercel.app/",
-    tags: ["Next.js", "Custom Cart", "WhatsApp API", "COD"],
-    metrics: "Production storefront and mobile order flow",
+      "A full-stack Next.js storefront for a Sialkot sports brand — seven category stores, COD-first checkout, per-product WhatsApp ordering and a wholesale lane, built and owned end-to-end.",
+    image: "/assets/work-janjua-sports.webp",
+    link: "/work/janjua-sports-ecommerce",
+    tags: ["Next.js", "Custom Cart", "COD Checkout", "WhatsApp Ordering", "Wholesale Lane"],
+    metrics:
+      "7 category storefronts · COD-first checkout · WhatsApp ordering built-in · 15K+ orders delivered (brand-reported)",
   },
   {
-    client: "RRRTX Internal",
+    client: "Love Bites Pizza Co.",
+    industry: "Restaurant / Hospitality",
+    title: "Love Bites — A Brand-First Restaurant Website",
+    description:
+      "An editorial, brand-first website for a three-city pizza company — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
+    image: "/assets/work-lovebites.webp",
+    link: "/work/lovebites-restaurant-website",
+    tags: ["Next.js", "Brand Experience", "Menu as Content", "Multi-Branch", "Local Discovery"],
+    metrics:
+      "3 branches, one brand system · 56-item menu priced per city · 1,700+ public reviews quoted · 0 checkout buttons — by design",
+  },
+  {
+    client: "RRRTX Systems — Open Source",
     industry: "AI / Automation",
     title: "Gemma 4 RSS Intelligence Agent",
     description:
-      "Autonomous developer-news agent powered by Gemma 4 E4B. Monitors 25+ RSS feeds, classifies signal vs. noise, and posts clean digests to Slack — running on a $7/month VPS with zero API costs.",
-    image: "/assets/ai-agent-network.webp",
-    link: "https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor",
-    tags: ["Python", "Gemma 4", "Slack API", "Local LLM"],
-    metrics: "Self-hosted local-model monitoring workflow",
+      "A self-hosted Python agent that reads 25+ developer feeds every six hours, uses Gemma 4 E4B (128K context, via Ollama) to separate signal from noise, and posts clean Slack digests — $0 in API costs.",
+    image: "/assets/work-gemma-agent.webp",
+    link: "/work/gemma-rss-intelligence-agent",
+    tags: ["Python", "Gemma 4", "Ollama", "Slack Digests", "Open Source"],
+    metrics: "25+ feeds every 6 hours · $0 monthly AI cost · $7/month total infra · 128K-context local model",
   },
   {
-    client: "Client Project",
-    industry: "Automation / CRM",
-    title: "Make.com → Custom Automation Migration",
+    client: "RRRTX Labs + Client Engagements",
+    industry: "Automation / No-Code",
+    title: "Make.com Automation Agent & Scenario Blueprints",
     description:
-      "Rebuilt the client's chained automation workflows as a custom Python automation pipeline. Lead scoring, CRM sync, and follow-up sequences now run on infrastructure the client controls.",
-    image: "/assets/hero-core-visual.webp",
-    link: "#",
-    tags: ["Make.com", "Python", "CRM Integration", "Lead Scoring"],
-    metrics: "Monitored custom workflow with controlled retries",
+      "Make.com systems engineered like production software: a publicly demoed freelancer-tools automation agent, reusable scenario blueprints, CRM sync, monitored retries — and a migration path off per-operation pricing.",
+    image: "/assets/work-make-agent.webp",
+    link: "/work/make-automation-agent",
+    tags: ["Make.com", "Webhooks", "CRM Sync", "Scenario Blueprints", "Python Fallback"],
+    metrics:
+      "Public working demo on LinkedIn · Documented scenario blueprint · Monitored retries & alerts · Migration path to owned infra",
   },
 ];
 
@@ -125,16 +139,22 @@ export function WorkPageClient({ items }: { items?: WorkItem[] }) {
                     </span>
                     <Link
                       href={project.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      target={project.link.startsWith("http") ? "_blank" : undefined}
+                      rel={project.link.startsWith("http") ? "noopener noreferrer" : undefined}
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-cyan-400 transition-colors"
                     >
-                      {project.link.includes("github") ? (
+                      {project.link.startsWith("/") ? (
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      ) : project.link.includes("github") ? (
                         <Code className="w-3.5 h-3.5" />
                       ) : (
                         <ExternalLink className="w-3.5 h-3.5" />
                       )}
-                      {project.link.includes("github") ? "View Code" : "Live Site"}
+                      {project.link.startsWith("/")
+                        ? "View Case Study"
+                        : project.link.includes("github")
+                          ? "View Code"
+                          : "Live Site"}
                     </Link>
                   </div>
                 </div>

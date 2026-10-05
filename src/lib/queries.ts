@@ -3,6 +3,7 @@ import { db } from "./db";
 import { services, projects, pricingTiers, testimonials, teamMembers, contentPages, posts, siteSettings, resources } from "./schema";
 import { eq, and, asc, desc, lte } from "drizzle-orm";
 import { serviceData, type ServiceCatalogEntry } from "./service-data";
+import { catalogProjectRows, supplementalProjectRows } from "./project-data";
 
 /**
  * Safe, server-side data fetchers for the PUBLIC site.
@@ -118,30 +119,37 @@ export async function getSettings<T extends Record<string, unknown>>(
 }
 
 export async function getPublicProjects(opts?: { featuredOnly?: boolean }): Promise<DbProject[]> {
+  // Same merge model as services: database rows are authoritative, statically
+  // authored case studies supplement any slugs the database does not cover,
+  // and a database outage falls back to the static catalog.
+  let merged: DbProject[];
   try {
-    const rows = await db
-      .select()
-      .from(projects)
-      .where(eq(projects.status, "published"))
-      .orderBy(asc(projects.sortOrder));
-    return opts?.featuredOnly ? rows.filter((p) => p.featured) : rows;
+    const allRows = await db.select().from(projects).orderBy(asc(projects.sortOrder));
+    const existingSlugs = new Set(allRows.map((row) => row.slug));
+    merged = [...allRows.filter((row) => row.status === "published"), ...supplementalProjectRows(existingSlugs)];
   } catch (error) {
     console.error("getPublicProjects error:", error);
-    return [];
+    merged = catalogProjectRows();
   }
+  return opts?.featuredOnly ? merged.filter((p) => p.featured) : merged;
 }
 
 export async function getPublicProjectBySlug(slug: string): Promise<DbProject | null> {
   try {
+    // Any-status lookup: a draft row suppresses the statically authored case
+    // study (unpublishing from the dashboard must produce a real 404), while
+    // no row at all falls through to the static catalog.
     const rows = await db
       .select()
       .from(projects)
-      .where(and(eq(projects.slug, slug), eq(projects.status, "published")))
+      .where(eq(projects.slug, slug))
       .limit(1);
-    return rows[0] || null;
+    if (rows[0]) return rows[0].status === "published" ? rows[0] : null;
+    const catalogRow = catalogProjectRows().find((row) => row.slug === slug);
+    return catalogRow || null;
   } catch (error) {
     console.error("getPublicProjectBySlug error:", error);
-    return null;
+    return catalogProjectRows().find((row) => row.slug === slug) || null;
   }
 }
 

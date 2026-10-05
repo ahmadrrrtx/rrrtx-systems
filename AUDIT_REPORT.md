@@ -102,3 +102,41 @@ TURSO_DATABASE_URL="libsql://…" TURSO_AUTH_TOKEN="…" npx tsx scripts/sync-se
 - **With the sync:** the database matches the 2.0 catalog exactly — corrected titles, full 7-card bento, consistent ordering — and the dashboard manages everything the site presents.
 
 The repaired site is running locally in this workspace for review (homepage bento and `/services` screenshots: `final-bento.png`, `final-services.png`).
+
+---
+
+# Final QA & Regression Pass — Addendum
+
+**Scope:** prove stability of the repaired system; no redesign, no refactors. Only regressions discovered during QA were to be fixed.
+
+**Result: one genuine defect found and fixed; zero regressions from the previous repairs.**
+
+## QA fix applied
+
+- `src/app/work/work-client.tsx` — work-card `target="_blank"` links were missing `rel="noopener noreferrer"` (only `_blank` links in the codebase without it; discovered by the full-site link crawl). One attribute, zero visual/behavioral change.
+
+## Everything else that flagged during QA was a test-harness artifact (documented, not site defects)
+
+- `/partner/login` "missing h1" — the page renders its h1 after hydration (`useSearchParams` + Suspense, pre-existing upstream design); appears within 1.5s.
+- Contact form "not submitting" — native HTML5 `required` validation on 5 fields correctly blocking incomplete test payloads.
+- `POST /api/leads` 401-expectation — `/api/leads` is the public contact endpoint by design; protections verified as: validation 400, cross-origin 403, rate limit 429 (8/hour), honeypot field.
+- `405` on `/api/content` & partner-admin POSTs — those routes are GET/PUT/PATCH by design; method protection verified on their real mutating methods (401 unauth / 403 cross-origin).
+- Missing-Origin login → 200 — intended for non-browser clients (password still enforced, present-but-foreign Origin → 403).
+- axe `color-contrast` flake on `/services` — entrance-animation timing; clean on settled re-runs (32/32 routes clean).
+
+## Evidence summary
+
+| Check | Result |
+|---|---|
+| Route matrix (38 desktop + 38 mobile) | 0 failures, 0 hydration errors, 0 console errors |
+| Link crawl (45 internal links; header 28 / footer 29 / body 57 / mobile 28) | all resolve 200, no loops, no 404s, no dev URLs, expected nav entries complete |
+| DB/CMS consistency | no duplicate slugs; no missing/leaked listings; dashboard edit → public reverified live; public form → DB → dashboard visibility verified; gated downloads verified |
+| Admin security | unauth redirects, legacy/forged/tampered cookies rejected, 13 API method/route pairs 401/403, no secrets in 11 client chunks, generic errors, CSP present |
+| Forms | contact (validation/success/duplicate/persistence/visibility/rate-limit), audit (validation/honeypot/201), ROI (computation/API), gated resources, partner-apply (via e2e) |
+| SEO | 33 unique titles/descriptions/canonicals, complete OG+Twitter, valid JSON-LD on all key pages, sitemap = exact canonical set, robots.txt correct, private surfaces noindexed |
+| Legal | 4 pages full-content + indexable + footer-reachable from 5 surfaces; legal content untouched by repairs |
+| Accessibility | axe clean (32 routes, serious+critical+moderate), keyboard dropdowns+submenu, skip link, mobile menu aria+Escape, dialog labelled+focus+Escape, all images have alt |
+| Gates | lint 0/0 · typecheck 0 · test 40/40 (×2) · build 90/90 exit 0 · check exit 0 · e2e 32/32 |
+| Git diff | no deleted files, no dependency/schema/auth/env/config changes, no content removal, no visual changes |
+
+**Production-ready: YES** (with the one optional post-deploy data-sync step documented in DEPLOYMENT_GUIDE.md).

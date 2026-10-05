@@ -126,6 +126,7 @@ export function WorkPageClient({ items }: { items?: WorkItem[] }) {
                     <Link
                       href={project.link}
                       target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-cyan-400 transition-colors"
                     >
                       {project.link.includes("github") ? (

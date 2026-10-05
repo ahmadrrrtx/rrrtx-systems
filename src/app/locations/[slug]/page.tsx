@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, MessageCircle } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { SmartImage } from "@/components/SmartImage";
 import { JsonLd } from "@/components/JsonLd";
 import { SERVICE_AREA_CITIES, serviceAreaCity } from "@/lib/location-data";
 import { serviceData } from "@/lib/service-data";
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: city.titleFocus,
     description: city.metaDescription,
     path: `/locations/${city.slug}`,
+    image: `/assets/location-${city.slug}.webp`,
   });
 }
 
@@ -91,6 +93,17 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             {city.titleFocus}
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-10">{city.intro}</p>
+
+          <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-slate-800 mb-14">
+            <SmartImage
+              src={`/assets/location-${city.slug}.webp`}
+              alt={`${city.name} — web design and automation by RRRTX Systems`}
+              priority
+              sizes="(min-width: 1024px) 1024px, 100vw"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/60 via-transparent to-transparent" aria-hidden="true" />
+          </div>
 
           <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-6 mb-14">
             <p className="text-xs uppercase tracking-[0.2em] text-cyan-400 mb-3">Talk to us directly</p>

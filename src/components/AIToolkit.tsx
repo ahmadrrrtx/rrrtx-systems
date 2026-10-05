@@ -16,6 +16,8 @@ const TOOLS: Tool[] = [
   { name: "Codex", note: "Autonomous coding agent", paths: PLATFORM_ICON_PATHS.openai },
   { name: "OpenCode", note: "Open-source coding agent", glyph: "OC" },
   { name: "Antigravity", note: "Agentic IDE", glyph: "AG" },
+  { name: "Ollama", note: "Local LLM runtime — private, on-prem inference", paths: PLATFORM_ICON_PATHS.ollama },
+  { name: "Gemma", note: "Local model behind our RSS intelligence agent", glyph: "G4" },
   { name: "VS Code", note: "Daily engineering environment", paths: PLATFORM_ICON_PATHS.visualstudiocode },
   { name: "Figma", note: "Design systems & handoff", paths: PLATFORM_ICON_PATHS.figma },
   { name: "Canva", note: "Fast creative production", paths: PLATFORM_ICON_PATHS.canva },
@@ -39,8 +41,8 @@ function Tile({ tool, duplicate }: { tool: (typeof TOOLS)[number]; duplicate?: b
 }
 
 export function AIToolkit() {
-  const rowA = TOOLS.slice(0, 4);
-  const rowB = TOOLS.slice(4);
+  const rowA = TOOLS.slice(0, 5);
+  const rowB = TOOLS.slice(5);
 
   return (
     <SectionWrapper className="relative py-16 lg:py-20" ariaLabel="AI development assistance">

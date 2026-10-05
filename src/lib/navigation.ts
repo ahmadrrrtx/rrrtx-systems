@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { getSettings } from "./queries";
 
-export interface NavLink { label: string; href: string; children?: NavLink[] }
+export interface NavLink { label: string; href: string; children?: NavLink[]; /** Desktop-bar-only link: hidden in the lg…xl navbar (width-constrained), still listed in the mobile drawer. */ desktopOnly?: boolean }
 export interface SimpleLink { label: string; href: string }
 export interface SocialLink { platform: string; url: string }
 
@@ -28,6 +28,7 @@ export const defaultNavLinks: NavLink[] = [
   ] },
   { label: "Process", href: "/process" }, { label: "Pricing", href: "/pricing" },
   { label: "Stack", href: "/stack" },
+  { label: "Locations", href: "/locations", desktopOnly: true },
   { label: "Partners", href: "/partners", children: [
     { label: "Partner Network", href: "/partners" },
     { label: "Become a Partner", href: "/partners/apply" },
@@ -51,6 +52,7 @@ export const defaultFooterServices: SimpleLink[] = [
 export const defaultFooterCompany: SimpleLink[] = [
   { label: "Work", href: "/work" }, { label: "Process", href: "/process" },
   { label: "Pricing", href: "/pricing" }, { label: "Stack", href: "/stack" },
+  { label: "Service Areas", href: "/locations" },
   { label: "Partners", href: "/partners" },
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" }, { label: "FAQ", href: "/faq" },
@@ -78,10 +80,10 @@ function normalizeLinks(value: unknown, fallback: NavLink[]): NavLink[] {
   if (!Array.isArray(value)) return fallback;
   const links = value.flatMap((item): NavLink[] => {
     if (!item || typeof item !== "object") return [];
-    const candidate = item as { label?: unknown; href?: unknown; children?: unknown };
+    const candidate = item as { label?: unknown; href?: unknown; children?: unknown; desktopOnly?: unknown };
     if (typeof candidate.label !== "string" || !safeHref(candidate.href)) return [];
     const children = candidate.children === undefined ? undefined : normalizeLinks(candidate.children, []);
-    return [{ label: candidate.label.slice(0, 80), href: candidate.href, ...(children?.length ? { children } : {}) }];
+    return [{ label: candidate.label.slice(0, 80), href: candidate.href, ...(children?.length ? { children } : {}), ...(candidate.desktopOnly === true ? { desktopOnly: true } : {}) }];
   });
   return links.length ? links : fallback;
 }

@@ -5,6 +5,53 @@ import { getPublicChrome } from "@/lib/navigation";
 import { LinkedinIcon, GithubIcon, InstagramIcon, FacebookIcon, XIcon, LinkIcon } from "./SocialIcons";
 import { CookieSettingsLink } from "./CookieConsent";
 
+/**
+ * Review platforms shown in the footer brand column. Ratings are displayed
+ * only when they are publicly verifiable on the platform itself — update
+ * these constants when the public profiles change.
+ */
+const GOOGLE_REVIEW_URL = "https://share.google/nBFvNdLnHxTBhaTJS";
+const TRUSTPILOT_REVIEW_URL = "https://www.trustpilot.com/evaluate/rrrtx-systems.com";
+const GOOGLE_RATING = { score: "5.0", count: "1 review" } as const;
+
+/** Official Google "G" mark (four-colour). */
+function GoogleMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24z" />
+      <path fill="#FBBC04" d="M5.27 14.29A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29a11.99 11.99 0 0 0 0 10.76l3.98-3.09z" />
+      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42A11.97 11.97 0 0 0 12 0 11.99 11.99 0 0 0 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z" />
+    </svg>
+  );
+}
+
+/** Trustpilot brand mark — the green star. */
+function TrustpilotMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path fill="#00B67A" d="M12 1.5l2.99 6.26 6.88.89-5.05 4.7 1.3 6.81L12 16.8l-6.12 3.36 1.3-6.81-5.05-4.7 6.88-.89L12 1.5z" />
+    </svg>
+  );
+}
+
+function StarRow({ className, filled = 5 }: { className?: string; filled?: number }) {
+  return (
+    <span className={`inline-flex items-center gap-0.5 ${className ?? ""}`} aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => (
+        <svg key={i} viewBox="0 0 24 24" className="h-3 w-3">
+          <path
+            fill={i < filled ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth={i < filled ? 0 : 1.5}
+            d="M12 2.6l2.99 6.26 6.88.89-5.05 4.7 1.3 6.81L12 16.8l-6.12 3.36 1.3-6.81-5.05-4.7 6.88-.89L12 2.6z"
+          />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 function socialIcon(platform: string) {
   const name = platform.toLowerCase();
   if (name.includes("linkedin")) return <LinkedinIcon className="w-4 h-4" />;
@@ -88,6 +135,46 @@ export async function Footer() {
                 </a>
               ))}
             </div>
+
+            {/* ── Review platforms ── */}
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <a
+                href={GOOGLE_REVIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="premium-card group/review rounded-xl border border-slate-700/65 p-3.5 transition-colors hover:border-cyan-400/30"
+              >
+                <span className="mb-2 flex items-center gap-2">
+                  <GoogleMark className="h-4 w-4" />
+                  <span className="text-xs font-semibold text-white">Google</span>
+                </span>
+                <StarRow className="text-[#FBBC04]" />
+                <span className="mt-1.5 block text-[10px] text-slate-500">
+                  {GOOGLE_RATING.score} · {GOOGLE_RATING.count}
+                </span>
+                <span className="mt-1.5 block text-[11px] font-medium text-cyan-400 group-hover/review:text-cyan-300">
+                  Review us on Google
+                </span>
+              </a>
+              <a
+                href={TRUSTPILOT_REVIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="premium-card group/review rounded-xl border border-slate-700/65 p-3.5 transition-colors hover:border-cyan-400/30"
+              >
+                <span className="mb-2 flex items-center gap-2">
+                  <TrustpilotMark className="h-4 w-4" />
+                  <span className="text-xs font-semibold text-white">Trustpilot</span>
+                </span>
+                <StarRow className="text-[#00B67A]" />
+                <span className="mt-1.5 block text-[10px] text-slate-500">
+                  Your honest review helps others
+                </span>
+                <span className="mt-1.5 block text-[11px] font-medium text-cyan-400 group-hover/review:text-cyan-300">
+                  Review us on Trustpilot
+                </span>
+              </a>
+            </div>
           </div>
 
           <nav aria-label="Services">
@@ -109,9 +196,6 @@ export async function Footer() {
                   <Link prefetch={false} href={link.href} className="footer-link text-sm text-slate-400">{link.label}</Link>
                 </li>
               ))}
-              <li>
-                <Link prefetch={false} href="/locations" className="footer-link text-sm text-slate-400">Service Areas</Link>
-              </li>
             </ul>
           </nav>
 

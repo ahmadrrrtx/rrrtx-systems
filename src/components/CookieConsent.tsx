@@ -86,9 +86,9 @@ export function CookieConsent() {
     <div
       role="region"
       aria-label="Cookie settings"
-      className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 sm:px-6 sm:pb-6"
+      className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 sm:px-6 sm:pb-6 pointer-events-none"
     >
-      <div className="cookie-card relative mx-auto max-w-3xl overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-950/90 backdrop-blur-xl shadow-[0_24px_70px_-20px_rgba(0,0,0,.9)] p-5 sm:p-6">
+      <div className="cookie-card relative mx-auto max-w-3xl overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-950/90 backdrop-blur-xl shadow-[0_24px_70px_-20px_rgba(0,0,0,.9)] p-5 sm:p-6 pointer-events-auto">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" aria-hidden="true" />
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-500/25 bg-cyan-500/[0.07]">

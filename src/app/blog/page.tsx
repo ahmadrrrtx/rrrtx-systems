@@ -121,6 +121,14 @@ export default async function BlogListingPage({
               })}
             </div>
           )}
+
+          <p className="mt-12 text-center text-sm text-slate-500">
+            Building a business in Punjab?{" "}
+            <Link href="/locations" className="inline-flex items-center gap-1 font-medium text-cyan-400 underline-offset-4 hover:text-cyan-300 hover:underline">
+              See our service areas
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </p>
         </div>
       </section>
       <Footer />

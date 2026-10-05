@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { MessageSquare, X, Send, ArrowRight, Bot, ShieldCheck } from "lucide-react";
+import { CONSENT_EVENT, getConsent } from "@/lib/consent";
 
 
 interface ServiceSummary { title: string; shortDescription?: string | null }
@@ -30,9 +31,23 @@ function hasAny(text: string, words: string[]): boolean {
   return words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text));
 }
 
+/** Re-evaluates whenever the consent cookie changes (banner accept/reject). */
+function subscribeConsent(callback: () => void) {
+  window.addEventListener(CONSENT_EVENT, callback);
+  return () => window.removeEventListener(CONSENT_EVENT, callback);
+}
+
 export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(initiallyOpen);
+  // Same banner-aware positioning as LazyChatbot: while the cookie banner is
+  // up (no decision recorded) the floating button sits above it, otherwise
+  // the banner covers the button on mobile.
+  const consentUndecided = useSyncExternalStore(
+    subscribeConsent,
+    () => getConsent() === null,
+    () => false
+  );
   const [enabled, setEnabled] = useState(true);
   const [botName, setBotName] = useState("RRRTX Guide");
   const [aboutText, setAboutText] = useState("RRRTX SYSTEMS builds custom ecommerce websites and AI automation systems from scratch for brands that outgrew templates.");
@@ -290,7 +305,7 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
   };
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
+    <div className={`fixed right-4 sm:right-6 z-50 transition-[bottom] duration-300 ${consentUndecided ? "bottom-[13.5rem] sm:bottom-[11rem]" : "bottom-4 sm:bottom-6"}`}>
         {isOpen && (
           <div
             id="rrrtx-guide-panel"

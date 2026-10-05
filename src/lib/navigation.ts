@@ -28,7 +28,6 @@ export const defaultNavLinks: NavLink[] = [
   ] },
   { label: "Process", href: "/process" }, { label: "Pricing", href: "/pricing" },
   { label: "Stack", href: "/stack" },
-  { label: "Locations", href: "/locations", desktopOnly: true },
   { label: "Partners", href: "/partners", children: [
     { label: "Partner Network", href: "/partners" },
     { label: "Become a Partner", href: "/partners/apply" },
@@ -80,10 +79,10 @@ function normalizeLinks(value: unknown, fallback: NavLink[]): NavLink[] {
   if (!Array.isArray(value)) return fallback;
   const links = value.flatMap((item): NavLink[] => {
     if (!item || typeof item !== "object") return [];
-    const candidate = item as { label?: unknown; href?: unknown; children?: unknown; desktopOnly?: unknown };
+    const candidate = item as { label?: unknown; href?: unknown; children?: unknown };
     if (typeof candidate.label !== "string" || !safeHref(candidate.href)) return [];
     const children = candidate.children === undefined ? undefined : normalizeLinks(candidate.children, []);
-    return [{ label: candidate.label.slice(0, 80), href: candidate.href, ...(children?.length ? { children } : {}), ...(candidate.desktopOnly === true ? { desktopOnly: true } : {}) }];
+    return [{ label: candidate.label.slice(0, 80), href: candidate.href, ...(children?.length ? { children } : {}) }];
   });
   return links.length ? links : fallback;
 }

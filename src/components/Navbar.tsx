@@ -15,7 +15,7 @@ export async function Navbar() {
         </Link>
 
         <div className="hidden lg:flex items-center gap-1" role="navigation" aria-label="Primary navigation">
-          {links.map((link) => <div key={link.label} className={`relative group/nav focus-within:z-20${link.desktopOnly ? " hidden xl:block" : ""}`}>
+          {links.map((link) => <div key={link.label} className="relative group/nav focus-within:z-20">
             <Link prefetch={false} href={link.href} className="relative flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-slate-200 transition-[color,background-color,transform] duration-200 ease-[var(--ease-premium)] hover:-translate-y-px hover:bg-white/[0.055] hover:text-white" aria-haspopup={link.children ? "menu" : undefined}>
               {link.label}{link.children && <ChevronDown className="w-3.5 h-3.5 group-hover/nav:rotate-180 group-focus-within/nav:rotate-180 transition-transform" aria-hidden="true" />}
             </Link>

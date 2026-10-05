@@ -30,16 +30,16 @@ const defaultProjects: WorkItem[] = [
       "7 category storefronts · COD-first checkout · WhatsApp ordering built-in · 15K+ orders delivered (brand-reported)",
   },
   {
-    client: "Love Bites Pizza Co.",
+    client: "Concept Demo — Restaurant / Hospitality",
     industry: "Restaurant / Hospitality",
     title: "Love Bites — A Brand-First Restaurant Website",
     description:
-      "An editorial, brand-first website for a three-city pizza company — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
+      "A live concept demo proving restaurant sites can carry a real personality — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
     image: "/assets/work-lovebites.webp",
     link: "/work/lovebites-restaurant-website",
     tags: ["Next.js", "Brand Experience", "Menu as Content", "Multi-Branch", "Local Discovery"],
     metrics:
-      "3 branches, one brand system · 56-item menu priced per city · 1,700+ public reviews quoted · 0 checkout buttons — by design",
+      "3 branch pages, one brand system · 56-item menu priced per city · 10 poster prints · 0 checkout buttons — by design",
   },
   {
     client: "RRRTX Systems — Open Source",
@@ -53,16 +53,16 @@ const defaultProjects: WorkItem[] = [
     metrics: "25+ feeds every 6 hours · $0 monthly AI cost · $7/month total infra · 128K-context local model",
   },
   {
-    client: "RRRTX Labs + Client Engagements",
+    client: "RRRTX Labs — Public Demo & Blueprint",
     industry: "Automation / No-Code",
-    title: "Make.com Automation Agent & Scenario Blueprints",
+    title: "Make.com Automation Agent — Forms → API → Gmail",
     description:
-      "Make.com systems engineered like production software: a publicly demoed freelancer-tools automation agent, reusable scenario blueprints, CRM sync, monitored retries — and a migration path off per-operation pricing.",
+      "A compact Make.com automation agent — Google Form responses watched in Sheets, processed through an HTTP API call, delivered by Gmail. Publicly demoed on LinkedIn; the scenario blueprint is published for reuse.",
     image: "/assets/work-make-agent.webp",
     link: "/work/make-automation-agent",
-    tags: ["Make.com", "Webhooks", "CRM Sync", "Scenario Blueprints", "Python Fallback"],
+    tags: ["Make.com", "Google Sheets", "HTTP API", "Gmail", "Blueprints"],
     metrics:
-      "Public working demo on LinkedIn · Documented scenario blueprint · Monitored retries & alerts · Migration path to owned infra",
+      "3-module scenario: Sheets → HTTP → Gmail · Scheduled polling trigger · Public LinkedIn demo · Blueprint published for reuse",
   },
 ];
 

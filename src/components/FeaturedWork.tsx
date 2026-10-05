@@ -28,16 +28,16 @@ const defaultProjects: WorkItem[] = [
       "7 category storefronts · COD-first checkout · WhatsApp ordering built-in · 15K+ orders delivered (brand-reported)",
   },
   {
-    client: "Love Bites Pizza Co.",
+    client: "Concept Demo — Restaurant / Hospitality",
     industry: "Restaurant / Hospitality",
     title: "Love Bites — A Brand-First Restaurant Website",
     description:
-      "An editorial, brand-first website for a three-city pizza company — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
+      "A live concept demo proving restaurant sites can carry a real personality — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
     image: "/assets/work-lovebites.webp",
     link: "/work/lovebites-restaurant-website",
     tags: ["Next.js", "Brand Experience", "Menu as Content", "Multi-Branch", "Local Discovery"],
     metrics:
-      "3 branches, one brand system · 56-item menu priced per city · 1,700+ public reviews quoted · 0 checkout buttons — by design",
+      "3 branch pages, one brand system · 56-item menu priced per city · 10 poster prints · 0 checkout buttons — by design",
   },
   {
     client: "RRRTX Systems — Open Source",

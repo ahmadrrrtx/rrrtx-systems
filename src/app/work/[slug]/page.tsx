@@ -39,7 +39,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const project = await resolveProject(slug);
   if (!project) notFound();
 
-  const liveUrl = getProjectMeta(slug)?.liveUrl;
+  const evidenceLinks = getProjectMeta(slug)?.links;
   const metrics = parseMetrics(project.metrics);
   const url = absoluteUrl(`/work/${slug}`);
   const schema = {
@@ -78,19 +78,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </Link>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-purple-400 mb-4">{project.industry || "Case Study"}</p>
           <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-white leading-tight mb-5">{project.title}</h1>
-          <p className={`text-lg text-slate-300 ${liveUrl ? "mb-6" : "mb-10"}`}>{project.clientName || "Client project"}</p>
+          <p className={`text-lg text-slate-300 ${evidenceLinks?.length ? "mb-6" : "mb-10"}`}>{project.clientName || "Client project"}</p>
 
-          {liveUrl && (
+          {evidenceLinks && evidenceLinks.length > 0 && (
             <div className="flex flex-wrap gap-3 mb-10">
-              <a
-                href={liveUrl.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full border border-slate-700 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/40 transition-colors"
-              >
-                {liveUrl.label}
-                <ExternalLink className="w-3 h-3" aria-hidden="true" />
-              </a>
+              {evidenceLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full border border-slate-700 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/40 transition-colors"
+                >
+                  {link.label}
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              ))}
             </div>
           )}
 

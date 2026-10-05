@@ -34,9 +34,9 @@ export type ProjectMeta = {
   excerpt: string;
   /** Capability tags rendered on work cards. */
   tags: string[];
-  /** External evidence link rendered on the case study page. */
-  liveUrl?: ProjectLink;
-};
+  /** External evidence links rendered on the case study page. */
+  links?: ProjectLink[];
+};;
 
 type StaticProject = Omit<DbProject, "id" | "createdAt"> & { meta: ProjectMeta };
 
@@ -69,31 +69,31 @@ const staticProjects: StaticProject[] = [
       excerpt:
         "A full-stack Next.js storefront for a Sialkot sports brand — seven category stores, COD-first checkout, per-product WhatsApp ordering and a wholesale lane, built and owned end-to-end.",
       tags: ["Next.js", "Custom Cart", "COD Checkout", "WhatsApp Ordering", "Wholesale Lane"],
-      liveUrl: { href: "https://janjua-sports.vercel.app/", label: "Visit the storefront" },
+      links: [{ href: "https://janjua-sports.vercel.app/", label: "Visit the storefront" }],
     },
   },
   {
     slug: "lovebites-restaurant-website",
-    clientName: "Love Bites Pizza Co. — Chiniot · Sargodha · Faisalabad",
+    clientName: "Concept Demo — Restaurant / Hospitality",
     industry: "Restaurant / Hospitality",
     title: "Love Bites — A Brand-First Restaurant Website",
     challenge:
-      "Love Bites is a pizza company with three branches — Chiniot (est. 2018), Sargodha and Faisalabad — and a personality most restaurant chains would pay for: “Food Never Breaks Your Heart”, a poster-wall brand identity, and 1,700+ public reviews across Google and foodpanda.\n\nTheir problem was that every restaurant website template looks the same and funnels straight into a third-party ordering widget. Love Bites deliberately runs the opposite model — no online carts, ever — so the website's job was never to chase checkouts. It had to make people want to come in: communicate the brand, the menu and the three locations, and route every action to a phone call, a WhatsApp message or Google Maps.",
+      "Restaurant websites are where brand goes to die: a bought theme, a menu PDF, and a third-party ordering widget taking a cut of every order. They all look the same, say nothing, and hand the customer relationship to someone else's platform.\n\nWe wanted to prove a restaurant site could carry a real personality instead. Love Bites is a concept demo we designed and built end-to-end — a complete, live website for a three-branch pizza brand with a story, a look and an opinion, showing what a restaurant's digital home should feel like when it is owned outright rather than rented.",
     solution:
-      "We built an editorial, brand-first website that reads like a magazine issue about pizza instead of a template with a menu plugin bolted on.\n\nThe story is told in acts: a hero run of signature dishes — Royal Crust, Fire Glaze Chicken, Loaded Fries, Squared Seasons — the brand's poster wall reproduced as ten original prints, and a story page that carries the “IRL. No carts.” philosophy in the brand's own voice.\n\nThe menu is treated as content, not a PDF: twelve sections, fifty-six items, with pricing maintained per city so each branch shows its own numbers. Reviews are quoted verbatim — names, cities and all — because 1,700+ public reviews speak louder than any marketing copy.\n\nEvery branch page carries hours (12pm–1am), a Google Maps link, phone and WhatsApp. There is not a single checkout button on the site — deliberately.",
+      "The demo brand got a full identity before a single component was written: a tagline (“Food Never Breaks Your Heart”), a poster-wall visual language of ten original prints, and a deliberately contrarian stance — “IRL. No carts.” — because the website's job is to make people want to come in, not to chase checkouts.\n\nThe site reads like a magazine issue about pizza. A hero run of signature dishes — Royal Crust, Fire Glaze Chicken, Loaded Fries, Squared Seasons — leads into the story, the poster wall, and reviews quoted verbatim with names and cities, because real voices outsell marketing copy.\n\nThe menu is treated as content, not a PDF: twelve sections, fifty-six items, with pricing maintained per city so each branch — Chiniot, Sargodha and Faisalabad — shows its own numbers. Every branch page carries hours (12pm–1am), a Google Maps link, phone and WhatsApp.\n\nThere is not a single checkout button on the site. Deliberately. Every action routes to a call, a message, or walking through the door.",
     results:
-      "A production website that unifies three branches under one brand system: one narrative, one poster wall, one menu with per-city pricing, and clear routing to each physical location.\n\nThe site gives Love Bites a digital home that matches the personality of the brand — and gives each branch a page that answers “what's near me, what does it cost here, and how do I reach them” in a single screen.\n\nZero carts, zero third-party widgets, zero commission — every order still arrives the way the brand prefers: by phone, by WhatsApp, or by walking through the door.",
+      "The demo is live and deployable — a real Next.js website, not a mockup — and it makes the case on its own: a restaurant site can carry a brand's personality, answer “what's near me, what does it cost here, and how do I reach them” in a single screen, and do it with zero third-party widgets and zero platform commission.\n\nFor a real restaurant, this is the blueprint. The same architecture drops onto a real brand's actual menu and branches as-is — and if the business model does want online ordering, the checkout can be added as a first-party, commission-free flow like the one we built for Janjua Sports.",
     metrics:
-      "3 branches, one brand system · 56-item menu priced per city · 1,700+ public reviews quoted · 0 checkout buttons — by design",
+      "3 branch pages, one brand system · 56-item menu priced per city · 10 poster prints · 0 checkout buttons — by design",
     imageUrl: "/assets/work-lovebites.webp",
     featured: true,
     sortOrder: 2,
     status: "published",
     meta: {
       excerpt:
-        "An editorial, brand-first website for a three-city pizza company — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
+        "A live concept demo proving restaurant sites can carry a real personality — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
       tags: ["Next.js", "Brand Experience", "Menu as Content", "Multi-Branch", "Local Discovery"],
-      liveUrl: { href: "https://lovebites-nine.vercel.app/", label: "Visit the website" },
+      links: [{ href: "https://lovebites-nine.vercel.app/", label: "View the demo" }],
     },
   },
   {
@@ -116,37 +116,45 @@ const staticProjects: StaticProject[] = [
       excerpt:
         "A self-hosted Python agent that reads 25+ developer feeds every six hours, uses Gemma 4 E4B (128K context, via Ollama) to separate signal from noise, and posts clean Slack digests — $0 in API costs.",
       tags: ["Python", "Gemma 4", "Ollama", "Slack Digests", "Open Source"],
-      liveUrl: {
-        href: "https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor",
-        label: "View the repository",
-      },
+      links: [
+        {
+          href: "https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor",
+          label: "View the repository",
+        },
+      ],
     },
   },
   {
     slug: "make-automation-agent",
-    clientName: "RRRTX Labs + Client Engagements",
+    clientName: "RRRTX Labs — Public Demo & Blueprint",
     industry: "Automation / No-Code",
-    title: "Make.com Automation Agent & Scenario Blueprints",
+    title: "Make.com Automation Agent — Forms → API → Gmail",
     challenge:
-      "Small operators and freelancers lose hours every week to operational glue: capturing leads, qualifying them, updating the CRM, chasing follow-ups. The work is repetitive, invisible and easy to forget — and it is exactly the kind of work automation should own.\n\nBut in practice, Make.com systems are usually built once, in a hurry, and never maintained: chained scenarios with no error handling, no retries, no alerts and no documentation. When one module changes its API, the whole chain fails silently. And per-operation pricing means the better the business does, the more the automation costs.",
+      "Every business captures enquiries through forms — and most of those submissions die in a spreadsheet nobody opens until Friday. The gap between “form submitted” and “someone actually acts on it” is where leads go cold.\n\nThe obvious fix is a Make.com scenario, but in practice these are built once, in a hurry, and never maintained: no documentation, no error handling, no blueprint for the next person. When the scenario breaks, nobody knows how it was wired.",
     solution:
-      "We design and engineer Make.com automation systems end-to-end, treating scenarios as production software rather than drag-and-drop sketches.\n\nThe flagship demo is a Make.com automation agent for freelancers — a scenario system that captures new leads, qualifies them, routes notifications, and runs follow-up sequences on schedule. It is demoed publicly on LinkedIn, and the complete scenario blueprint is documented for handover so a client's operations team can read, run and extend it — not just watch it work.\n\nEvery system ships with the same engineering standard: webhook and API integrations built against the tools the client already uses, CRM sync with deduplicated records, structured error handling with retries and alerts so failures are loud instead of silent, and run documentation for handover.\n\nAnd when a client outgrows per-operation pricing, there is a migration path: scenarios are re-implemented as self-hosted Python pipelines — lead scoring, CRM sync, follow-up sequences — on infrastructure the client controls, with per-operation cost replaced by a fixed monthly server.",
+      "We built and publicly demoed a compact automation agent that closes the loop. The scenario — exported as a reusable, documented blueprint — is three modules wired end-to-end:\n\nA Google Sheets trigger watches form responses as they land in the sheet, polling on a schedule so no submission waits for a human. Each new row is passed to an HTTP module that calls an external API to process the response — the pluggable brain of the agent, swappable per integration. The outcome is delivered by Gmail straight to the inbox where action actually happens.\n\nThe demo is public — introduced on LinkedIn as “I am a Make.com agent” — and the complete scenario blueprint is published in an open Drive folder, so anyone can import it into their own Make account, read exactly how it is wired, and extend it. That is the standard we hold ourselves to: automation shipped like production software, with documentation as part of the deliverable, not an afterthought.\n\nAnd when a client's volume outgrows Make's per-operation pricing, there is a migration path: the same pipeline re-implemented as a self-hosted Python automation — fixed monthly server cost instead of a metered bill, on infrastructure the client owns.",
     results:
-      "A working, publicly demoed automation agent with a reusable, documented scenario blueprint — plus monitored Make.com systems running real client operations with retries, alerting and clean handover docs.\n\nClients get automation that behaves like software: observable when it fails, recoverable without a developer, and owned by the client rather than rented from a platform.\n\nFor teams that outgrow the platform, the migration path to self-hosted pipelines turns a growing variable cost into a small fixed one — the same shift from rental to ownership we apply across every system we build.",
+      "A working, publicly demoed Make.com agent with a published, importable blueprint — the loop from form submission to API processing to email notification runs with no one checking a spreadsheet, and the wiring is documented for the next person to run and extend.\n\nThe blueprint is the deliverable we hand to every automation client: import it, read it, own it. No black boxes.\n\nFor teams that outgrow per-operation pricing, the migration path to self-hosted Python turns a growing variable cost into a small fixed one — the same shift from rental to ownership we apply across every system we build.",
     metrics:
-      "Public working demo on LinkedIn · Documented scenario blueprint · Monitored retries & alerts · Migration path to owned infra",
+      "3-module scenario: Sheets → HTTP → Gmail · Scheduled polling trigger · Public LinkedIn demo · Blueprint published for reuse",
     imageUrl: "/assets/work-make-agent.webp",
     featured: false,
     sortOrder: 4,
     status: "published",
     meta: {
       excerpt:
-        "Make.com systems engineered like production software: a publicly demoed freelancer-tools automation agent, reusable scenario blueprints, CRM sync, monitored retries — and a migration path off per-operation pricing.",
-      tags: ["Make.com", "Webhooks", "CRM Sync", "Scenario Blueprints", "Python Fallback"],
-      liveUrl: {
-        href: "https://www.linkedin.com/feed/update/urn:li:activity:7441495653597224960/",
-        label: "Watch the demo on LinkedIn",
-      },
+        "A compact Make.com automation agent — Google Form responses watched in Sheets, processed through an HTTP API call, delivered by Gmail. Publicly demoed on LinkedIn; the scenario blueprint is published for reuse.",
+      tags: ["Make.com", "Google Sheets", "HTTP API", "Gmail", "Blueprints"],
+      links: [
+        {
+          href: "https://www.linkedin.com/feed/update/urn:li:activity:7441495653597224960/",
+          label: "Watch the demo on LinkedIn",
+        },
+        {
+          href: "https://drive.google.com/drive/folders/13xzS_Tvys9mkjags0zsacJMAmpgrub_C?usp=sharing",
+          label: "View the scenario blueprint",
+        },
+      ],
     },
   },
 ];

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { LayoutDashboard, Inbox, FolderOpen, Layers, MessageSquare, Image as ImageIcon, ChevronRight, LogOut, Star, Users, DollarSign, Settings, FileText, Download, Menu, X, Handshake, Target } from "lucide-react";
+import { LayoutDashboard, Inbox, FolderOpen, Layers, MessageSquare, Image as ImageIcon, ChevronRight, LogOut, Star, Users, DollarSign, Settings, FileText, Download, Menu, X, Handshake, Target, PenLine } from "lucide-react";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -14,6 +14,7 @@ const navItems = [
   { href: "/dashboard/testimonials", icon: Star, label: "Testimonials" },
   { href: "/dashboard/team", icon: Users, label: "Team" },
   { href: "/dashboard/pricing", icon: DollarSign, label: "Pricing" },
+  { href: "/dashboard/agreements", icon: PenLine, label: "Agreements" },
   { href: "/dashboard/prompt-bundles", icon: MessageSquare, label: "Prompt Bundles" },
   { href: "/dashboard/assets", icon: ImageIcon, label: "Assets" },
   { href: "/dashboard/posts", icon: FileText, label: "Blog" },

@@ -24,7 +24,7 @@
 
 import { eq } from "drizzle-orm";
 import { db } from "./db";
-import { posts, projects, partnerDocuments, services } from "./schema";
+import { clientAgreements, posts, projects, partnerDocuments, services } from "./schema";
 import { serviceData } from "./service-data";
 import { projectCatalog } from "./project-data";
 import { postCatalog } from "./post-data";
@@ -97,5 +97,20 @@ export async function postSlugExists(slug: string): Promise<boolean | null> {
   } catch (error) {
     console.error("proxy postSlugExists failed:", error);
     return postCatalog[slug] ? true : null;
+  }
+}
+
+export async function shareTokenExists(token: string): Promise<boolean | null> {
+  try {
+    const rows = await db
+      .select({ id: clientAgreements.id })
+      .from(clientAgreements)
+      .where(eq(clientAgreements.shareToken, token))
+      .limit(1);
+    return rows.length > 0;
+  } catch (error) {
+    console.error("proxy shareTokenExists failed:", error);
+    // Database unavailable: let the page's own notFound() handle it.
+    return null;
   }
 }

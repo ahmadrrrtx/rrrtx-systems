@@ -345,3 +345,34 @@ export const partnerAuditLogs = sqliteTable("partner_audit_logs", {
   ipAddress: text("ip_address"),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
+
+/**
+ * Client-facing documents issued from the dashboard Agreement & Invoice
+ * Studio: service agreements (simple/detailed) and invoices. `payload` holds
+ * the full document snapshot as JSON; `contentHash` is the SHA-256 of the
+ * canonical payload captured at issue time so the signed copy can be proven
+ * unaltered later. Signature columns are the electronic-signature audit
+ * record (intent, consent, attribution, integrity).
+ */
+export const clientAgreements = sqliteTable("client_agreements", {
+  id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
+  documentNo: text("document_no").notNull().unique(),
+  docType: text("doc_type").notNull(), // agreement_simple | agreement_detailed | invoice
+  status: text("status").notNull().default("draft"), // draft | sent | signed | void
+  shareToken: text("share_token").notNull().unique(),
+  payload: text("payload").notNull(), // JSON — AgreementPayload snapshot
+  contentHash: text("content_hash").notNull(),
+  clientEmail: text("client_email"),
+  sentAt: integer("sent_at", { mode: "timestamp" }),
+  viewedAt: integer("viewed_at", { mode: "timestamp" }),
+  viewCount: integer("view_count").notNull().default(0),
+  signedName: text("signed_name"),
+  signatureKind: text("signature_kind"), // draw | type
+  signatureData: text("signature_data"), // PNG data URL (draw) or typed name
+  signerConsent: text("signer_consent"), // version tag of the consent text shown
+  signedAt: integer("signed_at", { mode: "timestamp" }),
+  signerIp: text("signer_ip"),
+  signerUserAgent: text("signer_user_agent"),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
+});

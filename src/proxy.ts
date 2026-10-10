@@ -7,6 +7,7 @@ import {
   postSlugExists,
   projectSlugExists,
   serviceSlugExists,
+  shareTokenExists,
 } from "@/lib/route-existence";
 import { serviceAreaCity } from "@/lib/location-data";
 
@@ -76,6 +77,16 @@ async function checkContentExists(request: NextRequest): Promise<NextResponse | 
     return null;
   }
 
+  if (pathname.startsWith("/sign/")) {
+    const token = segmentAfter(pathname, "/sign/");
+    // Signing links are 48-hex-char tokens; reject other shapes before the DB.
+    if (!/^[a-f0-9]{16,64}$/.test(token)) return notFound(request);
+    if (pathname !== `/sign/${token}`) return null;
+    if ((await shareTokenExists(token)) === false) return notFound(request);
+    // Private signing links must stay out of caches and indexes.
+    return privateResponse();
+  }
+
   if (pathname.startsWith("/verify/")) {
     const id = segmentAfter(pathname, "/verify/");
     // Reject malformed identifiers before they reach the database.
@@ -143,6 +154,7 @@ export const config = {
     "/work/:slug",
     "/blog/:slug",
     "/locations/:slug",
+    "/sign/:token",
     "/verify/:id",
   ],
 };

@@ -16,9 +16,9 @@ export function Hero({
 }) {
   const lines = titleLines
     ? titleLines.split(",").map((line) => line.trim()).filter(Boolean)
-    : ["We Build", "Systems That", "Attract Leads,", "Close Sales &", "Scale", "Your Business"];
-  const activeSubtitle = subtitle || "Custom ecommerce websites and AI systems built to convert. We build premium sites from scratch with dashboards, automations, and AI tools that help your brand sell better, work faster, and scale globally.";
-  const activeCtaText = ctaText || "Get Your Free Strategy Call";
+    : ["Websites, Ecommerce", "& AI Automations", "Built Around", "Your Business"];
+  const activeSubtitle = subtitle || "Custom websites and online stores, AI assistants, and workflow automations — built for businesses that want to sell more online and stop doing repetitive work by hand.";
+  const activeCtaText = ctaText || "Discuss Your Project";
   const activeCtaLink = ctaLink || "/contact";
 
   return (
@@ -36,7 +36,7 @@ export function Hero({
           <div className="space-y-8">
             <h1 className="text-4xl sm:text-5xl md:text-[clamp(2.6rem,5.5vw,4.75rem)] font-bold leading-[1.04] tracking-tight">
               {lines.map((line, index) => {
-                const isGradient = index === 2 || index === 3 || index === 4;
+                const isGradient = index === 1 || index === 2;
                 return <span key={`${line}-${index}`} className={isGradient ? "text-gradient" : "text-white"}>{line}{index < lines.length - 1 && <br />}</span>;
               })}
             </h1>
@@ -46,9 +46,12 @@ export function Hero({
                 {activeCtaText}<ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link prefetch={false} href="/work" className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-slate-300 rounded-lg border border-slate-700 hover:border-slate-500 hover:text-white transition-all bg-slate-900/30">
-                <Play className="premium-icon w-4 h-4 group-hover:text-cyan-300" aria-hidden="true" />View Our Work
+                <Play className="premium-icon w-4 h-4 group-hover:text-cyan-300" aria-hidden="true" />Explore Our Work
               </Link>
             </div>
+            <p className="text-xs text-slate-500 tracking-wide">
+              Founder-led engineering &middot; Remote delivery &middot; Clear project scope
+            </p>
           </div>
 
           <div className="relative hidden md:block">
@@ -57,7 +60,7 @@ export function Hero({
               <div className="absolute inset-[16%] rounded-full border border-dashed border-slate-500/[0.14] animate-[spin_36s_linear_infinite] motion-reduce:animate-none" aria-hidden="true" />
               <Image src="/assets/hero-holographic-hand.webp" alt="RRRTX system architecture visualization" fill sizes="(min-width: 1280px) 600px, 50vw" className="object-contain drop-shadow-[0_28px_48px_rgba(8,145,178,.16)] animate-float" />
               <div className="premium-surface animate-float absolute top-10 right-0 rounded-xl px-4 py-3" style={{ animationDelay: "-1.2s", animationDuration: "6.4s" }}><div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-slate-300 mb-1"><span className="h-[6px] w-[6px] rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" aria-hidden="true" />AI Automations</div><div className="text-sm font-semibold text-cyan-300">Workflows that save time</div></div>
-              <div className="premium-surface animate-float absolute top-1/3 -left-4 rounded-xl px-4 py-3" style={{ animationDelay: "-3s", animationDuration: "7.2s" }}><div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-slate-300 mb-1"><span className="h-[6px] w-[6px] rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" aria-hidden="true" />Lead Generation</div><div className="text-sm font-semibold text-purple-300">Get qualified leads on autopilot</div></div>
+              <div className="premium-surface animate-float absolute top-1/3 -left-4 rounded-xl px-4 py-3" style={{ animationDelay: "-3s", animationDuration: "7.2s" }}><div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-slate-300 mb-1"><span className="h-[6px] w-[6px] rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" aria-hidden="true" />Lead Generation</div><div className="text-sm font-semibold text-purple-300">Leads captured and qualified automatically</div></div>
               <div className="premium-surface animate-float absolute bottom-20 right-4 rounded-xl px-4 py-3" style={{ animationDelay: "-4.4s", animationDuration: "6.8s" }}><div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-slate-300 mb-1"><span className="h-[6px] w-[6px] rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" aria-hidden="true" />Conversion Engineering</div><div className="text-sm font-semibold text-blue-300">Journeys designed to convert</div></div>
             </div>
           </div>

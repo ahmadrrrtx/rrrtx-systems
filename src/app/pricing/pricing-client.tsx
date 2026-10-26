@@ -25,7 +25,7 @@ const defaultTiers: Tier[] = [
       "AI automation opportunity map",
       "Roadmap & budget estimate",
     ],
-    cta: "Book a Strategy Call",
+    cta: "Discuss Your Project",
     popular: false,
   },
   {

@@ -16,8 +16,8 @@ export function CTASection() {
             <span className="text-gradient">Actually Works?</span>
           </h2>
           <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-10">
-            No template hacks. No bolt-on AI gimmicks. Just clean engineering,
-            custom architecture, and a system that converts visitors into revenue.
+            No template hacks. No bolt-on AI gimmicks. Just clean engineering
+            and a system built around how your business actually sells.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
@@ -25,7 +25,7 @@ export function CTASection() {
               className="premium-button group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-4 text-base font-semibold text-white"
             >
               <Calendar className="w-4 h-4" />
-              Get Your Free Strategy Call
+              Discuss Your Project
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link

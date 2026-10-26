@@ -31,12 +31,12 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   ...createMetadata({
-    title: "Custom Ecommerce & AI Systems Built to Convert",
+    title: "Custom Websites, Ecommerce & AI Automations",
     description:
-      "Custom ecommerce platforms, AI automations, and lead generation systems engineered around your business. No generic templates. Full ownership.",
+      "RRRTX Systems builds custom websites and online stores, AI assistants, and workflow automations for businesses that want to sell more online and stop doing repetitive work by hand. Full ownership, no templates.",
     path: "/",
   }),
-  title: { absolute: "Custom Ecommerce & AI Systems Built to Convert | RRRTX SYSTEMS" },
+  title: { absolute: "Custom Websites, Ecommerce & AI Automations | RRRTX SYSTEMS" },
 };
 
 const defaultHomeSettings = {
@@ -147,16 +147,10 @@ export default async function Home() {
         <ServicesGrid items={serviceItems.length ? serviceItems : undefined} />
       </div>
       <div data-reveal>
-        <ProcessStrip />
-      </div>
-      <div data-reveal>
         <FeaturedWork items={workItems.length ? workItems : undefined} />
       </div>
       <div data-reveal>
-        <TechStack items={techStack.length ? techStack : undefined} />
-      </div>
-      <div data-reveal>
-        <AIToolkit />
+        <ProcessStrip />
       </div>
       <div data-reveal>
         <PeopleSection
@@ -172,6 +166,12 @@ export default async function Home() {
       </div>
       <div data-reveal>
         <ToolsCapsules />
+      </div>
+      <div data-reveal>
+        <TechStack items={techStack.length ? techStack : undefined} />
+      </div>
+      <div data-reveal>
+        <AIToolkit />
       </div>
       <div data-reveal>
         <BlogTeaser posts={dbPosts.slice(0, 3)} />

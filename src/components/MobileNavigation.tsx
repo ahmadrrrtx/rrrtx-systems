@@ -37,7 +37,7 @@ export function MobileNavigation({ links }: { links: NavLink[] }) {
                 {link.children && <div className="ml-4 space-y-1 border-l border-slate-700/70 pl-2">{link.children.map((child) => <Link prefetch={false} key={child.label} href={child.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-xs text-slate-300 transition-colors hover:bg-white/[0.04] hover:text-white">{child.label}</Link>)}</div>}
               </div>
             ))}
-            <Link prefetch={false} href="/contact" onClick={() => setOpen(false)} className="premium-button mt-3 block rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-3 text-center text-sm font-medium text-white">Book a Free Call</Link>
+            <Link prefetch={false} href="/contact" onClick={() => setOpen(false)} className="premium-button mt-3 block rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-3 text-center text-sm font-medium text-white">Discuss Your Project</Link>
           </nav>
         </div>
       )}

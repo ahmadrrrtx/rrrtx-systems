@@ -31,7 +31,7 @@ export default async function PricingPage() {
     range: tier.startingPrice || "Custom scope",
     description: tier.subtitle || tier.description || "",
     features: parseStringList(tier.features),
-    cta: "Book a Strategy Call",
+    cta: "Discuss Your Project",
     popular: index === 1,
   }));
   return <><JsonLd id="schema-pricing-faq" data={faqSchema} /><Navbar /><PricingPageClient items={items.length ? items : undefined} /><Footer /></>;

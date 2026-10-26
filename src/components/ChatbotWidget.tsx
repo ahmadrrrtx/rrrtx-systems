@@ -51,7 +51,7 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
   const [enabled, setEnabled] = useState(true);
   const [botName, setBotName] = useState("RRRTX Guide");
   const [aboutText, setAboutText] = useState("RRRTX SYSTEMS builds custom ecommerce websites and AI automation systems from scratch for brands that outgrew templates.");
-  const [contactText, setContactText] = useState("Book a Free Call");
+  const [contactText, setContactText] = useState("Discuss Your Project");
 
   // Dynamic CMS Data
   const [servicesData, setServicesData] = useState<ServiceSummary[]>([]);

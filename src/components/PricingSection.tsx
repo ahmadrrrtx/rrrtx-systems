@@ -31,7 +31,7 @@ export function PricingSection() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-400 mb-4">Start with clarity</p>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight mb-5">
-                Book a <span className="text-gradient">Strategy Call</span>
+                Start the <span className="text-gradient">Conversation</span>
               </h2>
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mb-8">
                 Bring the system, conversion, or automation problem that is slowing your business down. We will identify the constraint, pressure-test the opportunity, and outline the safest path forward.
@@ -50,7 +50,7 @@ export function PricingSection() {
 
               <div className="flex flex-wrap items-center gap-4">
                 <Link href="/contact" className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-white rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 transition-all shadow-lg shadow-purple-900/30">
-                  Book a Strategy Call <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  Discuss Your Project <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <Link href="/pricing" className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-300 hover:text-white transition-colors">
                   View engagement options

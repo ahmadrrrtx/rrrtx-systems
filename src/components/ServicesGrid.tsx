@@ -142,7 +142,9 @@ export function ServicesGrid({ items }: { items?: Array<{ title: string; descrip
             Systems designed around how<br className="hidden sm:block" /> your business <span className="text-gradient">actually operates.</span>
           </h2>
           <p className="text-sm lg:text-base text-slate-400 max-w-2xl mx-auto">
-            We don&rsquo;t sell isolated pages. We build connected business systems — each engagement picks the right subset and wires it together.
+            Three ways we help: <span className="text-slate-200">sell online</span> with a custom website or store,{" "}
+            <span className="text-slate-200">automate repetitive work</span> with AI and integrations, and{" "}
+            <span className="text-slate-200">improve the site you already have</span>. Each engagement picks the right services and wires them together.
           </p>
         </div>
 

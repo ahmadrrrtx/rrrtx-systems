@@ -89,12 +89,14 @@ export function ServicesPageClient({ items }: { items?: ServiceItem[] }) {
               Services
             </p>
             <h1 className="text-3xl lg:text-5xl font-bold text-white mb-4">
-              Built for Revenue.{" "}
-              <span className="text-gradient">Not Decoration.</span>
+              Custom Websites, Ecommerce{" "}
+              <span className="text-gradient">&amp; AI Automation.</span>
             </h1>
             <p className="text-slate-400 max-w-2xl text-lg">
-              Every service is built around one outcome: your system converts better,
-              works faster, and scales without breaking.
+              Three ways we help: sell online with a custom website or store, automate
+              repetitive work with AI and integrations, or improve the site you already
+              have. From a focused business website to a full custom platform, each
+              engagement is scoped to your actual problem — no package padding.
             </p>
           </motion.div>
 

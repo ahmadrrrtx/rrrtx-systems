@@ -44,7 +44,7 @@ export function AboutPageClient() {
             </p>
             <h1 className="text-3xl lg:text-5xl font-bold text-white mb-6">
               We Build Systems.{" "}
-              <span className="text-gradient">Not Websites.</span>
+              <span className="text-gradient">Not Just Websites.</span>
             </h1>
             <div className="space-y-4 text-lg text-slate-400 leading-relaxed">
               <p>

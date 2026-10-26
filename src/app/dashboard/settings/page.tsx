@@ -83,7 +83,7 @@ export default function SettingsPage() {
   const [chatbotName, setChatbotName] = useState("RRRTX Guide");
   const [chatbotWelcome, setChatbotWelcome] = useState("");
   const [chatbotAbout, setChatbotAbout] = useState("");
-  const [chatbotContactCta, setChatbotContactCta] = useState("Book a Free Call");
+  const [chatbotContactCta, setChatbotContactCta] = useState("Discuss Your Project");
 
   const [loading, setLoading] = useState(true);
   const [saveMessage, setSaveMessage] = useState("");
@@ -113,7 +113,7 @@ export default function SettingsPage() {
         else setHeroSubtitle("Custom ecommerce websites and AI systems built to convert. We build premium sites from scratch with dashboards, automations, and AI tools that help your brand sell better, work faster, and scale globally.");
 
         if (data.hero_cta_text) setHeroCtaText(data.hero_cta_text);
-        else setHeroCtaText("Get Your Free Strategy Call");
+        else setHeroCtaText("Discuss Your Project");
 
         if (data.hero_cta_link) setHeroCtaLink(data.hero_cta_link);
         else setHeroCtaLink("/contact");

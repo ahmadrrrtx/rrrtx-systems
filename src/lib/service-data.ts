@@ -35,7 +35,7 @@ export const serviceData: Record<string, ServiceCatalogEntry> = {
     title: "Custom Ecommerce",
     headline: "Stores That Sell. Not Just Look Good.",
     description:
-      "We build ecommerce platforms from scratch — no generic themes or plugin stacks. Your storefront, cart logic, checkout flow, payment integrations, and operating dashboard are designed around the way your business actually sells.",
+      "For businesses that sell products and have outgrown a template store — or never had one. We build ecommerce platforms from scratch: storefront, cart, checkout, payments (including cash-on-delivery), and an operating dashboard, designed around the way your business actually sells. WhatsApp ordering and third-party integrations are included where they help, and you own the whole codebase.",
     features: [
       "Custom Next.js storefront engineered for speed",
       "Cart and checkout logic matched to your business",
@@ -54,7 +54,7 @@ export const serviceData: Record<string, ServiceCatalogEntry> = {
     title: "AI Systems & Agents",
     headline: "Intelligence That Works While You Sleep.",
     description:
-      "We engineer reliable AI-assisted workflows that monitor, classify, summarize, and act on business data. Each system is designed around measurable operations, explicit guardrails, observable failures, and infrastructure you control.",
+      "For teams drowning in repetitive data work — enquiries to sort, sources to watch, reports to summarize. We build AI systems that work on your real business data: they watch your sources, draft the routine work, and hand anything uncertain to a human. Every system ships with clear guardrails, readable logs, and infrastructure you control.",
     features: [
       "Local and hosted language-model integrations",
       "RSS, inbox, database, and API monitoring",
@@ -73,7 +73,7 @@ export const serviceData: Record<string, ServiceCatalogEntry> = {
     title: "Automation & Workflow Engineering",
     headline: "Your Systems, Talking To Each Other. Finally.",
     description:
-      "We connect the tools your team already uses and remove the repetitive operational work between them. Make.com scenarios, n8n workflows, webhooks, API integrations, CRM workflows and scheduled syncs are engineered as one monitored pipeline — with retries, alerts and documentation, not fragile glue.",
+      "For businesses where the same information is copied between a website, spreadsheet, CRM, and WhatsApp every day. We connect the tools you already use so they exchange information automatically — Make.com scenarios, n8n workflows, and API integrations engineered as one monitored pipeline, with retries, alerts, and documentation instead of fragile glue. When something fails, you know — and it retries.",
     features: [
       "Make.com and n8n scenario design & rebuilds",
       "Webhook and API integrations between your tools",
@@ -91,7 +91,7 @@ export const serviceData: Record<string, ServiceCatalogEntry> = {
     title: "Lead Generation Systems",
     headline: "Capture. Qualify. Convert. Automatically.",
     description:
-      "We build end-to-end lead systems that capture intent, qualify enquiries, route opportunities, and preserve source attribution. The workflow lives inside your digital platform instead of depending on a disconnected collection of widgets.",
+      "For businesses paying for traffic that never turns into conversations. We build the full path: accessible forms that capture intent, transparent qualification rules, routing to the right person, and follow-up by email, SMS, or WhatsApp — with source attribution so you can see which channel actually produces customers.",
     features: [
       "Accessible multi-step and progressive forms",
       "Transparent lead qualification rules",
@@ -128,7 +128,7 @@ export const serviceData: Record<string, ServiceCatalogEntry> = {
     title: "Conversion Engineering & Website Rebuilds",
     headline: "Fix What's Broken. Scale What Works.",
     description:
-      "We audit underperforming journeys, preserve what already works, and improve the weakest technical and conversion layers incrementally. The result is a faster, clearer platform without an unnecessary all-at-once rewrite.",
+      "For businesses with an existing website that underperforms — slow, unclear, or invisible to search. We audit the real problems, preserve what already works, and improve the weakest technical and conversion layers incrementally: a faster, clearer platform without an unnecessary all-at-once rewrite. Results depend on your baseline and market; we measure before and after.",
     features: [
       "Conversion and technical baseline audit",
       "Above-the-fold messaging refinement",
@@ -166,7 +166,7 @@ export const serviceData: Record<string, ServiceCatalogEntry> = {
     title: "SEO & AEO",
     headline: "Earn Visibility With Technical Clarity and Real Expertise.",
     description:
-      "We improve the technical, semantic, and editorial foundations that help search engines and answer systems discover, understand, and cite your work. The focus is useful content, accurate entities, crawlability, and measurable business outcomes.",
+      "For businesses that need to be findable — in Google and in AI-generated answers. We improve the technical and content foundations that let search engines discover, understand, and cite your work: crawlability, structured data, page speed, and genuinely useful content. No ranking guarantees — just the foundations done properly, with before/after measurement.",
     features: [
       "Technical SEO and indexation remediation",
       "Page-specific Schema.org structured data",

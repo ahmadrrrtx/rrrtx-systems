@@ -37,7 +37,7 @@ interface AboutPreviewProps {
 }
 
 export function AboutPreview({ heading, description }: AboutPreviewProps) {
-  const activeHeading = heading || "We Build Systems. Not Websites.";
+  const activeHeading = heading || "We Build Systems. Not Just Websites.";
   const activeDescription =
     description ||
     "RRRTX SYSTEMS is an engineering-first product studio that builds custom ecommerce platforms and AI automation systems from scratch. We don't resell themes or rebrand templates — we architect production-grade systems with real business logic, clean databases, and edge deployments that you own completely. We partner with founders, operators, and scaling brands who need infrastructure that converts, automates, and grows with them.";

@@ -25,7 +25,7 @@ export async function Navbar() {
           </div>)}
         </div>
 
-        <div className="hidden lg:block"><Link prefetch={false} href="/contact" className="premium-button inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-5 py-2.5 text-sm font-medium text-white">Book a Free Call</Link></div>
+        <div className="hidden lg:block"><Link prefetch={false} href="/contact" className="premium-button inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-5 py-2.5 text-sm font-medium text-white">Discuss Your Project</Link></div>
         <MobileNavigation links={links} />
       </div></div>
     </nav>

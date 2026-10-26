@@ -86,8 +86,9 @@ export function WorkPageClient({ items }: { items?: WorkItem[] }) {
               <span className="text-gradient">Ships.</span>
             </h1>
             <p className="text-slate-400 max-w-2xl text-lg">
-              Real projects. Real code. Real results. Not mockups or concepts — systems
-              that are running in production right now.
+              Client work, open-source systems, and clearly-labelled concept demos —
+              every project is a real, working build with its evidence linked. The label
+              on each card tells you exactly what it is.
             </p>
           </motion.div>
 

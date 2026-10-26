@@ -90,7 +90,7 @@ export async function Footer() {
             href="/contact"
             className="premium-button inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-6 py-3.5 text-sm font-semibold text-white"
           >
-            Book a Strategy Call <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Discuss Your Project <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 

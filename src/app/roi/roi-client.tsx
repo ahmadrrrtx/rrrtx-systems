@@ -275,13 +275,13 @@ export default function ROICalculatorClient() {
                     <div className="p-6 rounded-xl border border-cyan-500/20 bg-gradient-to-r from-blue-900/10 to-purple-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
                       <div>
                         <h4 className="text-sm font-bold text-white leading-none mb-1">Let&apos;s Improve These Numbers</h4>
-                        <p className="text-[10px] text-slate-400 max-w-sm">Book a free strategical planning audit session to construct this system.</p>
+                        <p className="text-[10px] text-slate-400 max-w-sm">Request a free planning audit and we will map this system for your business.</p>
                       </div>
                       <a
                         href="/contact"
                         className="px-4 py-2 text-xs font-bold text-white rounded bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 transition-all shadow shrink-0 inline-flex items-center gap-1"
                       >
-                        Book Strategy Call <ArrowRight className="w-3.5 h-3.5" />
+                        Discuss Your Project <ArrowRight className="w-3.5 h-3.5" />
                       </a>
                     </div>
                   </motion.div>

@@ -56,7 +56,7 @@ async function seedBlog() {
       
       A template is a cost; an engineered website is a capital asset. If you are serious about scaling your operations, establishing brand authority, and increasing conversions, it's time to build a custom system.
       
-      [Book a Free Strategy Consultation Session](/contact) with RRRTX SYSTEMS today to explore how we can engineer a custom, high-speed website designed strictly to convert your traffic into leads.`,
+      [Discuss your project with RRRTX SYSTEMS](/contact) with RRRTX SYSTEMS today to explore how we can engineer a custom, high-speed website designed strictly to convert your traffic into leads.`,
       coverImageUrl: "/assets/blog-templates-fail.webp",
       tags: "ecommerce, custom development, web systems",
       metaTitle: "Custom Ecommerce vs Templates: Why Themes Fail | RRRTX",
@@ -115,7 +115,7 @@ async function seedBlog() {
       
       At RRRTX SYSTEMS, we build persistent, custom background automations and AI pipelines from scratch. Bypassing rigid templates, we write clean, secure code tailored strictly to your operations.
       
-      [Book a Free Automation Consultation Session](/contact) with us today to discuss how we can streamline your back-office and reclaim hours of free operational time.`,
+      [Discuss your automation project with us](/contact) with us today to discuss how we can streamline your back-office and reclaim hours of free operational time.`,
       coverImageUrl: "/assets/blog-workflow-automation.webp",
       tags: "automation, python agents, workflow productivity",
       metaTitle: "Operational Workflow Automation for Scaling B2B Agencies | RRRTX",
@@ -183,7 +183,7 @@ async function seedBlog() {
       
       At RRRTX SYSTEMS, we build high-speed, conversion-first website systems and AI automations designed specifically to convert. 
       
-      [Book a Free Strategy Consultation Session](/contact) with us today to discuss how we can transform your website into an automated lead machine.`,
+      [Discuss your project with RRRTX SYSTEMS](/contact) with us today to discuss how we can transform your website into an automated lead machine.`,
       coverImageUrl: "/assets/blog-website-conversions.webp",
       tags: "conversion optimization, b2b lead generation, cro checklist",
       metaTitle: "Improve Website Conversion Rate: B2B CRO Guide | RRRTX",

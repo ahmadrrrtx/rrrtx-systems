@@ -105,7 +105,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
           {metrics && (
             <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-6 mb-12">
-              <p className="text-xs uppercase tracking-[0.2em] text-cyan-400 mb-2">Measured outcome</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-cyan-400 mb-2">At a glance</p>
               <p className="text-xl font-bold text-white">{metrics}</p>
             </div>
           )}
@@ -139,7 +139,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <h2 className="text-2xl font-bold text-white mb-3">Have a system like this to improve?</h2>
             <p className="text-slate-400 mb-6">Start with the problem, constraints, and outcome. We will map the safest next step.</p>
             <Link href="/contact" className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 text-sm font-semibold text-white">
-              Book a Strategy Call <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              Discuss Your Project <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

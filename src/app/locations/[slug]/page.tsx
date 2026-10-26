@@ -123,7 +123,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                 href="/contact"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-700 text-sm font-medium text-slate-300 hover:text-cyan-400 hover:border-cyan-400/40 transition-colors"
               >
-                Book a Strategy Call <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                Discuss Your Project <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
           </div>

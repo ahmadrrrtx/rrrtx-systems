@@ -1,0 +1,55 @@
+{
+  "note": "Measured from the owner-approved raster (450px). Guard for '100% same-to-same'.",
+  "mark_bbox_src": [
+    126.82994186046511,
+    84.875,
+    333.9475806451613,
+    253.875
+  ],
+  "mark_viewBox": [
+    0,
+    0,
+    48,
+    48
+  ],
+  "rrrtx": {
+    "letters": "RRRTX",
+    "ink_left": [
+      106,
+      157,
+      208,
+      258,
+      306
+    ],
+    "ink_top": 273,
+    "ink_bottom": 320
+  },
+  "systems": {
+    "letters": "SYSTEMS",
+    "ink_left": [
+      106,
+      142,
+      179,
+      215,
+      252,
+      290,
+      334
+    ],
+    "ink_top": 333,
+    "ink_bottom": 356
+  },
+  "lockup_viewBox": [
+    278,
+    296
+  ],
+  "lockup_origin": [
+    93,
+    72
+  ],
+  "font": {
+    "wordmark": "Archivo wght 900 wdth 97",
+    "systems": "Archivo wght 650 wdth 97",
+    "tagline": "Hanken Grotesk 500",
+    "note": "Raster font identified by exhaustive IoU match (20 candidates)"
+  }
+}

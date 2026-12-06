@@ -1,6 +1,6 @@
 # RRRTX Systems — Complete Redesign Plan
 
-**Branch:** `redesign/editorial` · **Status:** P0 complete — awaiting owner review of this plan + logo assets
+**Branch:** `redesign/editorial` · **Status:** P0 + P1 logo complete — plan flags resolved; 1:1 logo redo awaiting owner review
 **Repo:** github.com/ahmadrrrtx/rrrtx-systems · **Live:** rrrtx-systems.com
 **Positioning (locked):** RRRTX Systems — an engineering studio. Systems that answer, book, and sell.
 Two doors: **RRRTX Desk** (desk.rrrtx-systems.com) · **Custom Systems** (worldwide).
@@ -89,7 +89,7 @@ Static-only pages (no DB): `/about`, `/contact` (page shell), `/faq`, `/process`
 - **Delete (resources/quizzes):** `/resources*` pages + `api/resources*`, `gated_leads` writers, `resources-seed*`, `prompt-bundles` public surface (dashboard tab + `api/prompt-bundles` — see §2.4).
 - **Delete (locations):** `/locations*`, `lib/location-data.ts`, location assets, sitemap city entries.
 - **Delete (stack / node graph):** `/stack`, `HeroScene*`, `IntegrationNetwork`, `NetworkInteractivity`, `AIToolkit`-adjacent graph styles in globals.
-- **Delete (misc):** `/search`, `/faq`, `/process` pages (content folds into `/systems`), `CookieConsent` + banner wiring, `api/chatbot/data` + chatbot widget (§2.4 D3), `LazyChatbot`.
+- **Delete (misc):** `/search`, `/faq`, `/process` pages (content folds into `/systems`), `CookieConsent` + banner wiring, old `api/chatbot/data` DB reader + `LazyChatbot` (chatbot **kept and redesigned** — owner decision, see flags; new widget is repo-owned in P2).
 - **Keep:** `api/leads*` (contact), `api/audit`, `api/calculator`, `api/posts*` (insights), `api/auth*` (dashboard), `api/settings*` (until P6 settings trim), `api/agreements*` + `/sign/[token]` (**Agreement & Invoice Studio is not in the delete list** — it renders print-to-PDF via CSS, no pdf-lib), `api/health`, `api/github/assets` (open-source page imagery), robots/sitemap/indexnow.
 
 ### 0.6 Google site verification
@@ -249,7 +249,7 @@ Post-`0004`, nothing DB-owned renders old IA/copy; everything that *does* render
 | Phase | Scope | Exit criteria (all required) |
 |---|---|---|
 | **P0** Audit + study | This document | ✅ Stack verified, routes/DB mapped, Vivaldi inventory done — **STOP for owner review with logo assets** |
-| **P1** Brand foundation | Logo assets (done at gate) + tokens (`@theme` in globals: paper/paper-2/ink/ink-2/line/green/green-soft/green-dark), Hanken Grotesk 400/500/700/800 + JetBrains Mono 400/500 self-hosted subsetted woff2 via `next/font/local` (no Google Fonts), layout primitives (header/footer/buttons/cards/container), light base + dark ink sections | `npm run check` ✓ · axe on primitives ✓ · preview URL → owner |
+| **P1** Brand foundation | Logo assets (done at gate; redone 1:1 — mark silhouette IoU 1.000, lockup green 0.980 / RRRTX 0.930 vs approved raster; **wordmark = Archivo wght 900/650 wdth 97**, identified by exhaustive IoU match — deviation from Hanken-for-wordmark noted, Hanken stays the site typeface) + tokens (`@theme` in globals: paper/paper-2/ink/ink-2/line/green/green-soft/green-dark), Hanken Grotesk 400/500/700/800 + JetBrains Mono 400/500 self-hosted subsetted woff2 via `next/font/local` (no Google Fonts), layout primitives (header/footer/buttons/cards/container), light base + dark ink sections | `npm run check` ✓ · axe on primitives ✓ · preview URL → owner |
 | **P2** Motion + homepage | Install gsap+lenis; remove three/framer-motion usages from home path; code-split motion, client init, trigger kill on route change; 9 homepage sections per brief §3; reduced-motion mode | check ✓ · axe ✓ (incl. reduced-motion) · LCP/CLS budgets measured · preview → owner |
 | **P3** Work + 4 case studies | `/work` index + pinned gallery + 4 case pages at same slugs, locked titles, images per §6 priority (Playwright screenshots of `janjua-sports.vercel.app`, `lovebites-nine.vercel.app`, GitHub/LinkedIn demos → CSS mockups → generated abstracts) | check ✓ · axe ✓ · keyboard carousel test ✓ · preview → owner |
 | **P4** Systems + pricing + about | `/systems` (incl. process + FAQ + don't-do), `/pricing` locked, `/about` + dark engineering section | check ✓ · axe ✓ · zero price contradictions (grep test) · preview → owner |
@@ -275,7 +275,7 @@ LCP < 1 s on 4 G · CLS < 0.05 · initial JS ≤ 170 KB gz (motion lazy) · HTML
 
 ### e.3 Automated guards added across phases
 
-- `tests/brand-assets.test.ts` — logo deliverables (files exist, no raster/watermark, `currentColor` mark, renders at 16 px, one-color black, reverse on ink, OG 1200×630 + palette, apple-touch 180 opaque).
+- `tests/brand-assets.test.ts` — 23 tests: logo deliverables (files exist, no raster/watermark, `currentColor` mark, renders at 16 px, one-color black, reverse on ink, OG 1200×630 + palette, apple-touch 180 opaque) **+ fidelity guards** (mark silhouette IoU ≥ 0.97 vs `tests/fixtures/mark-reference-mask.png`; lockup ink boxes land on the approved raster's letter positions ±1.5 px).
 - `tests/e2e/redirects.spec.ts` — all 45 old URLs → mapped targets.
 - `tests/e2e/a11y.spec.ts` — axe on every new route + reduced-motion pass.
 - `tests/seo.test.ts` extended — canonicals/OG per new page; sitemap contains only new URLs.
@@ -283,13 +283,11 @@ LCP < 1 s on 4 G · CLS < 0.05 · initial JS ≤ 170 KB gz (motion lazy) · HTML
 
 ---
 
-## Flagged for owner at this gate
+## Flagged for owner at this gate — RESOLVED (owner decisions 2026-12-06)
 
-1. **`bcryptjs`** — brief lists it for removal, but `/dashboard` login + admin seeding depend on it. **Plan: keep** (option: swap to `node:crypto` scrypt in P6 and drop it).
-2. **Chatbot widget** — not in the locked IA or copy; it is old-palette-heavy, feeds off partner tables, and costs JS budget. **Plan: delete** (WhatsApp is the locked primary channel). Reversible if you want it re-skinned instead.
-3. **Google Analytics (GTM)** — the cookie banner is being deleted; GA is consent-gated today, so with no banner it would never load. **Plan: remove the GA loader**, keep cookieless Vercel Analytics unconditional (matches brief: "keep @vercel/analytics (cookieless) and delete the cookie banner").
-4. **Dashboard content tabs** (services/pricing/projects/testimonials/team/resources/prompt-bundles/settings) — their tables go unread publicly after this redesign. **Plan: remove tabs + their APIs in P6**, keeping Leads / Posts / Agreements / auth. Tables are never dropped.
+1. **`bcryptjs`** — ✅ **KEEP** (owner: "maybe keep it"). `/dashboard` login + admin seeding stay on bcryptjs; the optional scrypt swap in P6 is dropped.
+2. **Chatbot widget** — ✅ **KEEP + redesign** (owner reversed the delete recommendation). New chatbot is repo-owned: typed copy, new tokens, no partner-table feeds; old `api/chatbot/data` + `site_settings` chatbot keys still die in `0004` (they would render old copy otherwise).
+3. **Google Analytics (GTM)** — plan stands: remove the GA loader (no cookie banner = consent never given), keep cookieless Vercel Analytics unconditional. Not explicitly addressed by owner; flag stays visible for preview review.
+4. **Dashboard content tabs** — ✅ **KEEP as-is** (owner still needs the dashboard for capturing leads). Tab trimming in P6 is **dropped**; Leads / Posts / Agreements / auth unchanged, other tabs stay. Tables never dropped.
 
----
-
-*Generated in P0 by the redesign agent — 2026-12-06. Next up (after approval): P1 tokens/fonts/layout + this plan's logo assets wired into the app.*
+*Generated in P0 by the redesign agent — 2026-12-06; flags resolved + logo redone 1:1 same day. Next up (after approval): P1 tokens/fonts/layout with these logo assets wired into the app.*

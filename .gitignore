@@ -53,3 +53,8 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# research artifacts — candidate fonts downloaded for IoU matching
+# (the chosen Archivo.ttf is committed in docs/brand-src/)
+docs/brand-src/candidates/
+scripts/__pycache__/

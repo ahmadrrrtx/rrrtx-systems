@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { LenisProvider } from "@/components/motion/lenis-provider";
+import { PageTransition } from "@/components/motion/page-transition";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { StructuredData } from "@/components/StructuredData";
 import { LazyChatbot } from "@/components/LazyChatbot";
@@ -114,7 +115,14 @@ export default function RootLayout({
         <meta name="theme-color" content="#FAF9F7" />
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{document.documentElement.classList.add('rrrtx-js')}catch(e){}",
+            // motion-ready pre-paints the line-mask hide window (P2, M2);
+            // motion-fallback (3 s) is the safety net if the motion bundle
+            // never runs. Reduced motion never gets motion-ready.
+            __html:
+              "try{var d=document.documentElement;d.classList.add('rrrtx-js');" +
+              "var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;" +
+              "if(!rm){d.classList.add('motion-ready');setTimeout(function(){d.classList.add('motion-fallback')},3000)}" +
+              "else{d.classList.add('motion-fallback')}}catch(e){}",
           }}
         />
       </head>
@@ -124,7 +132,9 @@ export default function RootLayout({
         </a>
         <StructuredData />
         <div id="main-content" tabIndex={-1}>
-          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+          <PageTransition>
+            <LenisProvider>{children}</LenisProvider>
+          </PageTransition>
         </div>
         <ScrollReveal />
         {/* Chatbot kept per owner decision — redesigned before P6 (settings keys die in 0004). */}

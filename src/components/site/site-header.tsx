@@ -22,6 +22,7 @@ export function SiteHeader() {
   useEffect(() => {
     let lastY = window.scrollY;
     let ticking = false;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const onScroll = () => {
       if (ticking) return;
@@ -29,8 +30,9 @@ export function SiteHeader() {
       requestAnimationFrame(() => {
         const y = window.scrollY;
         setScrolled(y > 40);
-        // hide only when scrolling down past 120px; never while menu is open
-        setHidden(!menuOpen && y > 120 && y > lastY + 4);
+        // hide only when scrolling down past 120px; never while menu is open;
+        // never under reduced motion (M10 — motion is opt-out, state is not)
+        setHidden(!reduced && !menuOpen && y > 120 && y > lastY + 4);
         lastY = y;
         ticking = false;
       });

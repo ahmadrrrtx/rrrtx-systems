@@ -46,7 +46,7 @@ test("agreement studio issues, signs, and locks a document", async ({ request, p
   expect(bad?.status()).toBe(404);
 
   const signUrl = `/sign/${created.shareToken}`;
-  await page.goto(signUrl, { waitUntil: "networkidle" });
+  await page.goto(signUrl, { waitUntil: "load" });
   await expect(page.locator("#sign-print-area")).toContainText(created.documentNo);
   await expect(page.locator("#sign-print-area")).toContainText("Acme Inc.");
   await expect(page.getByRole("button", { name: /Sign & Finalize/i })).toBeVisible();
@@ -121,7 +121,7 @@ test("invoices are issued without a signing panel", async ({ request, page }) =>
   expect(create.status()).toBe(201);
   const created = await create.json();
 
-  await page.goto(`/sign/${created.shareToken}`, { waitUntil: "networkidle" });
+  await page.goto(`/sign/${created.shareToken}`, { waitUntil: "load" });
   await expect(page.locator("#sign-print-area")).toContainText("Invoice");
   await expect(page.locator("#sign-print-area")).toContainText("Beta LLC");
   await expect(page.locator("#sign-print-area")).toContainText("$3,000");

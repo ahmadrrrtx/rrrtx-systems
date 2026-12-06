@@ -1,0 +1,120 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * P2 motion-phase guard rails (plan §e.3):
+ *  1. Home path (page + home/motion components + layout) ships no three.js,
+ *     no framer-motion, no legacy HeroScene — motion is gsap + lenis only.
+ *  2. Homepage section order is the locked §3 order.
+ *  3. Locked copy anchors (hero title, proof strip, stats triple) are present.
+ */
+
+const ROOT = process.cwd();
+
+const read = (relative: string) =>
+  readFileSync(join(ROOT, relative), "utf8");
+
+function homePathSources(): string[] {
+  const files = [
+    "src/app/page.tsx",
+    "src/app/layout.tsx",
+    ...readdirSync(join(ROOT, "src/components/home")).map(
+      (f) => `src/components/home/${f}`,
+    ),
+    ...readdirSync(join(ROOT, "src/components/motion")).map(
+      (f) => `src/components/motion/${f}`,
+    ),
+  ];
+  return files;
+}
+
+describe("home path motion guard", () => {
+  it("never imports three, framer-motion, or HeroScene", () => {
+    const offenders: string[] = [];
+    for (const file of homePathSources()) {
+      const source = read(file);
+      if (/from ["']three["']/.test(source)) offenders.push(`${file}: three`);
+      if (/from ["']framer-motion["']/.test(source))
+        offenders.push(`${file}: framer-motion`);
+      if (/HeroScene/.test(source)) offenders.push(`${file}: HeroScene`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("keeps gsap/lenis behind the lazy loader (no eager kernel imports)", () => {
+    const eager: string[] = [];
+    for (const file of homePathSources()) {
+      if (file.endsWith("motion/use-motion.ts")) continue; // the kernel itself
+      if (file.endsWith("motion/gsap-loader.ts")) continue; // the loader
+      const lines = read(file)
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith("import ") && !line.startsWith("import type"));
+      for (const line of lines) {
+        if (/from ["']gsap["']|from ["']gsap\//.test(line))
+          eager.push(`${file}: gsap (${line})`);
+        if (/from ["']lenis["']/.test(line))
+          eager.push(`${file}: lenis (${line})`);
+      }
+    }
+    expect(eager).toEqual([]);
+  });
+});
+
+describe("homepage locked structure (plan §3)", () => {
+  const page = read("src/app/page.tsx");
+
+  it("renders the nine sections in the locked order", () => {
+    const order = [
+      "<HomeHero />",
+      "<RotatingWordSection />",
+      "<TwoDoors />",
+      "<SelectedWork",
+      "<PrinciplesProcess />",
+      "<StatsSection />",
+      "<FounderSection />",
+      "<InsightsTeaser",
+      "<CTABand />",
+    ];
+    let cursor = -1;
+    for (const marker of order) {
+      const at = page.indexOf(marker);
+      expect(at, `missing section marker ${marker}`).toBeGreaterThan(-1);
+      expect(at, `section ${marker} out of order`).toBeGreaterThan(cursor);
+      cursor = at;
+    }
+  });
+
+  it("keeps the locked hero title and absolute metadata title", () => {
+    const hero = read("src/components/home/home-hero.tsx");
+    expect(hero).toContain("Systems that answer, book, and sell.");
+    expect(page).toContain(
+      "Custom Websites, Ecommerce & AI Automations | RRRTX SYSTEMS",
+    );
+    expect(hero).toContain("15K+ orders (brand-reported)");
+    expect(hero).toContain("$7/mo agent in production");
+    expect(hero).toContain("4 shipped");
+  });
+
+  it("keeps the locked stats triple with the brand-reported caveat", () => {
+    const stats = read("src/components/home/stats.tsx");
+    expect(stats).toContain("value={15000}");
+    expect(stats).toContain("value={7}");
+    expect(stats).toContain("value={4}");
+    expect(stats).toContain("(brand-reported)");
+  });
+
+  it("keeps the locked capability words (plan M4)", () => {
+    const rotating = read("src/components/home/rotating-word.tsx");
+    for (const word of [
+      "Storefronts",
+      "Websites",
+      "AI agents",
+      "Automations",
+      "Dashboards",
+    ]) {
+      expect(rotating).toContain(`"${word}"`);
+    }
+  });
+});

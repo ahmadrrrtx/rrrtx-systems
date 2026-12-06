@@ -155,7 +155,8 @@ test.describe("partner application submission", () => {
   });
 
   test("partner application page has no serious accessibility violations", async ({ page }) => {
-    await page.goto("/partners/apply", { waitUntil: "networkidle" });
+    await page.goto("/partners/apply", { waitUntil: "load" });
+    await page.waitForTimeout(800);
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((violation) =>
       ["serious", "critical"].includes(violation.impact || "")

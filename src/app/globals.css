@@ -140,8 +140,8 @@
    Reduced motion never hides content. */
 .reveal {
   transition:
-    opacity 0.6s var(--ease-brand),
-    transform 0.6s var(--ease-brand);
+    opacity 0.5s var(--ease-brand),
+    transform 0.5s var(--ease-brand);
 }
 
 .reveal-pending {
@@ -187,5 +187,74 @@
   }
   50% {
     opacity: 1;
+  }
+}
+
+/* ── Motion system (P2, plan M1–M11) ───────────────────────────────────
+   All motion is progressive enhancement: server HTML is fully visible,
+   `html.motion-ready` (head script, skipped under reduced motion) enables
+   the pre-hide window, `html.motion-fallback` (3 s safety) always restores. */
+
+.lm-prehide {
+  visibility: visible;
+}
+
+html.motion-ready .lm-prehide {
+  visibility: hidden;
+}
+
+html.motion-fallback .lm-prehide {
+  visibility: visible !important;
+}
+
+.lm-line {
+  overflow: hidden;
+}
+
+/* Rotating-word swap (M4) — mask + slide, re-triggered by React key. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+}
+
+.word-swap {
+  display: inline-block;
+  animation: rr-word-in 0.35s var(--ease-brand) both;
+}
+
+@keyframes rr-word-in {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 200 ms page fade-in on route change (M11) — opacity only, so fixed
+   positioning keeps the viewport as its containing block. */
+.page-enter {
+  animation: rr-page-in 200ms ease-out both;
+}
+
+@keyframes rr-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ready .lm-prehide {
+    visibility: visible !important;
+  }
+
+  .word-swap,
+  .page-enter {
+    animation: none !important;
   }
 }

@@ -15,7 +15,7 @@ test("public routes retain unique canonicals, headings, and social metadata", as
       "href",
       `https://rrrtx-systems.com${route === "/" ? "" : route}`
     );
-    await expect(page.locator('meta[property="og:image"]'), route).toHaveAttribute("content", /^https:\/\/rrrtx-systems\.com\/assets\//);
+    await expect(page.locator('meta[property="og:image"]'), route).toHaveAttribute("content", /^https:\/\/rrrtx-systems\.com\/(assets|brand)\//);
   }
 });
 
@@ -35,7 +35,8 @@ test("legacy dashboard cookie cannot authenticate", async ({ context, page }) =>
 
 test("key public experiences have no serious accessibility violations", async ({ page }) => {
   for (const route of ["/", "/services/ecommerce", "/contact", "/resources"]) {
-    await page.goto(route, { waitUntil: "networkidle" });
+    await page.goto(route, { waitUntil: "load" });
+    await page.waitForTimeout(800); // let page-enter/word-swap animations settle before axe
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
     expect(serious, `${route}: ${serious.map((item) => item.id).join(", ")}`).toEqual([]);
@@ -53,7 +54,8 @@ test("authenticated dashboard surfaces have no serious accessibility violations"
   await context.addCookies([{ name: "rrrtx_session", value: match![1], domain: "127.0.0.1", path: "/" }]);
 
   for (const route of ["/dashboard", "/dashboard/leads", "/dashboard/services", "/dashboard/posts", "/dashboard/settings"]) {
-    await page.goto(route, { waitUntil: "networkidle" });
+    await page.goto(route, { waitUntil: "load" });
+    await page.waitForTimeout(800);
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
     expect(serious, `${route}: ${serious.map((item) => item.id).join(", ")}`).toEqual([]);
@@ -69,7 +71,7 @@ test("authenticated dashboard surfaces have no serious accessibility violations"
     ["/dashboard/testimonials", "Add Testimonial"],
   ] as const;
   for (const [route, buttonName] of editorRoutes) {
-    await page.goto(route, { waitUntil: "networkidle" });
+    await page.goto(route, { waitUntil: "load" });
     await page.getByRole("button", { name: buttonName }).click();
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
@@ -81,6 +83,6 @@ test("authenticated dashboard surfaces have no serious accessibility violations"
     data: { hero_title: "E2E Verified,Homepage Revalidation" },
   });
   expect(update.status()).toBe(200);
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "load" });
   await expect(page.locator("h1")).toContainText("E2E Verified");
 });

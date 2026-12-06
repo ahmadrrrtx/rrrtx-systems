@@ -32,7 +32,8 @@ test("unknown certificate verification returns 404", async ({ page }) => {
 });
 
 test("partner landing page has no serious accessibility violations", async ({ page }) => {
-  await page.goto("/partners", { waitUntil: "networkidle" });
+  await page.goto("/partners", { waitUntil: "load" });
+  await page.waitForTimeout(800);
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
   expect(serious, `violations: ${serious.map((v) => v.id).join(", ")}`).toEqual([]);

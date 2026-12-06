@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { StructuredData } from "@/components/StructuredData";
-import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { LazyChatbot } from "@/components/LazyChatbot";
-import { CookieConsent } from "@/components/CookieConsent";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "optional",
-  preload: false,
+/* Self-hosted, subsetted woff2 (build: pyftsubset → src/fonts). No Google Fonts. */
+const hanken = localFont({
+  src: "../fonts/HankenGrotesk-var.woff2",
+  weight: "400 800",
+  style: "normal",
+  variable: "--font-hanken",
+  display: "swap",
+  fallback: ["Arial", "sans-serif"],
+});
+
+const jetbrains = localFont({
+  src: "../fonts/JetBrainsMono-var.woff2",
+  weight: "400 500",
+  style: "normal",
+  variable: "--font-jetbrains",
+  display: "swap",
+  fallback: ["ui-monospace", "monospace"],
 });
 
 export const metadata: Metadata = {
@@ -58,10 +68,10 @@ export const metadata: Metadata = {
     siteName: "RRRTX SYSTEMS",
     images: [
       {
-        url: "/assets/og-image.png",
+        url: "/brand/og-default.png",
         width: 1200,
         height: 630,
-        alt: "RRRTX SYSTEMS - Custom Ecommerce & AI Automation",
+        alt: "RRRTX Systems",
       },
     ],
   },
@@ -70,7 +80,7 @@ export const metadata: Metadata = {
     title: "RRRTX SYSTEMS | Custom Ecommerce & AI Systems Built to Convert",
     description:
       "Premium custom ecommerce websites and AI automation systems built from scratch. Engineering-first product studio.",
-    images: ["/assets/og-image.png"],
+    images: ["/brand/og-default.png"],
     creator: "@rrrtx_systems",
   },
   robots: {
@@ -82,7 +92,6 @@ export const metadata: Metadata = {
       follow: true,
       noimageindex: false,
       "max-video-preview": -1,
-      "max-image-preview": "large",
       "max-snippet": -1,
     },
   },
@@ -98,28 +107,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className={`${hanken.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/assets/rrrtx-logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/assets/rrrtx-logo.png" />
-        <meta name="theme-color" content="#020617" />
-        <meta name="color-scheme" content="dark" />
+        <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+        <meta name="theme-color" content="#FAF9F7" />
         <script
           dangerouslySetInnerHTML={{
             __html: "try{document.documentElement.classList.add('rrrtx-js')}catch(e){}",
           }}
         />
       </head>
-      <body className={`${inter.variable} font-sans bg-[#020617] text-white antialiased`}>
-        <a href="#main-content" className="skip-link">Skip to main content</a>
-        <GoogleAnalytics />
+      <body className="bg-paper text-ink font-sans antialiased">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <StructuredData />
         <div id="main-content" tabIndex={-1}>
           <SmoothScrollProvider>{children}</SmoothScrollProvider>
         </div>
         <ScrollReveal />
+        {/* Chatbot kept per owner decision — redesigned before P6 (settings keys die in 0004). */}
         <LazyChatbot />
-        <CookieConsent />
         <VercelAnalytics />
       </body>
     </html>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL } from "./site-config";
 
-const DEFAULT_OG_IMAGE = "/assets/og-image.png";
+const DEFAULT_OG_IMAGE = "/brand/og-default.png";
 
 export function absoluteUrl(path = "/"): string {
   if (/^https?:\/\//.test(path)) return path;

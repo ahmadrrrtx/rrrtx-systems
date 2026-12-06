@@ -1,6 +1,6 @@
 # RRRTX Systems — Complete Redesign Plan
 
-**Branch:** `redesign/editorial` · **Status:** P0 + P1 logo complete — plan flags resolved; 1:1 logo redo awaiting owner review
+**Branch:** `redesign/editorial` · **Status:** P0 + P1 foundation complete — owner SVGs adopted, tokens/fonts/primitives live, axe green; preview at `/preview`
 **Repo:** github.com/ahmadrrrtx/rrrtx-systems · **Live:** rrrtx-systems.com
 **Positioning (locked):** RRRTX Systems — an engineering studio. Systems that answer, book, and sell.
 Two doors: **RRRTX Desk** (desk.rrrtx-systems.com) · **Custom Systems** (worldwide).
@@ -249,7 +249,7 @@ Post-`0004`, nothing DB-owned renders old IA/copy; everything that *does* render
 | Phase | Scope | Exit criteria (all required) |
 |---|---|---|
 | **P0** Audit + study | This document | ✅ Stack verified, routes/DB mapped, Vivaldi inventory done — **STOP for owner review with logo assets** |
-| **P1** Brand foundation | Logo assets = **owner-provided SVGs** (`docs/brand-src/owner-svg/`, source of truth): verbatim mark/favicon + 260×64 horizontal lockups with Hanken Grotesk 800/500 outlined to paths (outline IoU 0.998/0.955 vs source render; mark lineage IoU 0.945 vs approved raster) + tokens (`@theme` in globals: paper/paper-2/ink/ink-2/line/green/green-soft/green-dark), Hanken Grotesk 400/500/700/800 + JetBrains Mono 400/500 self-hosted subsetted woff2 via `next/font/local` (no Google Fonts), layout primitives (header/footer/buttons/cards/container), light base + dark ink sections | `npm run check` ✓ · axe on primitives ✓ · preview URL → owner |
+| **P1** Brand foundation | Logo assets = **owner-provided SVGs** (`docs/brand-src/owner-svg/`, source of truth): verbatim mark/favicon + 260×64 horizontal lockups with Hanken Grotesk 800/500 outlined to paths (outline IoU 0.998/0.955 vs source render; mark lineage IoU 0.945 vs approved raster) + tokens (`@theme` in globals: paper/paper-2/ink/ink-2/line/green/green-soft/green-dark), Hanken Grotesk 400/500/700/800 + JetBrains Mono 400/500 self-hosted subsetted woff2 via `next/font/local` (no Google Fonts), layout primitives (header/footer/buttons/cards/container), light base + dark ink sections | ✅ Built: subsetted woff2 (Hanken 36KB + JetBrains Mono 40KB, `next/font/local`), `@theme` tokens, `src/components/site/*` primitives (header/footer/button/kicker/heading/card/link/reveal/logo), light base + on-ink sections, `/preview` kitchen-sink (noindex), GA + cookie banner unmounted (resolved flags), old six-accent globals replaced · `npm run check` ✓ · axe 6/6 ✓ (mobile+desktop, reduced-motion) · preview → owner |
 | **P2** Motion + homepage | Install gsap+lenis; remove three/framer-motion usages from home path; code-split motion, client init, trigger kill on route change; 9 homepage sections per brief §3; reduced-motion mode | check ✓ · axe ✓ (incl. reduced-motion) · LCP/CLS budgets measured · preview → owner |
 | **P3** Work + 4 case studies | `/work` index + pinned gallery + 4 case pages at same slugs, locked titles, images per §6 priority (Playwright screenshots of `janjua-sports.vercel.app`, `lovebites-nine.vercel.app`, GitHub/LinkedIn demos → CSS mockups → generated abstracts) | check ✓ · axe ✓ · keyboard carousel test ✓ · preview → owner |
 | **P4** Systems + pricing + about | `/systems` (incl. process + FAQ + don't-do), `/pricing` locked, `/about` + dark engineering section | check ✓ · axe ✓ · zero price contradictions (grep test) · preview → owner |
@@ -276,6 +276,7 @@ LCP < 1 s on 4 G · CLS < 0.05 · initial JS ≤ 170 KB gz (motion lazy) · HTML
 ### e.3 Automated guards added across phases
 
 - `tests/brand-assets.test.ts` — 25 tests: logo deliverables (files exist, no raster/watermark, `currentColor` mark, renders at 16 px, one-color black, reverse on ink, OG 1200×630 + palette, apple-touch 180 opaque) **+ owner-source guards** (mark paths byte-identical to `docs/brand-src/owner-svg/`; lockups 260×64 with wordmark boxes at the owner's measured positions ±1.5 px; mark lineage IoU ≥ 0.93 vs `tests/fixtures/mark-reference-mask.png`).
+- `tests/e2e/brand-primitives.spec.ts` — axe (WCAG 2.1 AA) on `/preview`, both viewports, + reduced-motion pass (reveal never hides content) + noindex guard. Lands with the P1 foundation.
 - `tests/e2e/redirects.spec.ts` — all 45 old URLs → mapped targets.
 - `tests/e2e/a11y.spec.ts` — axe on every new route + reduced-motion pass.
 - `tests/seo.test.ts` extended — canonicals/OG per new page; sitemap contains only new URLs.

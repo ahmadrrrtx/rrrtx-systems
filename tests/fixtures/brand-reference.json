@@ -1,55 +1,50 @@
 {
-  "note": "Measured from the owner-approved raster (450px). Guard for '100% same-to-same'.",
-  "mark_bbox_src": [
-    126.82994186046511,
-    84.875,
-    333.9475806451613,
-    253.875
+  "note": "Owner-provided SVG lockups (docs/brand-src/owner-svg) \u2014 source of truth.",
+  "mark_paths": [
+    "M4 8 L10.57 15.16 L28.73 15.35 L29.89 17.87 L27.57 20 L32.6 25.03 L37.24 19.61 L36.85 13.03 L32.02 8.39 Z",
+    "M14.05 17.67 L35.11 39.15 L43.81 39.15 L22.74 17.67 Z",
+    "M11.92 21.16 L12.12 40.51 L22.55 31.8 Z"
   ],
-  "mark_viewBox": [
-    0,
-    0,
-    48,
-    48
+  "mark_bbox_48": [
+    4.0,
+    8.0,
+    43.81,
+    40.51
+  ],
+  "lockup_viewBox": [
+    260,
+    64
   ],
   "rrrtx": {
-    "letters": "RRRTX",
-    "ink_left": [
-      106,
-      157,
-      208,
-      258,
-      306
-    ],
-    "ink_top": 273,
-    "ink_bottom": 320
+    "text": "RRRTX",
+    "x": 64,
+    "baseline": 30,
+    "size": 28,
+    "weight": 800,
+    "tracking": -0.56,
+    "fill": "#101210"
   },
   "systems": {
-    "letters": "SYSTEMS",
-    "ink_left": [
-      106,
-      142,
-      179,
-      215,
-      252,
-      290,
-      334
-    ],
-    "ink_top": 333,
-    "ink_bottom": 356
+    "text": "SYSTEMS",
+    "x": 64,
+    "baseline": 52,
+    "size": 13,
+    "weight": 500,
+    "tracking": 3.9,
+    "fill": "#0B7A55"
   },
-  "lockup_viewBox": [
-    278,
-    296
-  ],
-  "lockup_origin": [
-    93,
-    72
-  ],
+  "colors": {
+    "green": "#0B7A55",
+    "green_dark": "#34D399",
+    "ink": "#101210",
+    "paper": "#FAF9F7"
+  },
   "font": {
-    "wordmark": "Archivo wght 900 wdth 97",
-    "systems": "Archivo wght 650 wdth 97",
-    "tagline": "Hanken Grotesk 500",
-    "note": "Raster font identified by exhaustive IoU match (20 candidates)"
+    "wordmark": "Hanken Grotesk 800/500 (site font)",
+    "tagline": "Hanken Grotesk 500"
+  },
+  "lineage": {
+    "mark_vs_raster_iou": 0.9453,
+    "note": "Owner mark polygons vs approved raster \u2014 lineage guard >= 0.93"
   }
 }

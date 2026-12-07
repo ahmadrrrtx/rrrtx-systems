@@ -1,9 +1,9 @@
-import { catalogProjectRows } from "@/lib/project-data";
+import { getWorkIndex } from "@/lib/work";
 
 /**
- * Homepage "Selected work" cards (plan M7): restructured from the typed
- * `project-data.ts` catalog only — labels are the four locked plan labels,
- * titles/facts are the catalog's own text. No invented copy, no DB needed.
+ * Homepage "Selected work" cards (plan M7): a thin projection of the shared
+ * typed accessor in `@/lib/work` — same locked labels, titles and facts the
+ * `/work` index and case pages render. No DB, no duplicate copy.
  */
 export type HomeWorkItem = {
   slug: string;
@@ -14,24 +14,13 @@ export type HomeWorkItem = {
   href: string;
 };
 
-/** Locked labels (plan §e.2), keyed by catalog slug — all four slugs are labeled. */
-const LABELS: Record<string, string> = {
-  "janjua-sports-ecommerce": "Client work",
-  "lovebites-restaurant-website": "Concept demo",
-  "gemma-rss-intelligence-agent": "Open source",
-  "make-automation-agent": "Public demo",
-};
-
 export function getHomeWork(): HomeWorkItem[] {
-  return catalogProjectRows()
-    .slice()
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-    .map((project) => ({
-      slug: project.slug,
-      label: LABELS[project.slug] ?? "Case study",
-      title: project.title,
-      facts: project.metrics ?? project.clientName ?? "",
-      image: project.imageUrl ?? "",
-      href: `/work/${project.slug}`,
-    }));
+  return getWorkIndex().map(({ slug, label, title, facts, image, href }) => ({
+    slug,
+    label,
+    title,
+    facts,
+    image,
+    href,
+  }));
 }

@@ -215,7 +215,8 @@ export function SelectedWork({ items }: { items: HomeWorkItem[] }) {
           <SectionHeading>Selected work</SectionHeading>
           <div className="flex items-center gap-3">
             <span
-              aria-live="polite"
+              role="status"
+              aria-label="Slide counter"
               className="font-mono text-label text-ink-2 tabular-nums"
             >
               {pad(index + 1)} / {pad(count)}

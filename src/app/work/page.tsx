@@ -1,34 +1,44 @@
-import type { Metadata } from "next";
-import { WorkPageClient } from "./work-client";
-import { getPublicProjects } from "@/lib/queries";
-import { getProjectMeta } from "@/lib/project-data";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { Container } from "@/components/site/container";
+import { Reveal } from "@/components/site/reveal";
+import { SelectedWork } from "@/components/home/selected-work";
+import { WorkIndexList } from "@/components/work/work-index-list";
+import { getHomeWork } from "@/components/home/work-items";
+import { getWorkIndex } from "@/lib/work";
 import { createMetadata } from "@/lib/seo";
-import { parseMetrics } from "@/lib/content-parsers";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 
-export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = createMetadata({
+export const metadata = createMetadata({
   title: "Portfolio & Case Studies",
-  description: "Explore ecommerce platforms, AI automation pipelines, and conversion systems engineered by RRRTX Systems.",
+  description:
+    "Selected ecommerce platforms, automation systems, and AI tooling built for growth, clarity, and long-term performance.",
   path: "/work",
 });
 
-export default async function WorkPage() {
-  const dbProjects = await getPublicProjects();
-  const items = dbProjects.map((project) => {
-    const meta = getProjectMeta(project.slug);
-    return {
-      client: project.clientName || "Client",
-      industry: project.industry || "",
-      title: project.title,
-      description: meta?.excerpt || project.solution || project.challenge || project.results || "",
-      image: project.imageUrl || "/assets/hero-core-visual.webp",
-      link: `/work/${project.slug}`,
-      tags: meta?.tags || ([] as string[]),
-      metrics: parseMetrics(project.metrics) || project.results || "",
-    };
-  });
-  return <><Navbar /><WorkPageClient items={items.length ? items : undefined} /><Footer /></>;
+export default function WorkPage() {
+  const items = getWorkIndex();
+  const homeItems = getHomeWork();
+  return (
+    <>
+      <SiteHeader />
+      <main id="main">
+        <section className="border-b border-line pt-32 pb-24">
+          <Container>
+            <Reveal>
+              <h1 className="max-w-[16ch] text-display font-extrabold tracking-[-0.04em]">
+                Portfolio &amp; Case Studies
+              </h1>
+              <p className="mt-5 max-w-[60ch] text-lead text-ink-2">
+                Selected ecommerce platforms, automation systems, and AI tooling
+                built for growth, clarity, and long-term performance.
+              </p>
+            </Reveal>
+          </Container>
+        </section>
+        <SelectedWork items={homeItems} />
+        <WorkIndexList items={items} />
+      </main>
+      <SiteFooter />
+    </>
+  );
 }

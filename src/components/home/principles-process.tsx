@@ -2,6 +2,7 @@ import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
+import { PROCESS_STAGES as STAGES } from "@/lib/process-stages";
 
 /**
  * Locked principle statements — verbatim existing/locked copy only:
@@ -23,37 +24,6 @@ const PRINCIPLES = [
   },
 ] as const;
 
-/** Process stages — copy unchanged from the legacy ProcessStages strip. */
-const STAGES = [
-  {
-    number: "01",
-    title: "Discover",
-    subtitle: "Audit & map",
-    description:
-      "Audit the current stack, conversion path, automation gaps, and delivery constraints before changing code.",
-  },
-  {
-    number: "02",
-    title: "Build",
-    subtitle: "Architecture & code",
-    description:
-      "Engineer the smallest responsible solution around your business logic, data, and existing integrations.",
-  },
-  {
-    number: "03",
-    title: "Deploy",
-    subtitle: "Ship & validate",
-    description:
-      "Release through controlled environments with testing, monitoring, documentation, and a clear rollback path.",
-  },
-  {
-    number: "04",
-    title: "Optimize",
-    subtitle: "Measure & tune",
-    description:
-      "Measure conversion, reliability, performance, and lead quality, then improve what the evidence supports.",
-  },
-] as const;
 
 /**
  * 5 · PRINCIPLES + PROCESS (plan §3 / M10): dense two-column grid with

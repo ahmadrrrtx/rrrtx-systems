@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const publicRoutes = [
-  "/", "/about", "/services", "/services/ecommerce", "/work", "/process",
+  "/", "/about", "/systems", "/services", "/services/ecommerce", "/work", "/process",
   "/pricing", "/blog", "/resources", "/audit", "/roi", "/contact", "/faq", "/open-source", "/search",
 ];
 

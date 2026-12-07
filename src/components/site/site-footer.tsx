@@ -1,3 +1,4 @@
+import { whatsappLink, WHATSAPP_DISPLAY, CONTACT_EMAIL } from "@/lib/site-config";
 import Link from "next/link";
 import { Container } from "./container";
 import { Logo } from "./logo";
@@ -55,18 +56,20 @@ export function SiteFooter() {
             <ul className="flex flex-wrap gap-x-6 gap-y-3">
               <li>
                 <a
-                  href="https://wa.me/923137781543"
+                  href={whatsappLink()}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-small text-paper/70 transition-colors duration-200 hover:text-green-dark"
                 >
-                  +92 313 778 1543
+                  {WHATSAPP_DISPLAY}
                 </a>
               </li>
               <li>
                 <a
-                  href="mailto:hello@rrrtx-systems.com"
+                  href={`mailto:${CONTACT_EMAIL}`}
                   className="text-small text-paper/70 transition-colors duration-200 hover:text-green-dark"
                 >
-                  hello@rrrtx-systems.com
+                  {CONTACT_EMAIL}
                 </a>
               </li>
             </ul>

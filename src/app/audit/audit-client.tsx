@@ -1,20 +1,48 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, CheckCircle, RefreshCw, SearchCheck, Gauge, Target, ShieldCheck, AlertCircle } from "lucide-react";
-import { trackEvent } from "@/components/AnalyticsClient";
+import { ArrowRight, CheckCircle, RefreshCw, AlertCircle } from "lucide-react";
+import { Button } from "@/components/site/button";
+import { Container } from "@/components/site/container";
+import { Kicker } from "@/components/site/kicker";
 
 const reviewAreas = [
-  { icon: Target, title: "Clarity & conversion", text: "Offer, audience, calls to action, forms, and buyer friction." },
-  { icon: Gauge, title: "Performance & UX", text: "Loading, mobile behavior, accessibility, and Core Web Vitals risks." },
-  { icon: SearchCheck, title: "Search foundations", text: "Indexability, metadata, structure, internal links, and content opportunities." },
-  { icon: ShieldCheck, title: "Systems opportunity", text: "Automation, lead routing, integrations, ownership, and delivery risk." },
+  {
+    title: "Clarity & conversion",
+    text: "Offer, audience, calls to action, forms, and buyer friction.",
+  },
+  {
+    title: "Performance & UX",
+    text: "Loading, mobile behavior, accessibility, and Core Web Vitals risks.",
+  },
+  {
+    title: "Search foundations",
+    text: "Indexability, metadata, structure, internal links, and content opportunities.",
+  },
+  {
+    title: "Systems opportunity",
+    text: "Automation, lead routing, integrations, ownership, and delivery risk.",
+  },
 ];
 
+const inputClass =
+  "w-full rounded-md border border-line bg-paper px-4 py-3 text-body text-ink placeholder:text-ink-2/70 transition-colors duration-200 focus:border-green focus:outline-none focus:ring-2 focus:ring-green/20";
+const labelClass = "mb-2 block font-mono text-label text-ink-2";
+
+/**
+ * AuditPage form (plan P5): same locked fields and /api/audit submission as
+ * the legacy page, rebuilt on brand primitives.
+ */
 export default function AuditClient() {
-  const [form, setForm] = useState({ name: "", email: "", websiteUrl: "", businessType: "Ecommerce", helpWith: "Conversion Rate Optimization", website: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    websiteUrl: "",
+    businessType: "Ecommerce",
+    helpWith: "Conversion Rate Optimization",
+    website: "",
+  });
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
@@ -24,14 +52,17 @@ export default function AuditClient() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const response = await fetch("/api/audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
       const data = await response.json();
       if (!response.ok) {
         setError(data.error || "The audit request could not be submitted.");
         return;
       }
       setSubmitted(true);
-      trackEvent("audit_request", { business_type: form.businessType, primary_need: form.helpWith });
     } catch {
       setError("A network error interrupted the request. Please try again.");
     } finally {
@@ -40,58 +71,214 @@ export default function AuditClient() {
   };
 
   return (
-    <main className="min-h-screen bg-[#020617]">
-      <section className="pt-32 pb-24">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <header className="text-center mb-14">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-400 mb-4">Conversion Engineering</p>
-            <h1 className="text-3xl lg:text-5xl font-bold text-white mb-4">Free Systems & <span className="text-gradient">Conversion Audit.</span></h1>
-            <p className="text-slate-300 max-w-2xl mx-auto text-lg leading-relaxed">
-              Request a focused review of the technical and conversion constraints holding your website back.
+    <section className="border-b border-line pt-32 pb-24">
+      <Container>
+        <div className="mx-auto max-w-5xl">
+          <header className="mb-14 text-center">
+            <Kicker>Conversion Engineering</Kicker>
+            <h1 className="mx-auto mt-4 max-w-[18ch] text-display font-extrabold tracking-[-0.04em]">
+              Free Systems &amp;{" "}
+              <span className="text-green">Conversion Audit.</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-[54ch] text-lead text-ink-2">
+              Request a focused review of the technical and conversion
+              constraints holding your website back.
             </p>
           </header>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+          <div className="mb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {reviewAreas.map((area) => (
-              <div key={area.title} className="rounded-xl border border-slate-800/60 bg-slate-950/40 p-5">
-                <area.icon className="w-5 h-5 text-cyan-400 mb-3" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-white mb-2">{area.title}</h2>
-                <p className="text-xs text-slate-400 leading-relaxed">{area.text}</p>
+              <div
+                key={area.title}
+                className="rounded-lg border border-line bg-paper-2 p-5"
+              >
+                <h2 className="text-body font-bold text-ink">{area.title}</h2>
+                <p className="mt-2 text-small leading-6 text-ink-2">
+                  {area.text}
+                </p>
               </div>
             ))}
           </div>
 
           {submitted ? (
-            <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="premium-surface mx-auto max-w-2xl rounded-3xl border-green-400/20 p-8 text-center shadow-[0_25px_70px_-35px_rgba(74,222,128,.3)]">
-              <CheckCircle className="w-12 h-12 text-green-400 mx-auto mb-4" aria-hidden="true" />
-              <h2 className="text-2xl font-bold text-white mb-3">Audit request received</h2>
-              <p className="text-slate-300 leading-relaxed mb-6">An RRRTX Systems engineer will review the information you submitted. We do not generate random scores or pretend to have crawled a site before a real review takes place.</p>
-              <div className="flex flex-wrap justify-center gap-3">
-                <Link href="/resources" className="px-5 py-2.5 rounded-lg border border-slate-700 text-sm font-semibold text-slate-300 hover:text-white">Explore resources</Link>
-                <Link href="/contact" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 text-sm font-semibold text-white">Discuss the project <ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>
+            <div className="mx-auto max-w-2xl rounded-lg border border-green/40 bg-paper-2 p-8 text-center">
+              <CheckCircle
+                className="mx-auto mb-4 h-10 w-10 text-green"
+                aria-hidden="true"
+              />
+              <h2 className="text-h3 font-bold tracking-tight">
+                Audit request received
+              </h2>
+              <p className="mx-auto mt-3 max-w-[54ch] text-body text-ink-2">
+                An RRRTX Systems engineer will review the information you
+                submitted. We do not generate random scores or pretend to have
+                crawled a site before a real review takes place.
+              </p>
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <Button href="/resources" variant="ghost">
+                  Explore resources
+                </Button>
+                <Button href="/contact">
+                  Discuss the project
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
               </div>
-            </motion.div>
+            </div>
           ) : (
-            <form onSubmit={handleSubmit} className="max-w-2xl mx-auto rounded-2xl border border-slate-800/60 bg-slate-950/40 p-6 sm:p-9 space-y-5">
-              <div className="hidden" aria-hidden="true"><label htmlFor="audit-website">Leave this field empty</label><input id="audit-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => setForm({ ...form, website: event.target.value })} /></div>
-              <div className="grid sm:grid-cols-2 gap-5">
-                <div><label htmlFor="audit-name" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Your name</label><input id="audit-name" name="name" autoComplete="name" required maxLength={120} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="w-full px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm" /></div>
-                <div><label htmlFor="audit-email" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Work email</label><input id="audit-email" name="email" autoComplete="email" required type="email" maxLength={254} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="w-full px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm" /></div>
+            <form
+              onSubmit={handleSubmit}
+              className="mx-auto max-w-2xl space-y-5 rounded-lg border border-line bg-paper-2 p-6 sm:p-9"
+            >
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="audit-website">Leave this field empty</label>
+                <input
+                  id="audit-website"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(event) =>
+                    setForm({ ...form, website: event.target.value })
+                  }
+                />
               </div>
-              <div><label htmlFor="audit-url" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Website URL</label><input id="audit-url" name="websiteUrl" required type="url" maxLength={2048} placeholder="https://yourcompany.com" value={form.websiteUrl} onChange={(event) => setForm({ ...form, websiteUrl: event.target.value })} className="w-full px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500" /></div>
-              <div className="grid sm:grid-cols-2 gap-5">
-                <div><label htmlFor="audit-business" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Business type</label><select id="audit-business" name="businessType" value={form.businessType} onChange={(event) => setForm({ ...form, businessType: event.target.value })} className="w-full px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm"><option>Ecommerce</option><option>B2B Services</option><option>SaaS</option><option>Agency</option><option>Other</option></select></div>
-                <div><label htmlFor="audit-need" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Primary need</label><select id="audit-need" name="helpWith" value={form.helpWith} onChange={(event) => setForm({ ...form, helpWith: event.target.value })} className="w-full px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm"><option>Conversion Rate Optimization</option><option>Performance & UX</option><option>SEO & AEO</option><option>AI Automation</option><option>Full Rebuild</option></select></div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="audit-name" className={labelClass}>
+                    Your name
+                  </label>
+                  <input
+                    id="audit-name"
+                    name="name"
+                    autoComplete="name"
+                    required
+                    maxLength={120}
+                    value={form.name}
+                    onChange={(event) =>
+                      setForm({ ...form, name: event.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="audit-email" className={labelClass}>
+                    Work email
+                  </label>
+                  <input
+                    id="audit-email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    type="email"
+                    maxLength={254}
+                    value={form.email}
+                    onChange={(event) =>
+                      setForm({ ...form, email: event.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
               </div>
-              {error && <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300"><AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />{error}</div>}
-              <button type="submit" disabled={loading} className="premium-button inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
-                {loading ? <><RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />Submitting request…</> : <>Request my audit <ArrowRight className="w-4 h-4" aria-hidden="true" /></>}
-              </button>
-              <p className="text-xs text-slate-400 text-center">Submitting this form requests a review; it does not trigger an automated crawl. See our <Link href="/privacy" className="text-cyan-300 underline underline-offset-2">privacy policy</Link>.</p>
+              <div>
+                <label htmlFor="audit-url" className={labelClass}>
+                  Website URL
+                </label>
+                <input
+                  id="audit-url"
+                  name="websiteUrl"
+                  required
+                  type="url"
+                  maxLength={2048}
+                  placeholder="https://yourcompany.com"
+                  value={form.websiteUrl}
+                  onChange={(event) =>
+                    setForm({ ...form, websiteUrl: event.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="audit-business" className={labelClass}>
+                    Business type
+                  </label>
+                  <select
+                    id="audit-business"
+                    name="businessType"
+                    value={form.businessType}
+                    onChange={(event) =>
+                      setForm({ ...form, businessType: event.target.value })
+                    }
+                    className={inputClass}
+                  >
+                    <option>Ecommerce</option>
+                    <option>B2B Services</option>
+                    <option>SaaS</option>
+                    <option>Agency</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="audit-need" className={labelClass}>
+                    Primary need
+                  </label>
+                  <select
+                    id="audit-need"
+                    name="helpWith"
+                    value={form.helpWith}
+                    onChange={(event) =>
+                      setForm({ ...form, helpWith: event.target.value })
+                    }
+                    className={inputClass}
+                  >
+                    <option>Conversion Rate Optimization</option>
+                    <option>Performance &amp; UX</option>
+                    <option>SEO &amp; AEO</option>
+                    <option>AI Automation</option>
+                    <option>Full Rebuild</option>
+                  </select>
+                </div>
+              </div>
+              {error ? (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-red-300 bg-red-50 p-3 text-small text-red-700"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {error}
+                </div>
+              ) : null}
+              <Button type="submit" disabled={loading} className="w-full">
+                {loading ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Submitting request…
+                  </>
+                ) : (
+                  <>
+                    Request my audit
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </>
+                )}
+              </Button>
+              <p className="text-center text-label text-ink-2">
+                Submitting this form requests a review; it does not trigger an
+                automated crawl. See our{" "}
+                <Link
+                  href="/privacy"
+                  className="border-b border-line text-ink hover:border-green hover:text-green"
+                >
+                  privacy policy
+                </Link>
+                .
+              </p>
             </form>
           )}
         </div>
-      </section>
-    </main>
+      </Container>
+    </section>
   );
 }

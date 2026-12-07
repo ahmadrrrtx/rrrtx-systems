@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import AuditClient from "./audit-client";
 import { createMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
 
 export const metadata: Metadata = createMetadata({
   title: "Free Website Systems & Conversion Audit",
@@ -24,9 +24,11 @@ export default function AuditPage() {
   return (
     <>
       <JsonLd id="schema-audit-service" data={schema} />
-      <Navbar />
-      <AuditClient />
-      <Footer />
+      <SiteHeader />
+      <main id="main">
+        <AuditClient />
+      </main>
+      <SiteFooter />
     </>
   );
 }

@@ -7,6 +7,7 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { StructuredData } from "@/components/StructuredData";
 import { LazyChatbot } from "@/components/LazyChatbot";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
+import { WhatsappButton } from "@/components/site/whatsapp-button";
 
 /* Self-hosted, subsetted woff2 (build: pyftsubset → src/fonts). No Google Fonts. */
 const hanken = localFont({
@@ -139,6 +140,7 @@ export default function RootLayout({
         <ScrollReveal />
         {/* Chatbot kept per owner decision — redesigned before P6 (settings keys die in 0004). */}
         <LazyChatbot />
+        <WhatsappButton />
         <VercelAnalytics />
       </body>
     </html>

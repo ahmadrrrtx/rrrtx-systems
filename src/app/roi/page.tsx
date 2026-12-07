@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import ROICalculatorClient from "./roi-client";
 import { createMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
 
 export const metadata: Metadata = createMetadata({
   title: "Business ROI & Automation Calculator",
@@ -25,9 +25,11 @@ export default function ROICalculatorPage() {
   return (
     <>
       <JsonLd id="schema-roi-calculator" data={schema} />
-      <Navbar />
-      <ROICalculatorClient />
-      <Footer />
+      <SiteHeader />
+      <main id="main">
+        <ROICalculatorClient />
+      </main>
+      <SiteFooter />
     </>
   );
 }

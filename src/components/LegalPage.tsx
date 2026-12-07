@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import sanitizeHtml from "sanitize-html";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { Container } from "@/components/site/container";
 
 /**
  * Shared shell for legal pages.
  *
- * Markup and classes are deliberately identical to the pre-existing
- * /privacy and /terms implementation so the visual design is unchanged.
- * Content may come from the CMS, falling back to the maintained copy in
+ * Reskinned onto brand primitives (plan P5). Sanitization and the
+ * CMS-override-with-typed-fallback content model are unchanged: content may
+ * come from the CMS, falling back to the maintained copy in
  * src/lib/legal-content.ts when no row exists.
  */
 export function LegalPage({
@@ -33,24 +34,30 @@ export function LegalPage({
   });
 
   return (
-    <main className="relative min-h-screen bg-[#020617]">
-      <Navbar />
-      <section className="pt-32 pb-24">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-white mb-8"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Home
-          </Link>
-          <h1 className="text-3xl font-bold text-white mb-8">{title}</h1>
-          <div
-            className="legal-content text-slate-300 text-sm leading-relaxed space-y-4"
-            dangerouslySetInnerHTML={{ __html: safeContent }}
-          />
-        </div>
-      </section>
-      <Footer />
-    </main>
+    <>
+      <SiteHeader />
+      <main id="main">
+        <section className="border-b border-line pt-32 pb-24">
+          <Container>
+            <div className="max-w-3xl">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 font-mono text-small text-ink-2 hover:text-green"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Home
+              </Link>
+              <h1 className="mt-8 mb-8 text-h1 font-extrabold tracking-[-0.03em]">
+                {title}
+              </h1>
+              <div
+                className="legal-content text-body leading-8 text-ink-2"
+                dangerouslySetInnerHTML={{ __html: safeContent }}
+              />
+            </div>
+          </Container>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

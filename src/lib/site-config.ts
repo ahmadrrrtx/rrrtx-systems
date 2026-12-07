@@ -7,9 +7,10 @@ export const SITE_NAME = "RRRTX SYSTEMS";
  * Phone consistency (NAP) holds between the website and the Google Business
  * Profile. Keep this in sync with the GBP phone number.
  */
-export const WHATSAPP_NUMBER = "923137781543"; // 0313 778 1543, Pakistan
-export const WHATSAPP_DISPLAY = "0313 778 1543";
-export const WHATSAPP_TEL = "+92-313-7781543";
+export const WHATSAPP_NUMBER = "923137781543"; // +92 313 778 1543, Pakistan
+export const WHATSAPP_DISPLAY = "+92 313 778 1543";
+export const WHATSAPP_TEL = "+923137781543";
+export const CONTACT_EMAIL = "hello@rrrtx-systems.com";
 
 export function whatsappLink(message?: string): string {
   const base = `https://wa.me/${WHATSAPP_NUMBER}`;

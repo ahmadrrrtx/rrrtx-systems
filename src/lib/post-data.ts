@@ -61,7 +61,7 @@ Most cheap quotes in Pakistan are WordPress themes with plugins stacked on plugi
 
 ## How RRRTX prices (honestly)
 
-We publish our pricing instead of hiding it: [Discovery & Strategy](/pricing) from $100–$300, project-based builds from $500–$10,000 depending on scope, and growth retainers from $500/month. For Pakistani businesses we quote in PKR after understanding the actual requirement — tell us what you're building on [WhatsApp](/contact) and you'll get a real number, not a sales dance.
+We publish our pricing instead of hiding it: [Discovery & Strategy](/pricing) at $250 credited toward your build, project-based builds from $2,500–$8,000 depending on scope, and care & growth from $300/month. For Pakistani businesses we quote in PKR after understanding the actual requirement — tell us what you're building on [WhatsApp](/contact) and you'll get a real number, not a sales dance.
 
 We serve businesses across [Sialkot](/locations/sialkot), [Faisalabad](/locations/faisalabad), [Chiniot](/locations/chiniot), [Sargodha](/locations/sargodha), [Jhang](/locations/jhang) and [Toba Tek Singh](/locations/toba-tek-singh) — and clients worldwide.
 

@@ -3,7 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 
 const publicRoutes = [
   "/", "/about", "/systems", "/services", "/services/ecommerce", "/work", "/process",
-  "/pricing", "/blog", "/resources", "/audit", "/roi", "/contact", "/faq", "/open-source", "/search",
+  "/pricing", "/blog", "/insights", `/insights/website-development-cost-pakistan`,
+  "/resources", "/audit", "/roi", "/contact", "/faq", "/open-source", "/search",
+  "/privacy", "/terms", "/cookies", "/refunds",
 ];
 
 test("public routes retain unique canonicals, headings, and social metadata", async ({ page }) => {

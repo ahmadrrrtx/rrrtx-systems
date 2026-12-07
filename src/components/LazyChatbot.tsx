@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { MessageSquare } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { isPrivateSurface } from "@/lib/consent";
 import type { ChatbotWidget as ChatbotWidgetType } from "./ChatbotWidget";
 
@@ -13,6 +13,11 @@ const subscribeNoop = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
+/**
+ * P7: theme-matched assistant launcher. The pre-activation button mirrors the
+ * real widget's launcher classes exactly, so activation causes no layout jump.
+ * Lazy-loads ChatbotWidget only on click (keeps the chunk off the critical path).
+ */
 export function LazyChatbot() {
   const pathname = usePathname();
   const [Widget, setWidget] = useState<WidgetComponent | null>(null);
@@ -32,14 +37,18 @@ export function LazyChatbot() {
   if (onPrivateSurface) return null;
 
   return (
-    <button
-      type="button"
-      onClick={() => { void activate(); }}
-      className="fixed right-4 sm:right-6 bottom-4 sm:bottom-6 z-50 w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white flex items-center justify-center shadow-lg shadow-purple-900/40"
-      aria-label="Open automated site guide"
-    >
-      <MessageSquare className="w-6 h-6" aria-hidden="true" />
-      <span className="absolute top-0.5 right-0.5 h-3 w-3 rounded-full bg-cyan-400" aria-hidden="true" />
-    </button>
+    <div className="fixed bottom-24 right-5 z-50 flex flex-col items-end gap-3">
+      <button
+        type="button"
+        onClick={() => { void activate(); }}
+        aria-label="Open RRRTX assistant"
+        className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-ink px-4 text-paper shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+      >
+        <Sparkles className="h-4 w-4 text-green-dark" aria-hidden="true" />
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em]">
+          Ask RRRTX
+        </span>
+      </button>
+    </div>
   );
 }

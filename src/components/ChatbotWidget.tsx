@@ -1,9 +1,13 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { usePathname } from "next/navigation";
-import { MessageSquare, X, Send, ArrowRight, Bot, ShieldCheck } from "lucide-react";
-
+import { X, Send, ArrowRight, Sparkles, ShieldCheck } from "lucide-react";
+import {
+  CONTACT_EMAIL,
+  WHATSAPP_DISPLAY,
+  whatsappLink,
+} from "@/lib/site-config";
 
 interface ServiceSummary { title: string; shortDescription?: string | null }
 interface PricingSummary { title: string; startingPrice?: string | null; description?: string | null }
@@ -17,68 +21,94 @@ interface ChatMessage {
   links?: { label: string; href: string }[];
 }
 
+/** Page-aware starters (P7 research): each question is answerable by the engine. */
+const DEFAULT_STARTERS = [
+  "What do you build?",
+  "How much does it cost?",
+  "How does it work?",
+  "Show me case studies",
+];
+
+function startersForPath(pathname: string | null): string[] {
+  if (!pathname) return DEFAULT_STARTERS;
+  if (pathname.startsWith("/pricing"))
+    return [
+      "What's included in the $250 audit?",
+      "What does a build cost?",
+      "Retainer details?",
+    ];
+  if (pathname.startsWith("/work"))
+    return ["Show me case studies", "Ecommerce work?", "AI agent work?"];
+  if (pathname.startsWith("/systems"))
+    return [
+      "How does the process work?",
+      "What is Front Desk?",
+      "AI agents?",
+    ];
+  if (pathname.startsWith("/contact"))
+    return ["What's your reply time?", "WhatsApp you", "Book a call"];
+  if (pathname.startsWith("/insights"))
+    return ["Show me insights", "Latest articles?"];
+  return DEFAULT_STARTERS;
+}
+
+/**
+ * P7 assistant (docs/RESEARCH-visual-2026-12.md §3): theme-matched launcher
+ * + panel built from the site's own tokens (paper/ink/line/green, rounded-md,
+ * mono labels). Answers come only from the static typed payload served by
+ * `/api/chatbot/data` — no DB, no invented content. Honest AI disclosure,
+ * page-aware starters, Esc-to-close with focus return, aria-live log.
+ */
 export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [enabled, setEnabled] = useState(true);
-  const [botName, setBotName] = useState("RRRTX Guide");
-  const [aboutText, setAboutText] = useState("RRRTX SYSTEMS builds custom ecommerce websites and AI automation systems from scratch for brands that outgrew templates.");
+  const [botName, setBotName] = useState("RRRTX Assistant");
+  const [aboutText, setAboutText] = useState(
+    "RRRTX SYSTEMS builds custom ecommerce websites and AI automation systems from scratch for brands that outgrew templates.",
+  );
   const [contactText, setContactText] = useState("Discuss Your Project");
 
-  // Dynamic CMS Data
+  // Static typed payload (settings + site content)
   const [servicesData, setServicesData] = useState<ServiceSummary[]>([]);
   const [pricingData, setPricingData] = useState<PricingSummary[]>([]);
   const [projectsData, setProjectsData] = useState<ProjectSummary[]>([]);
   const [testimonialsData, setTestimonialsData] = useState<TestimonialSummary[]>([]);
   const [blogData, setBlogData] = useState<BlogSummary[]>([]);
-  const [contactEmail, setContactEmail] = useState("admin@rrrtx.com");
+  const [contactEmail, setContactEmail] = useState(CONTACT_EMAIL);
 
-  const [messages, setMessages] = useState<ChatMessage[]>([{ sender: "bot", text: "Hi there! I am your automated RRRTX Systems guide. Ask about our services, pricing, work, or process." }]);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      sender: "bot",
+      text: "Hi — I'm the RRRTX assistant. I answer only from this site's pages: systems, pricing, work, insights, and process. What would you like to know?",
+    },
+  ]);
   const [inputValue, setInputValue] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
 
-  // Quick reply list
-  const quickReplies = [
-    "About RRRTX",
-    "Systems",
-    "Pricing",
-    "Portfolio",
-    "Process",
-    "Insights",
-    "Contact",
-  ];
+  const quickReplies = useMemo(() => startersForPath(pathname), [pathname]);
 
   useEffect(() => {
-    // 1. Fetch chatbot control & CMS data from consolidated endpoint
     fetch("/api/chatbot/data")
       .then((res) => res.json())
       .then((data) => {
         if (!data) return;
-
-        // Settings
         const settings = data.settings || {};
-        if (settings.chatbot_enabled === "false") {
-          setEnabled(false);
-        }
-        if (settings.chatbot_name) {
-          setBotName(settings.chatbot_name);
-        }
+        if (settings.chatbot_enabled === "false") setEnabled(false);
+        if (settings.chatbot_name) setBotName(settings.chatbot_name);
         if (settings.chatbot_welcome) {
-          setMessages((current) => current.length === 1 && current[0]?.sender === "bot"
-            ? [{ sender: "bot", text: settings.chatbot_welcome }]
-            : current);
+          setMessages((current) =>
+            current.length === 1 && current[0]?.sender === "bot"
+              ? [{ sender: "bot", text: settings.chatbot_welcome }]
+              : current,
+          );
         }
-        if (settings.chatbot_about) {
-          setAboutText(settings.chatbot_about);
-        }
-        if (settings.chatbot_contact_cta) {
-          setContactText(settings.chatbot_contact_cta);
-        }
-        if (settings.contact_email) {
-          setContactEmail(settings.contact_email);
-        }
-
-        // CMS Content
+        if (settings.chatbot_about) setAboutText(settings.chatbot_about);
+        if (settings.chatbot_contact_cta) setContactText(settings.chatbot_contact_cta);
+        if (settings.contact_email) setContactEmail(settings.contact_email);
         if (Array.isArray(data.services)) setServicesData(data.services);
         if (Array.isArray(data.pricing)) setPricingData(data.pricing);
         if (Array.isArray(data.projects)) setProjectsData(data.projects);
@@ -88,82 +118,68 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
       .catch((err) => console.error("Failed to load chatbot data", err));
   }, []);
 
-  // Scroll to bottom of messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isOpen]);
 
-  // If path is in dashboard, completely hide the chatbot widget
-  if (pathname && pathname.startsWith("/dashboard")) {
-    return null;
-  }
+  // Focus management: input on open, launcher restored on Esc/close.
+  useEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        launcherRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
-  // If disabled via Settings panel, hide it
-  if (!enabled) {
-    return null;
-  }
+  if (pathname && pathname.startsWith("/dashboard")) return null;
+  if (!enabled) return null;
 
   const handleSendMessage = (text: string) => {
-    if (!text.trim()) return;
-
-    // Append user message
-    const userMsg: ChatMessage = { sender: "user", text };
-    setMessages((prev) => [...prev, userMsg]);
+    if (!text.trim() || isTyping) return;
+    setMessages((prev) => [...prev, { sender: "user", text }]);
     setInputValue("");
-
-    // Simulate thinking/generating response for absolute realism
-    setTimeout(() => {
+    setIsTyping(true);
+    window.setTimeout(() => {
       const reply = generateBotResponse(text);
       setMessages((prev) => [...prev, reply]);
+      setIsTyping(false);
     }, 450);
   };
 
   const generateBotResponse = (input: string): ChatMessage => {
     const q = input.toLowerCase().trim();
 
-    // 1. About RRRTX / Agency Summary
+    // 1 · About
     if (q.includes("about") || q.includes("who are") || q.includes("agency") || q.includes("company") || q.includes("rrrtx")) {
       return {
         sender: "bot",
         text: `${aboutText} We build with custom codebases (using Next.js, Python, and Turso), prioritizing performance and engineering-first lead automation.`,
         links: [
           { label: "Learn More", href: "/about" },
-          { label: "Our Pricing", href: "/pricing" }
-        ]
+          { label: "Our Pricing", href: "/pricing" },
+        ],
       };
     }
 
-    // 1b. Stack / technologies
+    // 2 · Stack
     if (q.includes("stack") || q.includes("tech") || q.includes("framework") || q.includes("language") || q.includes("javascript") || q.includes("typescript") || q.includes("rust") || q.includes("python") || q.includes("next")) {
       return {
         sender: "bot",
         text: "Every layer is selected — never default. Fast, typed, maintainable, owned. Core stack: Next.js, React, TypeScript, Tailwind, GSAP, Lenis, Node.js, Python, Turso, Drizzle, PostgreSQL, Cloudflare, Vercel, GitHub and Stripe — plus JavaScript, Rust, C, Git, SQLite, Docker and more per system.",
         links: [
           { label: "Systems & Engineering", href: "/systems#engineering" },
-          { label: "Our Systems", href: "/systems" }
-        ]
+          { label: "Our Systems", href: "/systems" },
+        ],
       };
     }
 
-    // 2. Services
-    if (q.includes("service") || q.includes("system") || q.includes("automation") || q.includes("agent") || q.includes("build") || q.includes("offer") || q.includes("ecommerce") || q.includes("shopify") || q.includes("ai") || q.includes("bot")) {
-      let replyText = "We build custom premium systems. Our primary services include:\n\n";
-      if (servicesData.length > 0) {
-        servicesData.forEach((s) => {
-          replyText += `• ${s.title}: ${s.shortDescription || ""}\n`;
-        });
-      } else {
-        replyText += "• Front Desk (front-desk operations on desk.rrrtx-systems.com)\n• Commerce & Web Systems (custom ecommerce platforms, from $2,500)\n• AI Agents & Automation (Python · Make.com · n8n, from $2,500)";
-      }
-      return {
-        sender: "bot",
-        text: replyText,
-        links: [{ label: "View Systems", href: "/systems" }]
-      };
-    }
-
-    // 3. Pricing
-    if (q.includes("price") || q.includes("cost") || q.includes("budget") || q.includes("how much") || q.includes("rate") || q.includes("tier")) {
+    // 3 · Pricing (before services so "what does a build cost?" lands here)
+    if (q.includes("price") || q.includes("cost") || q.includes("budget") || q.includes("how much") || q.includes("rate") || q.includes("tier") || q.includes("audit") || q.includes("retainer") || q.includes("$250")) {
       let replyText = "We believe in transparent, value-first pricing. Here are our starting rates:\n\n";
       if (pricingData.length > 0) {
         pricingData.forEach((p) => {
@@ -175,12 +191,38 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
       return {
         sender: "bot",
         text: replyText,
-        links: [{ label: "Full Price List", href: "/pricing" }]
+        links: [{ label: "Full Price List", href: "/pricing" }],
       };
     }
 
-    // 4. Portfolio / Case studies
-    if (q.includes("portfolio") || q.includes("project") || q.includes("work") || q.includes("client") || q.includes("case study") || q.includes("experience")) {
+    // 4 · Process (before portfolio so "how does it work?" lands here)
+    if (q.includes("process") || q.includes("timeline") || q.includes("stage") || q.includes("method") || q.includes("how it work") || q.includes("how does it work") || q.includes("how do you work") || (q.includes("how") && q.includes("work"))) {
+      return {
+        sender: "bot",
+        text: "Our process has 4 key milestones:\n\n1. Discovery: Audit your stacks, spot AI options, mapping roadmaps.\n2. Architecture: Creating clean, server-side database & workflow diagrams.\n3. Engineering: Writing clean, secure code with real-time test gates.\n4. Growth Retainer: Ongoing CRO, testing, and system retraining.",
+        links: [{ label: "Our Process", href: "/systems#process" }],
+      };
+    }
+
+    // 5 · Services
+    if (q.includes("service") || q.includes("system") || q.includes("automation") || q.includes("agent") || q.includes("build") || q.includes("offer") || q.includes("ecommerce") || q.includes("shopify") || q.includes("ai") || q.includes("bot") || q.includes("desk")) {
+      let replyText = "We build custom premium systems. Our primary services include:\n\n";
+      if (servicesData.length > 0) {
+        servicesData.forEach((s) => {
+          replyText += `• ${s.title}: ${s.shortDescription || ""}\n`;
+        });
+      } else {
+        replyText += "• Front Desk (front-desk operations on desk.rrrtx-systems.com)\n• Commerce & Web Systems (custom ecommerce platforms, from $2,500)\n• AI Agents & Automation (Python · Make.com · n8n, from $2,500)";
+      }
+      return {
+        sender: "bot",
+        text: replyText,
+        links: [{ label: "View Systems", href: "/systems" }],
+      };
+    }
+
+    // 6 · Work / portfolio
+    if (q.includes("portfolio") || q.includes("project") || q.includes("work") || q.includes("client") || q.includes("case study") || q.includes("case") || q.includes("experience") || q.includes("shipped")) {
       let replyText = "We've shipped production-grade software across multiple niches. Here is some of our featured work:\n\n";
       if (projectsData.length > 0) {
         projectsData.forEach((p) => {
@@ -192,37 +234,28 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
       return {
         sender: "bot",
         text: replyText,
-        links: [{ label: "Explore Our Work", href: "/work" }]
+        links: [{ label: "Explore Our Work", href: "/work" }],
       };
     }
 
-    // 5. Testimonials
+    // 7 · Testimonials
     if (q.includes("testimonial") || q.includes("review") || q.includes("feedback") || q.includes("happy") || q.includes("founder") || q.includes("client say")) {
       if (testimonialsData.length > 0) {
         const first = testimonialsData[0];
         return {
           sender: "bot",
-          text: `Here is what our clients say:\n\n"${first.quote}"\n\n— ${first.name}${first.role ? `, ${first.role}` : ""}`
+          text: `Here is what our clients say:\n\n"${first.quote}"\n\n— ${first.name}${first.role ? `, ${first.role}` : ""}`,
         };
       }
       return {
         sender: "bot",
         text: "We do not have a published testimonial in the site library right now. You can review current project examples on the Work page instead.",
-        links: [{ label: "View Our Work", href: "/work" }]
+        links: [{ label: "View Our Work", href: "/work" }],
       };
     }
 
-    // 6. Process / How it works
-    if (q.includes("process") || q.includes("how it work") || q.includes("timeline") || q.includes("stage") || q.includes("method")) {
-      return {
-        sender: "bot",
-        text: "Our process has 4 key milestones:\n\n1. Discovery: Audit your stacks, spot AI options, mapping roadmaps.\n2. Architecture: Creating clean, server-side database & workflow diagrams.\n3. Engineering: Writing clean, secure code with real-time test gates.\n4. Growth Retainer: Ongoing CRO, testing, and system retraining.",
-        links: [{ label: "Our Process", href: "/systems#process" }]
-      };
-    }
-
-    // 7. Blog
-    if (q.includes("blog") || q.includes("article") || q.includes("read") || q.includes("insight") || q.includes("guide")) {
+    // 8 · Insights
+    if (q.includes("blog") || q.includes("article") || q.includes("read") || q.includes("insight") || q.includes("guide") || q.includes("latest")) {
       let replyText = "We publish detailed technical insights. Here are some of our articles:\n\n";
       if (blogData.length > 0) {
         blogData.forEach((post) => {
@@ -234,174 +267,210 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
       return {
         sender: "bot",
         text: replyText,
-        links: [{ label: "Browse Insights", href: "/insights" }]
+        links: [{ label: "Browse Insights", href: "/insights" }],
       };
     }
 
-    // 8. Contact / Booking
-    if (q.includes("contact") || q.includes("email") || q.includes("hire") || q.includes("phone") || q.includes("call") || q.includes("book") || q.includes("reach")) {
+    // 9 · Contact (honest handoff: locked reply-time line + WhatsApp)
+    if (q.includes("contact") || q.includes("email") || q.includes("hire") || q.includes("phone") || q.includes("call") || q.includes("book") || q.includes("reach") || q.includes("reply") || q.includes("whatsapp") || q.includes("hours")) {
       return {
         sender: "bot",
-        text: `You can reach out directly via email at ${contactEmail} or book a strategy consultation session using the button below.`,
-        links: [{ label: contactText, href: "/contact" }]
+        text: `We reply within 24 hours, Mon–Sat. Fastest is WhatsApp (${WHATSAPP_DISPLAY}); email works too at ${contactEmail}.`,
+        links: [
+          { label: contactText, href: "/contact" },
+          {
+            label: "WhatsApp us",
+            href: whatsappLink("Hi RRRTX — I'd like to discuss a project."),
+          },
+        ],
       };
     }
 
-    // Default Fallback
+    // Fallback — states scope honestly
     return {
       sender: "bot",
-      text: "I can help with RRRTX SYSTEMS systems, pricing, portfolio, insights, contact, and process. Let me know what you'd like to explore, or suggest booking a direct strategy session with us!",
-      links: [{ label: contactText, href: "/contact" }]
+      text: "I answer from this site's content: systems, pricing, work, insights, process, and contact. Ask about any of those — or use the contact page to talk to a human.",
+      links: [{ label: contactText, href: "/contact" }],
     };
   };
 
   return (
-    <div className="fixed right-4 sm:right-6 bottom-4 sm:bottom-6 z-50">
-        {isOpen && (
+    <div className="fixed bottom-24 right-5 z-50 flex flex-col items-end gap-3">
+      {isOpen && (
+        <div
+          id="rrrtx-guide-panel"
+          role="dialog"
+          aria-modal="false"
+          aria-label={`${botName} — site assistant`}
+          className="flex h-[min(560px,calc(100dvh-11rem))] w-[min(400px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-lg border border-line bg-paper shadow-[0_16px_48px_-16px_rgba(16,18,16,0.35)]"
+        >
+          {/* Header — ink bar, brand mark, honest AI chip */}
+          <div className="flex items-center gap-3 border-b border-line bg-ink px-4 py-3.5">
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-paper/20 bg-paper/10"
+            >
+              <Sparkles className="h-4 w-4 text-green-dark" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <h3 className="truncate text-sm font-bold text-paper">{botName}</h3>
+                <span className="shrink-0 rounded border border-paper/25 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-green-dark">
+                  AI
+                </span>
+              </div>
+              <p className="truncate font-mono text-[10px] uppercase tracking-[0.08em] text-paper/70">
+                Answers from this site&apos;s pages
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                launcherRef.current?.focus();
+              }}
+              aria-label="Close assistant"
+              className="rounded-md p-2 text-paper/70 transition-colors hover:bg-paper/10 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Message log */}
           <div
-            id="rrrtx-guide-panel"
-            role="dialog"
-            aria-modal="false"
-            aria-label={`${botName}, automated site guide`}
-            className="absolute bottom-16 right-0 w-[calc(100vw-2rem)] max-w-[380px] h-[min(500px,calc(100dvh-7rem))] bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+            className="flex-1 space-y-3 overflow-y-auto bg-paper p-4"
           >
-            {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-blue-900/30 to-purple-900/30">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-white animate-pulse" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white leading-none">{botName}</h3>
-                  <span className="text-[10px] text-cyan-400 font-medium">Automated site guide</span>
+            {messages.map((msg, i) => (
+              <div
+                key={i}
+                className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+              >
+                <div
+                  className={`max-w-[88%] whitespace-pre-line rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
+                    msg.sender === "user"
+                      ? "rounded-tr-md bg-ink text-paper"
+                      : "rounded-tl-md border border-line bg-paper-2 text-ink"
+                  }`}
+                >
+                  {msg.text}
+                  {msg.links && msg.links.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-2 border-t border-line pt-2.5">
+                      {msg.links.map((link, lIdx) => (
+                        <a
+                          key={lIdx}
+                          href={link.href}
+                          target={link.href.startsWith("http") ? "_blank" : "_self"}
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-green transition-colors hover:border-ink hover:text-ink"
+                        >
+                          {link.label}
+                          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close automated site guide"
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Chat Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {messages.map((msg, i) => (
-                <div
-                  key={i}
-                  className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-line ${
-                      msg.sender === "user"
-                        ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-tr-none"
-                        : "bg-slate-900/80 border border-slate-800/80 text-slate-200 rounded-tl-none"
-                    }`}
-                  >
-                    {msg.text}
-
-                    {/* Show Links inside message if present */}
-                    {msg.links && msg.links.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-2 pt-2.5 border-t border-slate-800/60">
-                        {msg.links.map((link, lIdx) => (
-                          <a
-                            key={lIdx}
-                            href={link.href}
-                            target={link.href.startsWith("http") ? "_blank" : "_self"}
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 text-xs font-semibold transition-all border border-cyan-500/20 hover:border-cyan-500/30"
-                          >
-                            {link.label}
-                            <ArrowRight className="w-3 h-3" />
-                          </a>
-                        ))}
-                      </div>
-                    )}
+            ))}
+            {isTyping && (
+              <>
+                <div role="status" className="sr-only">
+                  Assistant is typing
+                </div>
+                <div aria-hidden="true" className="flex justify-start">
+                  <div className="rounded-lg rounded-tl-md border border-line bg-paper-2 px-4 py-3">
+                    <span className="flex gap-1">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-2 [animation-delay:0ms] motion-reduce:animate-none" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-2 [animation-delay:150ms] motion-reduce:animate-none" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-2 [animation-delay:300ms] motion-reduce:animate-none" />
+                    </span>
                   </div>
                 </div>
-              ))}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick Replies */}
-            <div className="p-3 border-t border-slate-900 bg-slate-950/50 flex flex-wrap gap-1.5 overflow-x-auto select-none">
-              {quickReplies.map((reply) => (
-                <button
-                  key={reply}
-                  onClick={() => handleSendMessage(reply)}
-                  className="px-2.5 py-1 rounded-full border border-slate-800 bg-slate-900 text-[11px] font-medium text-slate-300 hover:text-white hover:border-slate-500 transition-all cursor-pointer whitespace-nowrap"
-                >
-                  {reply}
-                </button>
-              ))}
-            </div>
-
-            {/* Input Form */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSendMessage(inputValue);
-              }}
-              className="p-3 border-t border-slate-900 bg-slate-950 flex gap-2"
-            >
-              <label htmlFor="rrrtx-guide-input" className="sr-only">Ask the automated RRRTX site guide</label>
-              <input
-                id="rrrtx-guide-input"
-                name="question"
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Ask about pricing, services, email..."
-                className="flex-1 px-3 py-2 text-xs rounded-lg bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
-              />
-              <button
-                type="submit"
-                aria-label="Send question"
-                className="w-8 h-8 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 flex items-center justify-center shrink-0 text-white transition-all shadow"
-              >
-                <Send className="w-3.5 h-3.5" />
-              </button>
-            </form>
-
-            {/* Footer Tag */}
-            <div className="px-4 py-1.5 bg-slate-950 border-t border-slate-900 text-center flex items-center justify-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-cyan-500" />
-              <span className="text-[9px] text-slate-400 font-medium uppercase tracking-wider">Automated · no personal data required</span>
-            </div>
+              </>
+            )}
+            <div ref={messagesEndRef} />
           </div>
-        )}
 
-      {/* Floating Toggle Button */}
+          {/* Page-aware starters */}
+          <div
+            aria-label="Suggested questions"
+            className="flex flex-wrap gap-1.5 border-t border-line bg-paper px-3 py-2.5"
+          >
+            {quickReplies.map((reply) => (
+              <button
+                key={reply}
+                type="button"
+                onClick={() => handleSendMessage(reply)}
+                className="rounded-md border border-line bg-paper px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+              >
+                {reply}
+              </button>
+            ))}
+          </div>
+
+          {/* Input */}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSendMessage(inputValue);
+            }}
+            className="flex gap-2 border-t border-line bg-paper-2 p-3"
+          >
+            <label htmlFor="rrrtx-guide-input" className="sr-only">
+              Ask the RRRTX assistant
+            </label>
+            <input
+              id="rrrtx-guide-input"
+              name="question"
+              type="text"
+              ref={inputRef}
+              value={inputValue}
+              onChange={(event) => setInputValue(event.target.value)}
+              placeholder="Ask about systems, pricing, work…"
+              autoComplete="off"
+              className="min-w-0 flex-1 rounded-md border border-line bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-2 focus:border-green focus:outline-none focus:ring-2 focus:ring-green/25"
+            />
+            <button
+              type="submit"
+              aria-label="Send question"
+              disabled={!inputValue.trim() || isTyping}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-ink text-paper transition-colors hover:bg-ink-2 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+
+          {/* AI disclosure footer */}
+          <div className="flex items-center justify-center gap-1.5 border-t border-line bg-paper-2 px-4 py-2">
+            <ShieldCheck className="h-3 w-3 text-green" aria-hidden="true" />
+            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-2">
+              AI assistant · answers from site content · no personal data
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Launcher — sits above the WhatsApp float (bottom-5) */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="relative w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white flex items-center justify-center shadow-lg shadow-purple-900/40 cursor-pointer z-50 transition-all duration-300 focus:outline-none"
-        aria-label={isOpen ? "Close automated site guide" : "Open automated site guide"}
+        ref={launcherRef}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-label={isOpen ? "Close RRRTX assistant" : "Open RRRTX assistant"}
         aria-expanded={isOpen}
         aria-controls="rrrtx-guide-panel"
+        className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-ink px-4 text-paper shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
       >
-          {isOpen ? (
-            <div
-              key="close"
-            >
-              <X className="w-6 h-6" />
-            </div>
-          ) : (
-            <div
-              key="chat"
-            >
-              <MessageSquare className="w-6 h-6" />
-            </div>
-          )}
-
-        {/* Small notification beacon for high-end feel */}
-        {!isOpen && (
-          <span className="absolute top-0.5 right-0.5 flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-cyan-400"></span>
-          </span>
+        {isOpen ? (
+          <X className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <Sparkles className="h-4 w-4 text-green-dark" aria-hidden="true" />
         )}
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em]">
+          {isOpen ? "Close" : "Ask RRRTX"}
+        </span>
       </button>
     </div>
   );

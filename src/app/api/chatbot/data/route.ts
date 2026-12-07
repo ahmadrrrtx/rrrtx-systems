@@ -14,9 +14,9 @@ export const dynamic = "force-dynamic";
 
 const SETTINGS = {
   chatbot_enabled: "true",
-  chatbot_name: "RRRTX Guide",
+  chatbot_name: "RRRTX Assistant",
   chatbot_welcome:
-    "Hi there! I am your automated RRRTX Systems guide. Ask about our systems, pricing, work, or process.",
+    "Hi — I'm the RRRTX assistant. I answer only from this site's pages: systems, pricing, work, insights, and process. What would you like to know?",
   chatbot_about:
     "RRRTX SYSTEMS builds custom ecommerce websites and AI automation systems from scratch for brands that outgrew templates.",
   chatbot_contact_cta: "Discuss Your Project",

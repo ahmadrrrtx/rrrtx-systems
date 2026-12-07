@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { safeNextPath } from "../src/lib/safe-next";
 
 describe("safeNextPath (login return-path guard)", () => {
-  const FALLBACK = "/partner/dashboard";
-  const go = (value: string | null) => safeNextPath(value, FALLBACK, ["/partner"]);
+  const FALLBACK = "/dashboard/login";
+  const go = (value: string | null) => safeNextPath(value, FALLBACK, ["/dashboard"]);
 
   it("keeps a legitimate in-app return path", () => {
-    expect(go("/partner/documents")).toBe("/partner/documents");
-    expect(go("/partner/referrals?tab=won")).toBe("/partner/referrals?tab=won");
-    expect(go("/partner/dashboard")).toBe("/partner/dashboard");
+    expect(go("/dashboard/leads/1")).toBe("/dashboard/leads/1");
+    expect(go("/dashboard/leads?tab=won")).toBe("/dashboard/leads?tab=won");
+    expect(go("/dashboard")).toBe("/dashboard");
   });
 
   it("rejects absolute and protocol-relative URLs", () => {
@@ -25,17 +25,22 @@ describe("safeNextPath (login return-path guard)", () => {
   });
 
   it("rejects backslash and control-character variants used to smuggle a host", () => {
-    for (const bad of ["/\\evil.example", "/partner\\@evil.example", "/partner\nhttps://evil.example", "/\tevil.example", "/partner\u0000"]) {
+    for (const bad of [
+      "/\\evil.example",
+      "/dashboard\\@evil.example",
+      "/dashboard\nhttps://evil.example",
+      "/\tevil.example",
+      "/dashboard\u0000",
+    ]) {
       expect(go(bad)).toBe(FALLBACK);
     }
   });
 
-  it("rejects paths outside the allowed prefix, including the public /partners page", () => {
-    expect(go("/dashboard")).toBe(FALLBACK);
-    expect(go("/partners")).toBe(FALLBACK);
+  it("rejects paths outside the allowed prefix", () => {
     expect(go("/partners/apply")).toBe(FALLBACK);
     expect(go("/partnerish")).toBe(FALLBACK);
     expect(go("/")).toBe(FALLBACK);
+    expect(go("/systems")).toBe(FALLBACK);
   });
 
   it("falls back when the parameter is absent or empty", () => {
@@ -46,6 +51,6 @@ describe("safeNextPath (login return-path guard)", () => {
 
   it("supports a different prefix for other surfaces", () => {
     expect(safeNextPath("/dashboard/leads", "/dashboard", ["/dashboard"])).toBe("/dashboard/leads");
-    expect(safeNextPath("/partner/documents", "/dashboard", ["/dashboard"])).toBe("/dashboard");
+    expect(safeNextPath("/audit/tool", "/dashboard", ["/dashboard"])).toBe("/dashboard");
   });
 });

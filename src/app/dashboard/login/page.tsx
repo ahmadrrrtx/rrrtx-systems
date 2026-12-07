@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { Lock, ArrowRight } from "lucide-react";
 
 export default function DashboardLogin() {
@@ -38,9 +37,7 @@ export default function DashboardLogin() {
 
   return (
     <main className="min-h-screen bg-[#020617] flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <div
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
@@ -96,7 +93,7 @@ export default function DashboardLogin() {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-      </motion.div>
+      </div>
     </main>
   );
 }

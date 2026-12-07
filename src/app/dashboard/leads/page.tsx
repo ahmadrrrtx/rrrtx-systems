@@ -68,14 +68,6 @@ interface ROILead {
   createdAt: string;
 }
 
-interface GatedLead {
-  id: number;
-  name: string;
-  email: string;
-  resourceTitle: string | null;
-  createdAt: string;
-}
-
 const statusColors: Record<string, string> = {
   new: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
   contacted: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
@@ -86,12 +78,11 @@ const statusColors: Record<string, string> = {
 };
 
 const statusOptions = ["new", "contacted", "qualified", "proposal", "closed", "lost"];
-type LeadTab = "inbound" | "audit" | "roi" | "gated";
+type LeadTab = "inbound" | "audit" | "roi";
 const leadTabs: Array<{ id: LeadTab; label: string }> = [
   { id: "inbound", label: "Inbound Inquiries" },
   { id: "audit", label: "Audit Requests" },
   { id: "roi", label: "ROI Calculations" },
-  { id: "gated", label: "Gated Downloads" },
 ];
 
 
@@ -102,7 +93,6 @@ export default function LeadsPage() {
   const [inboundLeads, setInboundLeads] = useState<Lead[]>([]);
   const [auditLeads, setAuditLeads] = useState<AuditLead[]>([]);
   const [roiLeads, setRoiLeads] = useState<ROILead[]>([]);
-  const [gatedLeads, setGatedLeads] = useState<GatedLead[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -119,9 +109,6 @@ export default function LeadsPage() {
       } else if (activeTab === "roi") {
         const res = await fetch("/api/calculator");
         if (res.ok) setRoiLeads(await res.json());
-      } else if (activeTab === "gated") {
-        const res = await fetch("/api/resources/download?all=true");
-        if (res.ok) setGatedLeads(await res.json());
       }
     } catch (err) {
       console.error("Failed to fetch leads", err);
@@ -158,7 +145,7 @@ export default function LeadsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white mb-1">Leads & Submissions</h1>
-            <p className="text-sm text-slate-400">Track contact inquiries, audit results, ROI metrics, and gated library downloads.</p>
+            <p className="text-sm text-slate-400">Track contact inquiries, audit requests, and ROI calculations.</p>
           </div>
         </div>
 
@@ -345,30 +332,10 @@ export default function LeadsPage() {
               </div>
             )
           ) : (
-            // Tab 4: Gated library downloads
-            gatedLeads.length === 0 ? (
-              <div className="p-12 text-center">
-                <Inbox className="w-8 h-8 text-slate-600 mx-auto mb-3" />
-                <p className="text-sm text-slate-500">No resources downloaded yet.</p>
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-800/50">
-                {gatedLeads.map((lead) => (
-                  <div key={lead.id} className="p-4 sm:p-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-semibold text-white mb-1">{lead.name}</h3>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                          <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {lead.email}</span>
-                          <span className="flex items-center gap-1 text-cyan-400"><FileText className="w-3.5 h-3.5" /> Downloaded: {lead.resourceTitle || "Custom Asset"}</span>
-                          <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {new Date(lead.createdAt).toLocaleDateString()}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )
+            <div className="p-12 text-center">
+              <Inbox className="w-8 h-8 text-slate-600 mx-auto mb-3" />
+              <p className="text-sm text-slate-500">No results for this tab.</p>
+            </div>
           )}
         </div>
       </div>

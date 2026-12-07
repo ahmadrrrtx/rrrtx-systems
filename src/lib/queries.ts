@@ -1,8 +1,7 @@
 import { cache } from "react";
 import { db } from "./db";
-import { services, projects, pricingTiers, testimonials, teamMembers, contentPages, posts, siteSettings, resources } from "./schema";
-import { eq, and, asc, desc } from "drizzle-orm";
-import { serviceData, type ServiceCatalogEntry } from "./service-data";
+import { projects, pricingTiers, contentPages, posts, siteSettings } from "./schema";
+import { eq, asc, desc } from "drizzle-orm";
 import { catalogProjectRows, supplementalProjectRows } from "./project-data";
 import { catalogPostRows, supplementalPostRows, postCatalog } from "./post-data";
 
@@ -17,83 +16,8 @@ import { catalogPostRows, supplementalPostRows, postCatalog } from "./post-data"
  * return an empty array, so the design never regresses.
  */
 
-export type DbService = typeof services.$inferSelect;
 export type DbProject = typeof projects.$inferSelect;
 export type DbPricingTier = typeof pricingTiers.$inferSelect;
-export type DbTestimonial = typeof testimonials.$inferSelect;
-export type DbTeamMember = typeof teamMembers.$inferSelect;
-
-/**
- * Rows for statically authored services that have no database row yet.
- *
- * Every slug in `serviceData` owns a real, statically generated route
- * (`/services/<slug>`), appears in navigation, and is listed in the sitemap.
- * When the CMS has not caught up with the catalog (for example a service
- * introduced by an upgrade, before its dashboard row was created), the public
- * listings must still show it — otherwise navigation, sitemap, and search
- * point at pages the service index silently omits. A database row always
- * wins once it exists (including its `isActive` deactivation state).
- */
-function supplementalServiceRows(existingSlugs: Set<string>): DbService[] {
-  return Object.entries(serviceData)
-    .filter(([slug]) => !existingSlugs.has(slug))
-    .map(([slug, entry], index) => catalogRow(slug, entry, index));
-}
-
-function catalogRow(slug: string, entry: ServiceCatalogEntry, index: number): DbService {
-  return {
-    id: -1 - index,
-    slug,
-    title: entry.title,
-    shortDescription: entry.headline,
-    fullDescription: entry.description,
-    iconName: entry.iconName,
-    isPrimary: entry.isPrimary,
-    isAddon: false,
-    sortOrder: entry.sortOrder,
-    isActive: true,
-    // Invalid on purpose: consumers fall back to their static lastmod date
-    // for catalog rows (see toDateString in the sitemap).
-    createdAt: new Date(NaN),
-  };
-}
-
-export async function getPublicServices(opts?: { primaryOnly?: boolean }): Promise<DbService[]> {
-  let allRows: DbService[] = [];
-  try {
-    allRows = await db
-      .select()
-      .from(services)
-      .orderBy(asc(services.sortOrder));
-  } catch (error) {
-    console.error("getPublicServices error:", error);
-    // Database unavailable: degrade to the full static catalog instead of an
-    // empty list, so public listings keep their content during an outage.
-    const fallbackRows = Object.entries(serviceData).map(([slug, entry], index) => catalogRow(slug, entry, index));
-    return opts?.primaryOnly ? fallbackRows.filter((s) => s.isPrimary) : fallbackRows;
-  }
-  const rows = allRows.filter((row) => row.isActive);
-  // A slug with ANY database row (active or deactivated) is CMS-managed: the
-  // row wins, and a deactivated service must stay hidden instead of being
-  // resurrected by the static catalog.
-  const dbSlugs = new Set(allRows.map((row) => row.slug));
-  const merged = [...rows, ...supplementalServiceRows(dbSlugs)];
-  return opts?.primaryOnly ? merged.filter((s) => s.isPrimary) : merged;
-}
-
-export async function getServiceBySlug(slug: string): Promise<DbService | null> {
-  try {
-    const rows = await db
-      .select()
-      .from(services)
-      .where(eq(services.slug, slug))
-      .limit(1);
-    return rows[0] || null;
-  } catch (error) {
-    console.error("getServiceBySlug error:", error);
-    return null;
-  }
-}
 
 export async function getSettings<T extends Record<string, unknown>>(
   defaults: T
@@ -135,25 +59,6 @@ export async function getPublicProjects(opts?: { featuredOnly?: boolean }): Prom
   return opts?.featuredOnly ? merged.filter((p) => p.featured) : merged;
 }
 
-export async function getPublicProjectBySlug(slug: string): Promise<DbProject | null> {
-  try {
-    // Any-status lookup: a draft row suppresses the statically authored case
-    // study (unpublishing from the dashboard must produce a real 404), while
-    // no row at all falls through to the static catalog.
-    const rows = await db
-      .select()
-      .from(projects)
-      .where(eq(projects.slug, slug))
-      .limit(1);
-    if (rows[0]) return rows[0].status === "published" ? rows[0] : null;
-    const catalogRow = catalogProjectRows().find((row) => row.slug === slug);
-    return catalogRow || null;
-  } catch (error) {
-    console.error("getPublicProjectBySlug error:", error);
-    return catalogProjectRows().find((row) => row.slug === slug) || null;
-  }
-}
-
 export async function getPublicPricing(): Promise<DbPricingTier[]> {
   try {
     return await db
@@ -163,32 +68,6 @@ export async function getPublicPricing(): Promise<DbPricingTier[]> {
       .orderBy(asc(pricingTiers.sortOrder));
   } catch (error) {
     console.error("getPublicPricing error:", error);
-    return [];
-  }
-}
-
-export async function getFeaturedTestimonials(): Promise<DbTestimonial[]> {
-  try {
-    return await db
-      .select()
-      .from(testimonials)
-      .where(and(eq(testimonials.isActive, true), eq(testimonials.featured, true)))
-      .orderBy(asc(testimonials.sortOrder));
-  } catch (error) {
-    console.error("getFeaturedTestimonials error:", error);
-    return [];
-  }
-}
-
-export async function getPublicTestimonials(): Promise<DbTestimonial[]> {
-  try {
-    return await db
-      .select()
-      .from(testimonials)
-      .where(eq(testimonials.isActive, true))
-      .orderBy(asc(testimonials.sortOrder));
-  } catch (error) {
-    console.error("getPublicTestimonials error:", error);
     return [];
   }
 }
@@ -206,19 +85,6 @@ export async function getContentPage(slug: string): Promise<DbContentPage | null
   } catch (error) {
     console.error("getContentPage error:", error);
     return null;
-  }
-}
-
-export async function getPublicTeam(): Promise<DbTeamMember[]> {
-  try {
-    return await db
-      .select()
-      .from(teamMembers)
-      .where(eq(teamMembers.isActive, true))
-      .orderBy(asc(teamMembers.sortOrder));
-  } catch (error) {
-    console.error("getPublicTeam error:", error);
-    return [];
   }
 }
 
@@ -281,20 +147,5 @@ export async function getSetting<T>(key: string, defaultValue: T): Promise<T> {
   } catch (error) {
     console.error(`getSetting error for key ${key}:`, error);
     return defaultValue;
-  }
-}
-
-export type DbResource = typeof resources.$inferSelect;
-
-export async function getPublicResources(): Promise<DbResource[]> {
-  try {
-    return await db
-      .select()
-      .from(resources)
-      .where(eq(resources.isActive, true))
-      .orderBy(asc(resources.sortOrder));
-  } catch (error) {
-    console.error("getPublicResources error:", error);
-    return [];
   }
 }

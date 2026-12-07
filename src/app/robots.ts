@@ -8,23 +8,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // NOTE: "/partner/" (with trailing slash) blocks the private partner portal
-        // without also blocking the public /partners landing page and application form.
-        disallow: ["/dashboard", "/api", "/partner/"],
+        disallow: ["/dashboard", "/api"],
       },
       {
         userAgent: "OAI-SearchBot",
         allow: "/",
-        // NOTE: "/partner/" (with trailing slash) blocks the private partner portal
-        // without also blocking the public /partners landing page and application form.
-        disallow: ["/dashboard", "/api", "/partner/"],
+        disallow: ["/dashboard", "/api"],
       },
       {
         userAgent: "PerplexityBot",
         allow: "/",
-        // NOTE: "/partner/" (with trailing slash) blocks the private partner portal
-        // without also blocking the public /partners landing page and application form.
-        disallow: ["/dashboard", "/api", "/partner/"],
+        disallow: ["/dashboard", "/api"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

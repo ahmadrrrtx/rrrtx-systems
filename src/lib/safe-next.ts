@@ -1,7 +1,7 @@
 /**
  * Validates the `?next=` return path used after sign-in.
  *
- * The proxy redirects unauthenticated visitors to `/partner/login?next=<path>`.
+ * The proxy redirects unauthenticated dashboard visitors to `/dashboard/login?next=<path>`.
  * That value is attacker-controllable (it is just a query parameter), so it must
  * never be handed to `router.push()` unvalidated: `https://evil.example`,
  * `//evil.example`, `/\evil.example` and control-character variants would all turn

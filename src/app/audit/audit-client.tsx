@@ -115,8 +115,8 @@ export default function AuditClient() {
                 crawled a site before a real review takes place.
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
-                <Button href="/resources" variant="ghost">
-                  Explore resources
+                <Button href="/open-source" variant="ghost">
+                  Explore open source
                 </Button>
                 <Button href="/contact">
                   Discuss the project

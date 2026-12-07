@@ -4,30 +4,16 @@ import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { LayoutDashboard, Inbox, FolderOpen, Layers, MessageSquare, Image as ImageIcon, ChevronRight, LogOut, Star, Users, DollarSign, Settings, FileText, Download, Menu, X, Handshake, Target, PenLine } from "lucide-react";
+import { LayoutDashboard, Inbox, FolderOpen, Image as ImageIcon, ChevronRight, LogOut, Settings, FileText, Menu, X, PenLine } from "lucide-react";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/leads", icon: Inbox, label: "Leads" },
   { href: "/dashboard/projects", icon: FolderOpen, label: "Portfolio" },
-  { href: "/dashboard/services", icon: Layers, label: "Services" },
-  { href: "/dashboard/testimonials", icon: Star, label: "Testimonials" },
-  { href: "/dashboard/team", icon: Users, label: "Team" },
-  { href: "/dashboard/pricing", icon: DollarSign, label: "Pricing" },
   { href: "/dashboard/agreements", icon: PenLine, label: "Agreements" },
-  { href: "/dashboard/prompt-bundles", icon: MessageSquare, label: "Prompt Bundles" },
   { href: "/dashboard/assets", icon: ImageIcon, label: "Assets" },
-  { href: "/dashboard/posts", icon: FileText, label: "Blog" },
-  { href: "/dashboard/resources", icon: Download, label: "Resources" },
+  { href: "/dashboard/posts", icon: FileText, label: "Insights" },
   { href: "/dashboard/settings", icon: Settings, label: "Settings" },
-];
-
-const partnerNavItems = [
-  { href: "/dashboard/partners", icon: Handshake, label: "Overview" },
-  { href: "/dashboard/partners/applications", icon: Inbox, label: "Applications" },
-  { href: "/dashboard/partners/partners", icon: Users, label: "Partner Accounts" },
-  { href: "/dashboard/partners/referrals", icon: Target, label: "Referrals" },
-  { href: "/dashboard/partners/commissions", icon: DollarSign, label: "Commissions" },
 ];
 
 function Brand() {
@@ -70,12 +56,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const navigation = (
     <nav aria-label="Dashboard navigation" className="flex-1 p-4 space-y-1 overflow-y-auto">
       {navItems.map((item) => (
-        <NavLinkItem key={item.href} item={item} pathname={pathname} onNavigate={close} />
-      ))}
-      <div className="pt-4 pb-1">
-        <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Partner Network</p>
-      </div>
-      {partnerNavItems.map((item) => (
         <NavLinkItem key={item.href} item={item} pathname={pathname} onNavigate={close} />
       ))}
     </nav>

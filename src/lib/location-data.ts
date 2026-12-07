@@ -45,7 +45,7 @@ export const SERVICE_AREA_CITIES: ServiceAreaCity[] = [
     name: "Sialkot",
     titleFocus: "Web Design & Automation in Sialkot",
     metaDescription:
-      "Web design, ecommerce and AI automation for Sialkot businesses — from sports goods exporters to surgical instrument manufacturers. Custom-built, owned outright. WhatsApp 0313 778 1543.",
+      "Web design, ecommerce and AI automation for Sialkot businesses — from sports goods exporters to surgical instrument manufacturers. Custom-built, owned outright. WhatsApp +92 313 778 1543.",
     intro:
       "Sialkot doesn't wait for the world to come to it. The city manufactures soccer balls for the World Cup, cricket gear for international brands, and surgical instruments for hospitals on every continent — from thousands of workshops and factories run by families who have perfected their craft for generations.",
     industryAngle: [
@@ -83,7 +83,7 @@ export const SERVICE_AREA_CITIES: ServiceAreaCity[] = [
     name: "Faisalabad",
     titleFocus: "Web Design & Automation in Faisalabad",
     metaDescription:
-      "Custom websites, ecommerce stores and workflow automation for Faisalabad's textile and garment businesses. Built for B2B and D2C selling. WhatsApp 0313 778 1543.",
+      "Custom websites, ecommerce stores and workflow automation for Faisalabad's textile and garment businesses. Built for B2B and D2C selling. WhatsApp +92 313 778 1543.",
     intro:
       "Faisalabad is Pakistan's textile capital — a city where thousands of mills, garment units, wholesalers and emerging brands turn fabric into the country's exports. It is also a city where business still runs on phone calls, order books and WhatsApp threads that stretch back for years.",
     industryAngle: [
@@ -117,7 +117,7 @@ export const SERVICE_AREA_CITIES: ServiceAreaCity[] = [
     name: "Chiniot",
     titleFocus: "Web Design & Automation in Chiniot",
     metaDescription:
-      "Websites, brand design and ecommerce for Chiniot businesses — furniture craftsmen, retailers and restaurants. Custom-built, honestly priced. WhatsApp 0313 778 1543.",
+      "Websites, brand design and ecommerce for Chiniot businesses — furniture craftsmen, retailers and restaurants. Custom-built, honestly priced. WhatsApp +92 313 778 1543.",
     intro:
       "Chiniot is famous for two things: furniture craftsmanship that has been refined for generations, and a food scene that punches far above the city's size. Both are businesses built on reputation and word of mouth — and both are exactly the kind of business that a good website multiplies.",
     industryAngle: [
@@ -155,7 +155,7 @@ export const SERVICE_AREA_CITIES: ServiceAreaCity[] = [
     name: "Sargodha",
     titleFocus: "Web Design & Automation in Sargodha",
     metaDescription:
-      "Websites, ecommerce and business automation for Sargodha — from kinnow traders to retailers and growing SMEs. Custom-built systems you own. WhatsApp 0313 778 1543.",
+      "Websites, ecommerce and business automation for Sargodha — from kinnow traders to retailers and growing SMEs. Custom-built systems you own. WhatsApp +92 313 778 1543.",
     intro:
       "Sargodha is the heart of Pakistan's citrus belt — kinnow country — and a city of traders, distributors, agri businesses and a fast-growing retail scene. Business here runs on relationships, seasonal cycles and long WhatsApp threads.",
     industryAngle: [
@@ -189,7 +189,7 @@ export const SERVICE_AREA_CITIES: ServiceAreaCity[] = [
     name: "Jhang",
     titleFocus: "Web Design & Automation in Jhang",
     metaDescription:
-      "Custom websites, ecommerce and automation for Jhang businesses. First websites, rebuilds and lead systems — built properly, priced honestly. WhatsApp 0313 778 1543.",
+      "Custom websites, ecommerce and automation for Jhang businesses. First websites, rebuilds and lead systems — built properly, priced honestly. WhatsApp +92 313 778 1543.",
     intro:
       "Jhang is agri heartland — a district of growers, traders and family businesses that supply the country, plus a young generation taking those businesses online for the first time. The leap from 'we've never needed a website' to 'our buyers expect one' is happening right now across Punjab.",
     industryAngle: [
@@ -223,7 +223,7 @@ export const SERVICE_AREA_CITIES: ServiceAreaCity[] = [
     name: "Toba Tek Singh",
     titleFocus: "Web Design & Automation in Toba Tek Singh",
     metaDescription:
-      "Websites, ecommerce and automation for Toba Tek Singh businesses — first websites, rebuilds and lead capture systems that work. WhatsApp 0313 778 1543.",
+      "Websites, ecommerce and automation for Toba Tek Singh businesses — first websites, rebuilds and lead capture systems that work. WhatsApp +92 313 778 1543.",
     intro:
       "Toba Tek Singh sits on the corridor between Faisalabad and Multan — a city of agri trade, small manufacturing and service businesses that keep the district running. Like everywhere in Punjab, its customers have moved to Google and WhatsApp; the businesses are following.",
     industryAngle: [

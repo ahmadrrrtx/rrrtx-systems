@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import { Button } from "@/components/site/button";
+import { Container } from "@/components/site/container";
+import { Kicker } from "@/components/site/kicker";
 
+/** Global error boundary — brand tokens only (plan P6 loading/error sweep). */
 export default function GlobalError({
   error,
   reset,
@@ -16,22 +19,26 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main className="min-h-screen bg-[#020617] flex items-center justify-center px-4">
-      <div className="max-w-lg text-center rounded-2xl border border-slate-800 bg-slate-950/60 p-8">
-        <AlertTriangle className="w-10 h-10 text-amber-400 mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-white mb-2">This page could not be loaded</h1>
-        <p className="text-sm text-slate-400 mb-6">
-          Your data is safe. Try the request again or return to the homepage.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <button onClick={reset} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 text-sm font-semibold text-white">
-            <RefreshCw className="w-4 h-4" /> Try again
-          </button>
-          <Link href="/" className="px-5 py-2.5 rounded-lg border border-slate-700 text-sm font-semibold text-slate-300 hover:text-white">
-            Back home
-          </Link>
+    <main className="flex min-h-screen items-center bg-paper pt-24 pb-24">
+      <Container>
+        <div className="max-w-lg rounded-lg border border-line bg-paper-2 p-8">
+          <Kicker>Error</Kicker>
+          <h1 className="mt-4 text-h2 font-extrabold tracking-[-0.03em]">
+            This page could not be loaded
+          </h1>
+          <p className="mt-3 text-body text-ink-2">
+            Your data is safe. Try the request again or return to the homepage.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button onClick={reset}>
+              <RefreshCw className="h-4 w-4" aria-hidden="true" /> Try again
+            </Button>
+            <Button href="/" variant="ghost">
+              Back home
+            </Button>
+          </div>
         </div>
-      </div>
+      </Container>
     </main>
   );
 }

@@ -43,16 +43,6 @@ export const PRIVACY_CONTENT = `
     <li><strong>ROI calculator.</strong> The figures you enter to model a scenario. If you choose
     to submit your name and email with the result, those are stored alongside the calculation.
     You can use the calculator without submitting your details.</li>
-    <li><strong>Resource downloads.</strong> If a resource is marked as gated, your name and email
-    address, recorded against the specific resource you requested.</li>
-    <li><strong>Partner application.</strong> Your name, email address, country, and the answers you
-    give about your referral background. Phone, role, company, website and LinkedIn are optional.</li>
-    <li><strong>Partner portal.</strong> If your application is approved, we create an account for
-    you and store a password hash, your rank and commission settings, and the referrals and
-    commission records associated with your account.</li>
-    <li><strong>Certificate verification.</strong> When you look up a partner document, we process
-    the certificate identifier you supply in order to return its status. We do not require or
-    collect your identity to do this.</li>
   </ul>
 
   <h2>Information stored in your browser</h2>
@@ -77,18 +67,15 @@ export const PRIVACY_CONTENT = `
 
   <h2>Why we use it</h2>
   <ul>
-    <li>To respond to your enquiry, audit request or partner application, and to discuss a possible engagement.</li>
-    <li>To deliver a resource you requested.</li>
-    <li>To administer the Partner Network, including referral tracking, commission records and
-    issuing and verifying partner documents.</li>
+    <li>To respond to your enquiry or audit request, and to discuss a possible engagement.</li>
     <li>To operate, secure, diagnose and improve the website, and to prevent spam and abuse.</li>
     <li>To understand, in aggregate, which pages are useful — only where you have consented.</li>
     <li>To meet our own accounting, tax and legal record-keeping obligations.</li>
   </ul>
 
   <h2>Legal bases</h2>
-  <p>Where the GDPR or UK GDPR applies, we rely on the following bases. We process enquiry,
-  audit, partner-application and resource-download information because it is necessary to take
+  <p>Where the GDPR or UK GDPR applies, we rely on the following bases. We process enquiry and
+  audit information because it is necessary to take
   steps at your request before entering into a contract, and because we have a legitimate interest
   in responding to business enquiries and operating our services. We process analytics information
   on the basis of your consent, which you may withdraw at any time. We process records we are
@@ -103,7 +90,7 @@ export const PRIVACY_CONTENT = `
   <ul>
     <li><strong>Vercel</strong> — hosting, content delivery and web analytics.</li>
     <li><strong>Cloudflare</strong> — content delivery, caching and network security.</li>
-    <li><strong>Turso (libSQL)</strong> — database hosting for the content, enquiry and partner records described above.</li>
+    <li><strong>Turso (libSQL)</strong> — database hosting for the enquiry records described above.</li>
     <li><strong>Google Analytics</strong> — website analytics, only after you consent.</li>
     <li><strong>Resend</strong> — transactional email used to notify us when a form is submitted. It is only active if configured.</li>
   </ul>
@@ -119,15 +106,13 @@ export const PRIVACY_CONTENT = `
 
   <h2>How long we keep it</h2>
   <p>We keep enquiry and audit submissions for as long as needed to respond and to maintain a
-  reasonable record of business contact. Partner application and Partner Network records are kept
-  for as long as the partner relationship is active and for a reasonable period afterwards, so
-  that commission history and issued documents remain verifiable. When information is no longer
-  needed, we delete it. If you would like us to delete a specific submission, contact us and we
-  will do so unless we are required to retain it.</p>
+  reasonable record of business contact. When information is no longer needed, we delete it. If
+  you would like us to delete a specific submission, contact us and we will do so unless we are
+  required to retain it.</p>
 
   <h2>Security</h2>
-  <p>Information is transmitted over HTTPS. Access to the administrative dashboard and the partner
-  portal requires a signed, expiring session and a password stored only as a bcrypt hash. Access to
+  <p>Information is transmitted over HTTPS. Access to the administrative dashboard requires a
+  signed, expiring session and a password stored only as a bcrypt hash. Access to
   submitted data is restricted to authorised personnel. No system can be guaranteed to be perfectly
   secure, but we apply these controls reasonably and review them as the site evolves.</p>
 
@@ -163,15 +148,13 @@ export const TERMS_CONTENT = `
   <p>You may browse the website, use the free tools, request resources and submit enquiries for
   lawful business purposes. You agree not to:</p>
   <ul>
-    <li>attempt to gain unauthorised access to any part of the website, its administrative
-    interfaces, or the Partner Network portal;</li>
+    <li>attempt to gain unauthorised access to any part of the website or its administrative
+    interfaces;</li>
     <li>probe, scan or test the vulnerability of the website without our prior written permission;</li>
-    <li>submit false, misleading or fraudulent information through any form, or submit a partner
-    application on behalf of someone else without authority;</li>
+    <li>submit false, misleading or fraudulent information through any form;</li>
     <li>use automated systems to submit forms, scrape the site at a volume that degrades it, or
     circumvent the rate limits and abuse controls we apply;</li>
-    <li>reproduce, resell or redistribute our content, tools or partner documents except as
-    permitted below.</li>
+    <li>reproduce, resell or redistribute our content or tools except as permitted below.</li>
   </ul>
 
   <h2>Free tools and resources</h2>
@@ -220,16 +203,6 @@ export const TERMS_CONTENT = `
   deliver the engagement or respond to your enquiry. Where a project requires it, we will sign a
   mutual non-disclosure agreement.</p>
 
-  <h2>Partner Network</h2>
-  <p>Participation in the Partner Network is subject to the partner agreement presented in the
-  portal, which you must accept before your account is activated. Referral attribution, commission
-  rates, rank conditions, qualification thresholds and payment timing are governed by that
-  agreement and by the records shown in your portal. Commission is earned on amounts actually
-  received by RRRTX for an attributed engagement, and is not payable on cancelled or refunded work.
-  Certificates and letters issued through the portal record participation and standing; they are
-  not a warranty of any partner's work, and verification confirms only that the document was issued
-  by us and has not been revoked.</p>
-
   <h2>Availability and disclaimers</h2>
   <p>We aim to keep this website available and accurate, but it is provided on an "as is" and "as
   available" basis. We do not warrant that it will be uninterrupted, error-free, or free of harmful
@@ -240,16 +213,15 @@ export const TERMS_CONTENT = `
   <h2>Limitation of liability</h2>
   <p>To the fullest extent permitted by law, RRRTX SYSTEMS is not liable for indirect, incidental
   or consequential loss, loss of profit, revenue, data or business opportunity arising from your use
-  of this website, the free tools, the downloadable resources or the Partner Network portal. Where
+  of this website, the free tools or the downloadable resources. Where
   liability relates to a paid engagement, our total liability is limited as set out in the
   applicable project agreement. Nothing here limits liability for fraud, wilful misconduct, or any
   other liability that law does not permit us to limit.</p>
 
   <h2>Suspension and termination</h2>
-  <p>We may suspend or terminate access to the website, the Partner Network portal or any account
-  where these terms or a partner agreement are breached, where we are required to do so by law, or
-  where continued access would expose us or others to risk. Termination of portal access does not
-  remove obligations already accrued, including valid commission records.</p>
+  <p>We may suspend or terminate access to the website or any account where these terms are
+  breached, where we are required to do so by law, or where continued access would expose us or
+  others to risk.</p>
 
   <h2>Governing law and disputes</h2>
   <p>These website terms are intended to be governed by the laws applicable at RRRTX SYSTEMS'
@@ -281,9 +253,6 @@ export const COOKIES_CONTENT = `
     <li><strong>rrrtx_session</strong> — set only after an administrator signs in. It holds a signed,
     expiring identifier that keeps the dashboard session valid. It is HTTP-only, sent only over
     HTTPS, restricted to this site, and expires after 12 hours.</li>
-    <li><strong>rrrtx_partner_session</strong> — set only after a partner signs in. Same properties
-    and expiry as above, kept separate so an administrator and a partner session can coexist in one
-    browser.</li>
     <li><strong>rrrtx_cookie_consent</strong> — set when you make a choice in the cookie banner. It
     records your decision so we do not ask again. It contains no identifier for you.</li>
   </ul>
@@ -326,7 +295,7 @@ export const COOKIES_CONTENT = `
   <p>Use the "Cookie settings" link in the footer to review or withdraw your choice at any time.
   Withdrawing consent stops both Google Analytics and Vercel Web Analytics from loading on subsequent visits. You can also delete
   or block cookies in your browser settings; blocking the strictly necessary cookies will prevent
-  the dashboard and partner portal from working, but the public website will continue to function.</p>
+  the dashboard from working, but the public website will continue to function.</p>
 
   <h2>Why we ask at all</h2>
   <p>Google Analytics is non-essential and involves cookies, so we ask for your consent before it
@@ -342,8 +311,8 @@ export const REFUNDS_CONTENT = `
   <p><strong>Last updated: ${LEGAL_LAST_UPDATED}</strong></p>
 
   <p>This policy explains how payments, cancellations and refunds work for RRRTX SYSTEMS
-  engagements. It is a summary for clarity. Where a signed proposal, statement of work or partner
-  agreement sets different terms, that document governs.</p>
+  engagements. It is a summary for clarity. Where a signed proposal or statement of work sets
+  different terms, that document governs.</p>
 
   <h2>Our commercial model</h2>
   <p>We sell custom engineering work — ecommerce platforms, automation and AI systems,

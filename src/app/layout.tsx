@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { LenisProvider } from "@/components/motion/lenis-provider";
 import { PageTransition } from "@/components/motion/page-transition";
-import { ScrollReveal } from "@/components/ScrollReveal";
 import { StructuredData } from "@/components/StructuredData";
 import { LazyChatbot } from "@/components/LazyChatbot";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
@@ -137,7 +136,6 @@ export default function RootLayout({
             <LenisProvider>{children}</LenisProvider>
           </PageTransition>
         </div>
-        <ScrollReveal />
         {/* Chatbot kept per owner decision — redesigned before P6 (settings keys die in 0004). */}
         <LazyChatbot />
         <WhatsappButton />

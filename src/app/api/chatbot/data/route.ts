@@ -1,63 +1,65 @@
 import { NextResponse } from "next/server";
-import {
-  getPublicPosts,
-  getPublicPricing,
-  getPublicProjects,
-  getPublicServices,
-  getPublicTeam,
-  getPublicTestimonials,
-  getSettings,
-} from "@/lib/queries";
-import { DEFAULT_RANK_TIERS, PARTNER_COMMISSION_DEFAULT } from "@/lib/partner-constants";
+import { postCatalog } from "@/lib/post-data";
+import { CONTACT_EMAIL } from "@/lib/site-config";
 
+/**
+ * Chatbot context payload — repo-owned (plan §flag 2, P6).
+ *
+ * The old route read `site_settings` + partner/CMS tables; all of those keys
+ * and feeds die in migration `0004_redesign_content.sql`. The widget now
+ * receives a static, typed payload only: locked pricing copy, the three
+ * systems, and typed catalog posts. No database reads, no partner data.
+ */
 export const dynamic = "force-dynamic";
 
-const PUBLIC_SETTING_KEYS = new Set([
-  "chatbot_enabled",
-  "chatbot_name",
-  "chatbot_welcome",
-  "chatbot_about",
-  "chatbot_contact_cta",
-  "contact_email",
-]);
+const SETTINGS = {
+  chatbot_enabled: "true",
+  chatbot_name: "RRRTX Guide",
+  chatbot_welcome:
+    "Hi there! I am your automated RRRTX Systems guide. Ask about our systems, pricing, work, or process.",
+  chatbot_about:
+    "RRRTX SYSTEMS builds custom ecommerce websites and AI automation systems from scratch for brands that outgrew templates.",
+  chatbot_contact_cta: "Discuss Your Project",
+  contact_email: CONTACT_EMAIL,
+};
+
+const SYSTEMS = [
+  {
+    title: "Front Desk",
+    shortDescription: "Front-desk operations on desk.rrrtx-systems.com.",
+  },
+  {
+    title: "Commerce & Web Systems",
+    shortDescription: "Custom ecommerce platforms with real cart logic — from $2,500.",
+  },
+  {
+    title: "AI Agents & Automation",
+    shortDescription: "Python · Make.com · n8n pipelines with guardrails — from $2,500.",
+  },
+];
+
+const PRICING = [
+  { title: "Audit", startingPrice: "$250", description: "Credited toward the build." },
+  { title: "Custom Builds", startingPrice: "$2,500–$8,000", description: "Scoped, fixed-scope builds." },
+  { title: "Care & Growth", startingPrice: "$300+/mo", description: "Retainer for monitoring and iteration." },
+];
 
 export async function GET() {
-  try {
-    const [allSettings, serviceRows, pricingRows, projectRows, testimonialRows, teamRows, postRows] = await Promise.all([
-      getSettings({} as Record<string, unknown>),
-      getPublicServices(),
-      getPublicPricing(),
-      getPublicProjects(),
-      getPublicTestimonials(),
-      getPublicTeam(),
-      getPublicPosts(),
-    ]);
-    const settings = Object.fromEntries(
-      Object.entries(allSettings).filter(([key]) => PUBLIC_SETTING_KEYS.has(key))
-    );
+  const blog = Object.values(postCatalog)
+    .filter((post) => post.status === "published")
+    .slice(0, 3)
+    .map(({ title, slug }) => ({ title, slug }));
 
-    return NextResponse.json(
-      {
-        settings,
-        services: serviceRows.map(({ title, slug, shortDescription }) => ({ title, slug, shortDescription })),
-        pricing: pricingRows.map(({ title, startingPrice, description }) => ({ title, startingPrice, description })),
-        projects: projectRows.slice(0, 5).map(({ title, clientName, industry, slug }) => ({ title, client: clientName, industry, slug })),
-        testimonials: testimonialRows.slice(0, 3).map(({ name, role, quote }) => ({ name, role, quote })),
-        team: teamRows.map(({ name, role }) => ({ name, role })),
-        blog: postRows.slice(0, 3).map(({ title, slug }) => ({ title, slug })),
-        partners: {
-          commissionRate: `${Math.round(PARTNER_COMMISSION_DEFAULT * 100)}%`,
-          ranks: DEFAULT_RANK_TIERS.map(({ key, label, minProjects, minRevenue, isAutomatic }) => ({ key, label, minProjects, minRevenue, isAutomatic })),
-          applyUrl: "/partners/apply",
-          loginUrl: "/partner/login",
-          verifyUrl: "/verify",
-          overviewUrl: "/partners",
-        },
-      },
-      { headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" } }
-    );
-  } catch (error) {
-    console.error("Chatbot data API error:", error);
-    return NextResponse.json({ error: "Failed to load chatbot data" }, { status: 500 });
-  }
+  return NextResponse.json(
+    {
+      settings: SETTINGS,
+      services: SYSTEMS,
+      pricing: PRICING,
+      projects: [],
+      testimonials: [],
+      team: [],
+      blog,
+    },
+    { headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" } }
+  );
 }

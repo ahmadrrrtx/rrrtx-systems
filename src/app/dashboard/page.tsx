@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   Inbox,
@@ -18,7 +17,6 @@ import {
   TrendingUp,
   CheckCircle,
   FolderOpen,
-  Layers,
   Image,
 } from "lucide-react";
 
@@ -95,12 +93,9 @@ export default function DashboardPage() {
             { label: "Qualified", value: stats.qualified, icon: Filter, color: "text-purple-400" },
             { label: "Proposal", value: stats.proposal, icon: TrendingUp, color: "text-blue-400" },
             { label: "Closed", value: stats.closed, icon: CheckCircle, color: "text-green-400" },
-          ].map((stat, i) => (
-            <motion.div
+          ].map((stat) => (
+            <div
               key={stat.label}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
               className="p-4 rounded-xl bg-slate-950/40 border border-slate-800/50"
             >
               <div className="flex items-center gap-2 mb-2">
@@ -110,7 +105,7 @@ export default function DashboardPage() {
                 <span className="text-[10px] text-slate-500 uppercase tracking-wider">{stat.label}</span>
               </div>
               <div className={`text-xl font-bold ${stat.color}`}>{stat.value}</div>
-            </motion.div>
+            </div>
           ))}
         </div>
 
@@ -192,13 +187,11 @@ export default function DashboardPage() {
                     </button>
                   </div>
                   {expanded === lead.id && lead.message && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
+                    <div
                       className="mt-3 pt-3 border-t border-slate-800/50"
                     >
                       <p className="text-sm text-slate-400">{lead.message}</p>
-                    </motion.div>
+                    </div>
                   )}
                 </div>
               ))}
@@ -211,14 +204,10 @@ export default function DashboardPage() {
           {[
             { href: "/dashboard/leads", label: "Manage Leads", desc: "View & update all inbound leads", icon: Inbox },
             { href: "/dashboard/projects", label: "Portfolio Manager", desc: "Add or edit case studies", icon: FolderOpen },
-            { href: "/dashboard/services", label: "Services Editor", desc: "Update service offerings", icon: Layers },
             { href: "/dashboard/assets", label: "Asset Manager", desc: "GitHub-linked file management", icon: Image },
-          ].map((action, i) => (
-            <motion.div
+          ].map((action) => (
+            <div
               key={action.label}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 + i * 0.05 }}
             >
               <Link
                 href={action.href}
@@ -234,7 +223,7 @@ export default function DashboardPage() {
                   <div className="text-xs text-slate-500 mt-0.5">{action.desc}</div>
                 </div>
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

@@ -85,16 +85,11 @@ export function setConsent(next: { analytics: boolean; decidedAt: number }): voi
 }
 
 /**
- * Surfaces that are authenticated and private: the admin dashboard and the
- * partner portal. No consent prompt, no non-essential analytics and no page
- * views are recorded there, because those URLs can contain record identifiers
- * (for example /dashboard/leads/123) that must not reach a third-party
- * analytics property.
+ * Surfaces that are authenticated and private: the admin dashboard. No
+ * consent prompt, no non-essential analytics and no page views are recorded
+ * there, because those URLs can contain record identifiers (for example
+ * /dashboard/leads/123) that must not reach a third-party analytics property.
  */
 export function isPrivateSurface(pathname: string): boolean {
-  return (
-    pathname.startsWith("/dashboard") ||
-    pathname === "/partner" ||
-    pathname.startsWith("/partner/")
-  );
+  return pathname.startsWith("/dashboard");
 }

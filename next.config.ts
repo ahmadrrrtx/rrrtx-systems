@@ -24,8 +24,34 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
+/**
+ * Plan §b.2 — the 45 old URLs resolve as301s to the16 new destinations.
+ * Pattern rules keep post slugs (/blog/:path* → /insights/:path*).
+ */
+const redirectRules = [
+  { source: "/services/:path*", destination: "/systems", statusCode: 301 },
+  { source: "/services", destination: "/systems", statusCode: 301 },
+  { source: "/blog/:path*", destination: "/insights/:path*", statusCode: 301 },
+  { source: "/blog", destination: "/insights", statusCode: 301 },
+  { source: "/stack", destination: "/about#engineering", statusCode: 301 },
+  { source: "/process", destination: "/systems#process", statusCode: 301 },
+  { source: "/faq", destination: "/systems#faq", statusCode: 301 },
+  { source: "/resources/:path*", destination: "/audit", statusCode: 301 },
+  { source: "/resources", destination: "/audit", statusCode: 301 },
+  { source: "/locations/:path*", destination: "/", statusCode: 301 },
+  { source: "/locations", destination: "/", statusCode: 301 },
+  { source: "/partners/:path*", destination: "/", statusCode: 301 },
+  { source: "/partners", destination: "/", statusCode: 301 },
+  { source: "/partner/:path*", destination: "/", statusCode: 301 },
+  { source: "/partner", destination: "/", statusCode: 301 },
+  { source: "/search", destination: "/", statusCode: 301 },
+  { source: "/verify/:path*", destination: "/", statusCode: 301 },
+  { source: "/verify", destination: "/", statusCode: 301 },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  redirects: async () => redirectRules,
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 86_400,
@@ -35,13 +61,6 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       {
         source: "/dashboard/:path*",
-        headers: [
-          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
-          { key: "Cache-Control", value: "private, no-store" },
-        ],
-      },
-      {
-        source: "/partner/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Cache-Control", value: "private, no-store" },

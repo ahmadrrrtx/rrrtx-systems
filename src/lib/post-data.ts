@@ -42,9 +42,9 @@ A PKR 60,000 quote can be perfectly fair for a focused, well-built site. A PKR 4
 
 **2. Page count and content.** Who writes the text? Who takes the photos? Content is the most underestimated line item in every website project. A ten-page site with professional copy costs more than a ten-page site with lorem ipsum — and converts ten times better.
 
-**3. Ecommerce specifics.** Product count matters less than *flows*: cash-on-delivery handling, courier integration, WhatsApp ordering, wholesale vs retail pricing. Our [ecommerce work](/services/ecommerce) focuses on exactly these — see the [Janjua Sports case study](/work/janjua-sports-ecommerce) for what a real COD-first Pakistani storefront involves.
+**3. Ecommerce specifics.** Product count matters less than *flows*: cash-on-delivery handling, courier integration, WhatsApp ordering, wholesale vs retail pricing. Our [ecommerce work](/systems) focuses on exactly these — see the [Janjua Sports case study](/work/janjua-sports-ecommerce) for what a real COD-first Pakistani storefront involves.
 
-**4. Integrations and automation.** Connecting your website to your CRM, your WhatsApp, your inventory — each integration is real engineering. It's also where the ROI lives: [automation](/services/automation-workflow-engineering) that captures and follows up every enquiry pays for itself fastest.
+**4. Integrations and automation.** Connecting your website to your CRM, your WhatsApp, your inventory — each integration is real engineering. It's also where the ROI lives: [automation](/systems) that captures and follows up every enquiry pays for itself fastest.
 
 **5. Who's building it.** A student, a freelancer, an agency, or an engineering studio will quote wildly different numbers for "a website" that isn't the same product. Ask what happens *after* launch — that's where the difference shows.
 
@@ -53,17 +53,17 @@ A PKR 60,000 quote can be perfectly fair for a focused, well-built site. A PKR 4
 - **Domain and hosting:** PKR 3,000–10,000/year, typically. Ask who owns the domain — it should be *you*.
 - **Maintenance:** updates, backups, small changes. Either a monthly retainer or an hourly rate. Get this in writing.
 - **Content and photography:** stock photos are free-ish; a product shoot is not.
-- **The second website:** the one you'll need if the first one is built badly. This is the biggest hidden cost in the market. Our [website rebuild service](/services/rebuilds) exists almost entirely because of it.
+- **The second website:** the one you'll need if the first one is built badly. This is the biggest hidden cost in the market. Our [website rebuild service](/systems) exists almost entirely because of it.
 
 ## WordPress vs modern custom builds
 
-Most cheap quotes in Pakistan are WordPress themes with plugins stacked on plugins. WordPress is a legitimate tool — but for a business that intends to grow, a modern custom build (like the Next.js platforms we build) is faster, safer, dramatically better for [Google rankings](/services/seo), and yours outright. The right question isn't "WordPress ya custom?" — it's *"Who owns this when we're done, and what can it become?"*
+Most cheap quotes in Pakistan are WordPress themes with plugins stacked on plugins. WordPress is a legitimate tool — but for a business that intends to grow, a modern custom build (like the Next.js platforms we build) is faster, safer, dramatically better for [Google rankings](/systems#engineering), and yours outright. The right question isn't "WordPress ya custom?" — it's *"Who owns this when we're done, and what can it become?"*
 
 ## How RRRTX prices (honestly)
 
 We publish our pricing instead of hiding it: [Discovery & Strategy](/pricing) at $250 credited toward your build, project-based builds from $2,500–$8,000 depending on scope, and care & growth from $300/month. For Pakistani businesses we quote in PKR after understanding the actual requirement — tell us what you're building on [WhatsApp](/contact) and you'll get a real number, not a sales dance.
 
-We serve businesses across [Sialkot](/locations/sialkot), [Faisalabad](/locations/faisalabad), [Chiniot](/locations/chiniot), [Sargodha](/locations/sargodha), [Jhang](/locations/jhang) and [Toba Tek Singh](/locations/toba-tek-singh) — and clients worldwide.
+We serve businesses across [Sialkot](/), [Faisalabad](/), [Chiniot](/), [Sargodha](/), [Jhang](/) and [Toba Tek Singh](/) — and clients worldwide.
 
 ## FAQ
 
@@ -74,7 +74,7 @@ For a hobby project, maybe. For a business, a bottom-of-market quote almost alwa
 A focused business site: 2–4 weeks. Ecommerce: 4–8 weeks depending on catalogue and integrations. Anyone promising 48 hours is selling you a template with your logo pasted on it.
 
 **Do I need SEO from day one?**
-You need *structure* from day one — speed, headings, metadata, clean code — which is a build decision, not an add-on. Ongoing SEO (content, links, local presence) comes after. Start with our [free automation readiness check](/resources/automation-readiness-check) or an [SEO & AEO](/services/seo) conversation.
+You need *structure* from day one — speed, headings, metadata, clean code — which is a build decision, not an add-on. Ongoing SEO (content, links, local presence) comes after. Start with our [free automation readiness check](/audit) or an [SEO & AEO](/systems#engineering) conversation.
 
 **What should I ask before signing anything?**
 Four questions: *Who owns the code and domain? What happens after launch? What exactly is included — revisions, content, training? And can I talk to a past client?* If any answer is vague, walk away.

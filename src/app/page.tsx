@@ -49,7 +49,7 @@ function parseTags(raw: string | null): string[] {
  * Homepage (plan §3, locked order): Hero → Rotating word → Two doors →
  * Selected work → Principles+Process → Stats → Founder → Insights → CTA band.
  * Typed-first: work comes from `project-data.ts`, insights from `posts`
- * (static catalog supplements an empty DB). No three.js, no framer-motion —
+ * (static catalog supplements an empty DB). No3D canvas, no motion library —
  * motion is gsap + lenis, code-split to this route.
  */
 export default async function HomePage() {

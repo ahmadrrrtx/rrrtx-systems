@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { getPublicProjects, getPublicPosts, getPublicServices } from "@/lib/queries";
+import { getPublicPosts } from "@/lib/queries";
+import { getWorkSlugs } from "@/lib/work";
 import { SITE_URL } from "@/lib/site-config";
-import { serviceData } from "@/lib/service-data";
-import { SERVICE_AREA_CITIES } from "@/lib/location-data";
 
 export const dynamic = "force-dynamic";
 
-const STATIC_LAST_MODIFIED = "2026-07-30";
+const STATIC_LAST_MODIFIED = "2026-12-06";
 
 function toDateString(value: unknown, fallback = STATIC_LAST_MODIFIED): string {
   if (!value) return fallback;
@@ -27,89 +26,62 @@ function renderSitemap(entries: Array<{ url: string; lastmod: string }>) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries
-  .map(
-    (entry) => `  <url>
+    .map(
+      (entry) => `  <url>
     <loc>${escapeXml(entry.url)}</loc>
     <lastmod>${entry.lastmod}</lastmod>
-  </url>`
-  )
-  .join("\n")}
+  </url>`,
+    )
+    .join("\n")}
 </urlset>`;
 }
 
+/**
+ * P6 sitemap — only the new IA (plan §b): the14 named destinations plus the
+ * typed case-study family and the DB-owned insight slugs. Old URLs301 away and
+ * must never appear here.
+ */
 export async function GET() {
   const baseUrl = SITE_URL.replace(/\/$/, "");
   const staticPaths = [
     "/",
     "/work",
-    "/services",
-    "/process",
+    "/systems",
     "/pricing",
     "/about",
-    "/blog",
-    "/resources",
-    // Static tools introduced with the 2.0 resource library. They are
-    // indexable pages linked from navigation, so they must be discoverable
-    // here alongside the downloadable-resource library itself.
-    "/resources/automation-readiness-check",
-    "/resources/ai-opportunity-mapper",
-    // Local service-area landing pages (SSG, no database) — listed for local
-    // search discoverability.
-    "/locations",
-    ...SERVICE_AREA_CITIES.map((city) => `/locations/${city.slug}`),
-    "/open-source",
+    "/insights",
     "/audit",
     "/roi",
+    "/open-source",
     "/contact",
-    "/faq",
-    "/partners",
-    "/partners/apply",
-    "/stack",
-    // Legal pages are indexable so they can be found when needed, but they are
-    // listed after the marketing routes rather than treated as primary content.
     "/privacy",
     "/terms",
     "/cookies",
     "/refunds",
   ];
+
   const staticPages = staticPaths.map((path) => ({
     url: `${baseUrl}${path === "/" ? "" : path}`,
     lastmod: STATIC_LAST_MODIFIED,
   }));
 
-  const [services, projects, posts] = await Promise.all([
-    getPublicServices(),
-    getPublicProjects(),
-    getPublicPosts(),
-  ]);
-
-  const servicePages = new Map(
-    Object.keys(serviceData).map((slug) => [
-      `${baseUrl}/services/${slug}`,
-      { url: `${baseUrl}/services/${slug}`, lastmod: STATIC_LAST_MODIFIED },
-    ])
-  );
-  for (const service of services) {
-    servicePages.set(`${baseUrl}/services/${service.slug}`, {
-      url: `${baseUrl}/services/${service.slug}`,
-      lastmod: toDateString(service.createdAt),
-    });
-  }
+  const [workSlugs, posts] = await Promise.all([getWorkSlugs(), getPublicPosts()]);
 
   const entries = [
     ...staticPages,
-    ...servicePages.values(),
-    ...projects.map((project) => ({
-      url: `${baseUrl}/work/${project.slug}`,
-      lastmod: toDateString(project.createdAt),
+    ...workSlugs.map((slug) => ({
+      url: `${baseUrl}/work/${slug}`,
+      lastmod: STATIC_LAST_MODIFIED,
     })),
     ...posts.map((post) => ({
-      url: `${baseUrl}/blog/${post.slug}`,
+      url: `${baseUrl}/insights/${post.slug}`,
       lastmod: toDateString(post.updatedAt || post.publishedAt || post.createdAt),
     })),
   ];
 
-  const uniqueEntries = Array.from(new Map(entries.map((entry) => [entry.url, entry])).values());
+  const uniqueEntries = Array.from(
+    new Map(entries.map((entry) => [entry.url, entry])).values(),
+  );
   return new NextResponse(renderSitemap(uniqueEntries), {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",

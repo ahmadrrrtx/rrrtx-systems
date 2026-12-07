@@ -147,8 +147,8 @@ const staticProjects: StaticProject[] = [
       tags: ["Make.com", "Google Sheets", "HTTP API", "Gmail", "Blueprints"],
       links: [
         {
-          href: "https://www.linkedin.com/feed/update/urn:li:activity:7441495653597224960/",
-          label: "Watch the demo on LinkedIn",
+          href: "https://www.instagram.com/out_of_mind_323/",
+          label: "Client on Instagram",
         },
         {
           href: "https://drive.google.com/drive/folders/13xzS_Tvys9mkjags0zsacJMAmpgrub_C?usp=sharing",

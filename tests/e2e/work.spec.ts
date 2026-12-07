@@ -20,7 +20,7 @@ const CASES: { slug: string; title: string; label: string }[] = [
   {
     slug: "make-automation-agent",
     title: "Make.com Automation Agent — Forms → API → Gmail",
-    label: "Public demo",
+    label: "Client work",
   },
 ];
 

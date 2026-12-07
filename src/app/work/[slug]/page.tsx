@@ -39,7 +39,7 @@ const EVIDENCE_FALLBACK: Record<string, { href: string; label: string }> = {
   "janjua-sports-ecommerce": { href: "https://janjua-sports.vercel.app/", label: "View the live site" },
   "lovebites-restaurant-website": { href: "https://lovebites-nine.vercel.app/", label: "View the live site" },
   "gemma-rss-intelligence-agent": { href: "https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor", label: "View the repository" },
-  "make-automation-agent": { href: "https://www.linkedin.com/posts/ahmadrrrtx_aiautomation-make-com-apiintegrations-activity-7441495653597224960", label: "View the public post" },
+  "make-automation-agent": { href: "https://www.instagram.com/out_of_mind_323/", label: "Client on Instagram" },
 };
 
 export default async function CaseStudyPage({ params }: CaseParams) {

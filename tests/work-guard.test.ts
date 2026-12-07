@@ -24,7 +24,7 @@ describe("Work pages (P3)", () => {
     expect(WORK_LABELS["janjua-sports-ecommerce"]).toBe("Client work");
     expect(WORK_LABELS["lovebites-restaurant-website"]).toBe("Concept demo");
     expect(WORK_LABELS["gemma-rss-intelligence-agent"]).toBe("Open source");
-    expect(WORK_LABELS["make-automation-agent"]).toBe("Public demo");
+    expect(WORK_LABELS["make-automation-agent"]).toBe("Client work"); // owner correction
   });
 
   it("renders only typed catalog copy — titles and facts come from project-data", () => {

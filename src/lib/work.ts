@@ -14,7 +14,7 @@ export const WORK_LABELS: Record<string, string> = {
   "janjua-sports-ecommerce": "Client work",
   "lovebites-restaurant-website": "Concept demo",
   "gemma-rss-intelligence-agent": "Open source",
-  "make-automation-agent": "Public demo",
+  "make-automation-agent": "Client work", // owner correction 2026-12-06: built for a client
 };
 
 export type WorkLink = { href: string; label: string };

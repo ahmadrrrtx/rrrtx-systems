@@ -6,7 +6,10 @@
 **Preview:** Vercel per phase — push still blocked (no deploy creds); local preview stands
 (owner asked; flagged as open item Q2 below).
 **Deps:** task says "three, @react-three/fiber, gsap+ScrollTrigger, lenis already installed;
-add NO new dependencies" — audit result in §B (one deviation → question Q1).
+add NO new dependencies" — audit result in §B. **Q1 RESOLVED:** scene = raw three.js
+(owner: "choose best according to task" — the add-none rule wins; previously approved
+scene at `72ff67f` was raw three as well). **Q2 RESOLVED:** preview per phase = local
+`:3000` (Vercel push stays blocked).
 
 ---
 
@@ -332,13 +335,11 @@ Screenshots: **390 / 768 / 810 / 1024 / 1440** + **reduced-motion 390 & 1440**.
 4. **P3 doors + scroll + QA** — §I two-doors, §J progress bar/kickers/rhythm, §M QA
    suite (a–h incl. bundle ≤170) → check → preview + shots → STOP → merge gate.
 
-## P. Open questions
+## P. Resolved questions (owner, P0 review)
 
-- **Q1 — `@react-three/fiber` is NOT installed** (task premise says it is) while "add
-  NO new dependencies" is hard. Options: **(a) build the scene with raw three.js —
-  task-compliant, and the previously approved scene (72ff67f) was raw three anyway
-  (recommended)**; (b) install `@react-three/fiber` (violates the add-none rule; adds
-  ~40–50KB to the lazy chunk, inside the 230KB budget).
-- **Q2 — Vercel preview per phase:** push is still blocked (no deploy credentials in
-  this environment). Local preview per phase as before, unless credentials are now
-  available.
+- **Q1 RESOLVED — raw three.js.** `@react-three/fiber` is not installed and the task
+  bans new dependencies; owner: "choose best according to task" → build the scene with
+  raw three.js (same approach as the approved `72ff67f` scene). R3F pitfalls study (§A3)
+  still governs loop discipline.
+- **Q2 RESOLVED — local preview per phase** (`npx next start -p 3000`), Vercel push
+  remains blocked.

@@ -59,3 +59,53 @@ All color decisions apply **within the locked brand tokens** (paper `#FAF9F7`, p
 1. **Hero (this pass)** → 2. home remaining sections → 3. `/systems` → 4. `/pricing` → 5. `/work` + cases → 6. `/insights` → 7. `/contact` + tools → 8. `/about` → 9. legal → 10. `/sign` + AgreementDocument (still carry legacy blue-purple — queued) → 11. dashboard (stays dark by design).
 
 Each page passes the same gates: `npm run check`, Playwright + axe, preview → owner approval.
+
+---
+
+## 5. Hero v2 — owner feedback → agency theme → reference teardown → approach compare (2026-12-07)
+
+**Owner verdict on v1:** the framed figure was rejected — *"you just placed an image behind hero section"* — and the new directive: **plan the agency theme, study the attached award-hero references carefully, compare approaches, and design the hero with 3D better than anyone.**
+
+### 5.1 Agency theme (single source of truth for every page)
+
+**"Editorial Engineering"** — a print studio that ships machines.
+- **Canvas:** warm paper (#FAF9F7), ink typography (#101210), one green signal (#0B7A55) — 60/30/10.
+- **Voice:** oversized Hanken display + JetBrains mono labels/rules; hairline dividers like print furniture.
+- **Illustration language:** geometry as diagram — nodes, channels, primitives (circle/square/triangle), never photography.
+- **Motion:** restrained and mechanical — line-mask reveals, slow drift, nothing bouncy.
+- **Premium comes from material + lighting + composition, never from color noise** (no gradients, neon, glass, dark canvas — all locked out).
+
+### 5.2 Reference teardown (owner's 8 award heroes)
+
+Shared DNA across all eight: **(1)** one dominant visual owning ≥50% of the frame; **(2)** headline *integrated* with that visual — never a picture boxed beside text; **(3)** floating stat/badge chips; **(4)** studio-lit materials (chrome, ceramic, soft shadows); **(5)** exactly one accent hue; **(6)** generous negative space.
+
+| Take | Reject (brand lock) |
+|---|---|
+| Full-bleed scene bleeding off the right edge | Framed/boxed imagery |
+| Type on empty paper, scene owns the other half | Gradients, neon, glow |
+| Floating primitives drifting into the type margin | Dark full-canvas heroes |
+| One green accent inside the scene (the "live" signal) | Stock photography, glassmorphism |
+
+### 5.3 Approach comparison
+
+| Approach | Weight / risk | Verdict |
+|---|---|---|
+| **Live WebGL (three.js), procedural geometry, no model files** | lazy chunk only; poster-first; intent-gated boot keeps LCP on the headline; fully brand-exact materials | ✅ **chosen** — true 3D, interactive, unique, zero asset downloads |
+| Pre-rendered turntable (video / image sequence) | 500 KB–3 MB, not interactive, LCP risk | ❌ heavy and static |
+| AI-generated still + CSS parallax | LCP weight; owner already rejected the static-image hero; not real 3D | ❌ |
+| CSS-only pseudo-3D transforms | cannot reach the reference bar | ❌ not actually 3D |
+
+### 5.4 Chosen design — **"System Core"**
+
+The locked headline *"Systems that answer, book, and sell."* becomes literal: three input primitives (sphere / box / tetra — the Fig. 01 glyphs) feed via thin ink tubes into a central ink-metal ring with a pulsing green heart, then branch to three output spheres (one green = the sold/booked/answered outcome). Composition: scene full-bleed right, type left on empty paper; two faint paper satellites drift behind the type margin.
+
+**Engineering contract (research §3D best practices):**
+1. **Poster first** — an inline SVG blueprint of the topology paints with the HTML (not an LCP candidate); canvas fades in over it.
+2. **Intent-gated boot** — WebGL only mounts after first scroll/key/pointer/touch (all of which finalize LCP on the server-rendered headline). No interaction → headline stays LCP forever.
+3. **Reduced motion** → single static frame immediately, no loop, no parallax.
+4. **No WebGL / failure** → poster stays (designed state, not an error).
+5. Pause off-screen (IntersectionObserver) + tab hidden; dispose everything on unmount; DPR ≤ 2 (1 on small); ACES tone mapping; one key + one fill + hemisphere + code-only RoomEnvironment (no HDR file).
+6. Mobile (below `lg`) serves the clean text hero by design — decorative3D on a phone is a battery tax, per research.
+7. `aria-hidden` canvas; locked copy, section order, motion guards, axe, LCP/CLS budgets all unchanged.
+
+**Guards:** `three` may exist only via dynamic `import()` inside `src/components/home/system-scene.tsx`; `p7-visual-guard.test.ts` enforces this + the poster/intent/RM/pause/dispose contract.

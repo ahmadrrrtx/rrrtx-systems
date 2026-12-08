@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -8,8 +8,9 @@ import { join } from "node:path";
  *     (blue/purple gradients, cyan beacons, slate canvas, MessageSquare).
  *  2. The launcher sits above the WhatsApp float and mirrors between the
  *     lazy button and the real widget (no layout jump on activation).
- *  3. The hero keeps its split layout: locked type stack + framed figure
- *     with the generated brand asset.
+ *  3. The hero keeps the editorial split: locked type stack left, "System
+ *     Core" scene right (live WebGL + SVG poster fallback) — no framed
+ *     figure, no image asset, three.js dynamic-only.
  */
 
 const ROOT = process.cwd();
@@ -92,18 +93,63 @@ describe("P7 hero split guard", () => {
     expect(hero).toContain("<LineMaskHeadline");
   });
 
-  it("ships the framed figure with the generated brand asset", () => {
-    expect(hero).toContain("<figure");
-    expect(hero).toContain("/assets/home/hero-system.webp");
-    expect(hero).toContain('alt="Abstract topology');
-    expect(existsSync(join(ROOT, "public/assets/home/hero-system.webp"))).toBe(
-      true,
-    );
-  });
-
   it("keeps one primary CTA pair and the proof strip inside the hero", () => {
     expect(hero).toContain('href="/contact"');
     expect(hero).toContain('href="#work"');
     expect(hero).toContain("ProofStrip");
+  });
+
+  it("mounts the SystemScene behind the type stack (no framed figure)", () => {
+    expect(hero).toContain("<SystemScene");
+    expect(hero).toContain("relative z-10"); // copy paints above the canvas
+    expect(hero).not.toContain("<figure");
+    expect(hero).not.toContain("hero-system");
+  });
+});
+
+describe("P7 system scene contract", () => {
+  const scene = read("src/components/home/system-scene.tsx");
+
+  it("ships three only via dynamic import (never a static from \"three\")", () => {
+    expect(scene).toContain('import("three")');
+    expect(scene).toContain("RoomEnvironment"); // code-only env, no HDR file
+    expect(scene).not.toMatch(/from ["']three["']/);
+    expect(scene).not.toMatch(/import\s+[\w*{][\w\s,{}]*from\s+["']three/);
+  });
+
+  it("boots on user intent with a timed fallback — never on first paint", () => {
+    expect(scene).toContain("INTENT_EVENTS");
+    expect(scene).toContain('"pointerdown"');
+    expect(scene).toContain('"wheel"');
+    expect(scene).toContain("BOOT_FALLBACK_MS");
+    expect(scene).toContain("prefers-reduced-motion");
+  });
+
+  it("renders one static frame under reduced motion (no loop)", () => {
+    expect(scene).toContain("renderOnce");
+    // the rAF loop is only ever started through start(), which refuses
+    // when reduced motion is on
+    expect(scene).toMatch(/if \(running \|\| reduced/);
+  });
+
+  it("pauses off-screen and on hidden tabs, disposes on unmount", () => {
+    expect(scene).toContain("IntersectionObserver");
+    expect(scene).toContain("visibilitychange");
+    expect(scene).toContain("teardown");
+    expect(scene).toContain("geometry.dispose");
+    expect(scene).toContain("renderer.dispose");
+  });
+
+  it("keeps the canvas aria-hidden decoration with the poster fallback", () => {
+    expect(scene).toContain('aria-hidden="true"');
+    expect(scene).toContain("PosterBlueprint");
+    expect(scene).toContain("WebGLRenderer"); // designed failure path keeps the poster
+    expect(scene).toContain("static poster fallback");
+  });
+
+  it("ships the clean text hero below lg (mobile never boots)", () => {
+    expect(scene).toContain("MIN_WIDTH = 1024");
+    expect(scene).toContain("lg:block");
+    expect(scene).not.toContain("<figure");
   });
 });

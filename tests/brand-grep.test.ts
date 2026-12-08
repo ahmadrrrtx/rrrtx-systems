@@ -58,6 +58,11 @@ describe("brand grep guards (plan §e.3)", () => {
     it(`never ships: ${label}`, () => {
       const offenders: string[] = [];
       for (const file of files) {
+        // Single sanctioned three.js boundary: the hero-live scene module
+        // (raw three, dynamic-imported by hero-stage — CHAPTERS-PLAN Q1).
+        if (label === "three.js import" && file.includes("/hero-live/")) {
+          continue;
+        }
         const source = stripComments(readFileSync(file, "utf8"));
         if (pattern.test(source)) offenders.push(file.slice(ROOT.length + 1));
       }

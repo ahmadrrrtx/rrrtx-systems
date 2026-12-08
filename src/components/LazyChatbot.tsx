@@ -1,53 +1,28 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
-import { isPrivateSurface } from "@/lib/consent";
-import type { ChatbotWidget as ChatbotWidgetType } from "./ChatbotWidget";
-
-type WidgetComponent = typeof ChatbotWidgetType;
-
-/** No-op subscription — distinguishes server render from client. */
-const subscribeNoop = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
+import { useEffect, useState } from "react";
+import type { ComponentType } from "react";
 
 /**
- * P7: theme-matched assistant launcher. The pre-activation button mirrors the
- * real widget's launcher classes exactly, so activation causes no layout jump.
- * Lazy-loads ChatbotWidget only on click (keeps the chunk off the critical path).
+ * Mount shell for the assistant launcher (initial-JS budget,
+ * CHAPTERS-PLAN §L): SSR renders nothing here — the pill is chrome, not
+ * content — and the launcher chunk hydrates right after first paint.
+ * The pill markup/classes live in chatbot-launcher.tsx; ChatbotWidget
+ * still loads only on click.
  */
 export function LazyChatbot() {
-  const pathname = usePathname();
-  const [Widget, setWidget] = useState<WidgetComponent | null>(null);
+  const [Launcher, setLauncher] = useState<ComponentType | null>(null);
 
-  // The floating button lives in the layout, so it must hide itself on the
-  // same private surfaces where the widget refuses to render (dashboard) —
-  // otherwise the bubble opens a panel that never appears.
-  const isClient = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot);
-  const onPrivateSurface = isClient && pathname ? isPrivateSurface(pathname) : false;
+  useEffect(() => {
+    let cancelled = false;
+    void import("./chatbot-launcher").then((module) => {
+      if (!cancelled) setLauncher(() => module.ChatbotLauncher);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const activate = async () => {
-    const chatbotModule = await import("./ChatbotWidget");
-    setWidget(() => chatbotModule.ChatbotWidget);
-  };
-
-  if (Widget) return <Widget initiallyOpen />;
-  if (onPrivateSurface) return null;
-
-  return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
-      <button
-        type="button"
-        onClick={() => { void activate(); }}
-        aria-label="Open RRRTX assistant"
-        className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-paper px-4 text-ink shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
-      >
-        <span className="h-2 w-2 rounded-full bg-green" aria-hidden="true" />
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em]">
-          Ask RRRTX
-        </span>
-      </button>
-    </div>
-  );
+  if (!Launcher) return null;
+  return <Launcher />;
 }

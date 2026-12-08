@@ -1,113 +1,182 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useGsapEffect } from "@/components/motion/use-gsap-effect";
+import { waitForHeroPaint } from "@/components/motion/hero-paint";
 
 /**
- * P1 hero stage chrome (docs/HERO-PLAN.md §2/§4/§6).
+ * P1 hero v2 stage chrome (docs/CHAPTERS-PLAN.md §C–§G).
  *
- * - HeroStage: fixed-aspect stage (zero CLS) holding the hand-built inline
- *   SVG poster. The poster paints in SSR HTML — it IS the pre-boot visual,
- *   the reduced-motion visual, and the permanent fallback. P2 mounts the
- *   dynamic R3F scene over it with a 400ms crossfade.
- * - HeroEffects: scroll cue (fades after first scroll) + the hero:verb
- *   listener that drives the H1 underline sweep (fed by the P2 pulse).
- * - Magnetic: ≤4px pull on the primary CTA, spring back; off under
- *   reduced-motion / coarse pointers.
+ * - HeroStage: fixed-aspect stage (zero CLS): 240px <768, 4:3 ≥768.
+ *   Poster paints in SSR HTML — pre-boot visual, reduced-motion visual,
+ *   permanent fallback. Ambient = 8 CSS dots (poster path). The live scene
+ *   mounts only through the §E loader gates (kill switch → ≥768 → fine
+ *   pointer → !RM → !saveData → IO 200px → hero paint → idle) and crossfades over the
+ *   poster (poster stays mounted: LCP + zero CLS).
+ * - HeroEffects: scroll cue, hero:verb listener (H1 underline sweep), and
+ *   the §G1 exit scrub (60vh, no pin) via the lazy gsap kernel.
+ * - Magnetic: ≤4px pull on the primary CTA; off under RM / coarse pointers.
  *
- * No three.js in this file — the scene loads only through the P2 dynamic
- * import boundary (home-path guards ban any static three import here).
+ * No three.js import in this file — the scene loads only through the
+ * dynamic import of the hero-live module (home-path guards).
  */
 
-/** Isometric blueprint of the scene composition — core R-mark (green
- *  extrusion + ink face), three message cards, green-soft connectors,
- *  pulse dots. Zero network requests; brand hexes per owner decision D1. */
-function PosterPlate({ className }: { className?: string }) {
-  const markPaths = (
-    <>
-      <path d="M4 8 L10.57 15.16 L28.73 15.35 L29.89 17.87 L27.57 20 L32.6 25.03 L37.24 19.61 L36.85 13.03 L32.02 8.39 Z" />
-      <path d="M14.05 17.67 L35.11 39.15 L43.81 39.15 L22.74 17.67 Z" />
-      <path d="M11.92 21.16 L12.12 40.51 L22.55 31.8 Z" />
-    </>
-  );
-  return (
-    <svg
-      viewBox="0 0 640 480"
-      fill="none"
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-    >
-      {/* ground contact shadow */}
-      <ellipse cx="322" cy="352" rx="148" ry="13" fill="#101210" opacity="0.06" />
+/** Poster-path ambient: 8 transform-only dots; paused offscreen via IO,
+ *  faded when the scene goes live, hidden under reduced-motion (CSS). */
+function AmbientDots({ dimmed }: { dimmed: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
 
-      {/* connectors: card → core (green-soft, matching the scene tubes) */}
-      <path d="M214 113 C 252 132 252 178 272 208" stroke="#e6f2ec" strokeWidth="2.5" />
-      <path d="M432 107 C 402 128 400 168 376 202" stroke="#e6f2ec" strokeWidth="2.5" />
-      <path d="M436 329 C 408 318 398 298 378 278" stroke="#e6f2ec" strokeWidth="2.5" />
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => el.classList.toggle("is-paused", !entry.isIntersecting),
+      { rootMargin: "120px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-      {/* core: green extrusion edge behind the ink face (mirrors the 3D materials) */}
-      <g transform="translate(217.4 137.4) scale(4.4)" fill="#0b7a55">
-        {markPaths}
-      </g>
-      <g transform="translate(214.4 134.4) scale(4.4)" fill="#101210">
-        {markPaths}
-      </g>
-      <circle cx="320" cy="240" r="9" fill="#0b7a55" />
-
-      {/* pulse dots on each connector */}
-      <circle cx="245" cy="158" r="5" fill="#0b7a55" />
-      <circle cx="404" cy="142" r="5" fill="#0b7a55" />
-      <circle cx="408" cy="308" r="5" fill="#0b7a55" />
-
-      {/* Card A — customer. Outer g takes the CSS float; inner g keeps the tilt. */}
-      <g className="poster-card poster-card-1">
-        <g transform="rotate(-4 119 113)">
-          <rect x="24" y="60" width="190" height="106" rx="10" fill="#faf9f7" stroke="#101210" strokeWidth="1.5" />
-          <circle cx="198" cy="76" r="4" fill="#0b7a55" />
-          <text x="38" y="96" fontSize="13" fill="#101210" className="font-mono">AC not cooling —</text>
-          <text x="38" y="116" fontSize="13" fill="#101210" className="font-mono">Business Bay</text>
-          <text x="38" y="146" fontSize="11" fill="#4a4d48" className="font-mono">19:12</text>
-        </g>
-      </g>
-
-      {/* Card B — agent */}
-      <g className="poster-card poster-card-2">
-        <g transform="rotate(4 527 107)">
-          <rect x="432" y="54" width="190" height="106" rx="10" fill="#faf9f7" stroke="#101210" strokeWidth="1.5" />
-          <circle cx="606" cy="70" r="4" fill="#0b7a55" />
-          <text x="446" y="92" fontSize="13" fill="#101210" className="font-mono">Booked · Tue 10:00 ✓</text>
-          <text x="446" y="124" fontSize="10" fill="#0b7a55" className="font-mono">reply in 8s · EN·AR·HI·UR</text>
-        </g>
-      </g>
-
-      {/* Card C — owner */}
-      <g className="poster-card poster-card-3">
-        <g transform="rotate(-3 531 329)">
-          <rect x="436" y="276" width="190" height="106" rx="10" fill="#faf9f7" stroke="#101210" strokeWidth="1.5" />
-          <circle cx="610" cy="292" r="4" fill="#0b7a55" />
-          <text x="450" y="312" fontSize="13" fill="#101210" className="font-mono">Today: 11 inquiries</text>
-          <text x="450" y="332" fontSize="13" fill="#101210" className="font-mono">4 booked</text>
-          <text x="450" y="360" fontSize="10.5" fill="#0b7a55" className="font-mono">≈ AED 1,400 captured</text>
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-/** Fixed-aspect stage: zero CLS at every breakpoint (HERO-PLAN §2). */
-export function HeroStage() {
   return (
     <div
-      data-hero-stage
-      className="relative h-[260px] w-full md:h-[320px] lg:h-auto lg:aspect-[4/3]"
+      ref={ref}
+      aria-hidden="true"
+      className={`hero-ambient-dots ${dimmed ? "opacity-0" : "opacity-100"}`}
     >
-      <PosterPlate className="hero-poster absolute inset-0 h-full w-full" />
-      {/* P2: dynamic R3F scene mounts here, crossfading over the poster */}
+      <i /><i /><i /><i /><i /><i /><i /><i />
     </div>
   );
 }
 
-/** Scroll cue (bottom-left) + the hero:verb listener for the H1 sweep. */
+type LiveScene = React.ComponentType<{
+  onLive: () => void;
+  onDegrade: () => void;
+}>;
+
+/** Fixed-aspect stage: zero CLS at every breakpoint (task §C). `poster`
+ *  is passed from the server parent (PosterPlate is a server component —
+ *  its markup hydrates as children, keeping the SVG out of client JS). */
+export function HeroStage({ poster }: { poster: React.ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [Scene, setScene] = useState<LiveScene | null>(null);
+  const [live, setLive] = useState(false);
+  const [posterStatic, setPosterStatic] = useState(false);
+
+  // §E loader gates — kill switch checked FIRST; boot only when every gate
+  // passes: viewport ≥768, pointer fine, !RM, !saveData, IO 200px, hero paint, idle.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    // Check the kill switch first, while still applying a static poster if
+    // save-data is also enabled (the two fallback conditions can coexist).
+    const killSwitchOff = process.env.NEXT_PUBLIC_HERO_3D === "off";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const conn = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    if (conn?.saveData) {
+      // Data-saver is also a motion fallback: hide the decorative particles
+      // and stop poster drift, not just the WebGL import.
+      root.classList.add("is-save-data");
+      return () => root.classList.remove("is-save-data");
+    }
+    if (killSwitchOff) return;
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
+    let cancelled = false;
+    let idleId = 0;
+    let timerId = 0;
+    // Narrowing-safe idle handles (lib.dom lacks cancelIdleCallback in some
+    // targets; `in` checks would type window as never in the else branch).
+    const win = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const boot = async () => {
+      const mod = await import("@/components/hero-live/hero-scene");
+      if (cancelled) return;
+      setScene(() => mod.LiveScene);
+    };
+    const arm = () => {
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(() => void boot(), { timeout: 2000 });
+      } else {
+        timerId = win.setTimeout(() => void boot(), 200);
+      }
+    };
+
+    // Text and fonts paint before the expensive scene import/shader work;
+    // after that, use the same idle gate as the original loader contract.
+    const prepareAfterHeroPaint = () => {
+      void waitForHeroPaint().then(() => {
+        if (!cancelled) arm();
+      });
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          io.disconnect();
+          prepareAfterHeroPaint();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(root);
+
+    return () => {
+      cancelled = true;
+      io.disconnect();
+      if (idleId) win.cancelIdleCallback?.(idleId);
+      if (timerId) win.clearTimeout(timerId);
+    };
+  }, []);
+
+  const goLive = () => {
+    setPosterStatic(true);
+    setLive(true);
+  };
+  const goDegrade = () => {
+    // EMA >26ms: unmount the scene, keep the poster (never blank).
+    setPosterStatic(true);
+    setLive(false);
+    setScene(null);
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      data-hero-stage
+      className="relative h-[240px] w-full overflow-hidden md:h-auto md:aspect-[4/3]"
+    >
+      <AmbientDots dimmed={live} />
+      {/* Inline styles, not utilities: unlayered .hero-poster CSS outranks
+          Tailwind's layered animate-none/opacity-0 (§L crossfade). */}
+      <div
+        className="hero-poster absolute inset-0 h-full w-full"
+        style={{
+          animation: posterStatic ? "none" : undefined,
+          opacity: live ? 0 : 1,
+        }}
+      >
+        {poster}
+      </div>
+      {Scene ? (
+        <div className={`hero-scene-layer absolute inset-0 ${live ? "is-live" : ""}`}>
+          <Scene onLive={goLive} onDegrade={goDegrade} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Scroll cue + verb listener + §G1 exit scrub (60vh, transform/opacity
+ *  only, no pin — the next section's 1px top line slides over instead). */
 export function HeroEffects() {
   const [cueHidden, setCueHidden] = useState(false);
 
@@ -129,6 +198,29 @@ export function HeroEffects() {
       window.removeEventListener("hero:verb", onVerb);
     };
   }, []);
+
+  // Exit scrub: one timeline, one owner per element (no nested STs).
+  useGsapEffect(true, (motion) => {
+    const section = document.querySelector<HTMLElement>(
+      'section[aria-label="Introduction"]',
+    );
+    const inner = section?.querySelector<HTMLElement>(".hero-inner");
+    const stage = section?.querySelector<HTMLElement>("[data-hero-stage]");
+    if (!section || !inner || !stage) return;
+
+    const timeline = motion.gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "+=60vh",
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    });
+    timeline
+      .to(inner, { y: -40, opacity: 0.2, ease: "none" }, 0)
+      .to(stage, { scale: 0.96, ease: "none" }, 0);
+  });
 
   return (
     <div

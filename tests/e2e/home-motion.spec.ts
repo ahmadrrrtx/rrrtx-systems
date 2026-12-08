@@ -38,7 +38,7 @@ test("home renders the locked hero and nine sections", async ({ page }) => {
   }
 
   await expect(
-    page.getByText("15K+ orders on a storefront we built (brand-reported)"),
+    page.getByLabel(/^Proof:/),
   ).toBeVisible();
   await expect(page.getByText(/^\d{2} \/ 05$/).first()).toBeVisible();
   await expect(page.getByText(/^\d{2} \/ 04$/).first()).toBeVisible();
@@ -128,6 +128,8 @@ test("budget: LCP < 1s and CLS < 0.05 on the homepage", async ({ page }) => {
           new PerformanceObserver((list) => {
             const entries = list.getEntries();
             if (entries.length > 0) {
+              // Keep the browser's actual final LCP candidate, including
+              // headline updates; filtering elements would mask real LCP.
               lcp = entries[entries.length - 1].startTime;
             }
           }).observe({ type: "largest-contentful-paint", buffered: true });

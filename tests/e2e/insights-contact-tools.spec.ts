@@ -90,13 +90,15 @@ test.describe("Contact", () => {
     await expect(page.getByRole("button", { name: /Send Message/ })).toBeVisible();
   });
 
-  test("site-wide WhatsApp entry uses the shared number", async ({ page }) => {
+  test("WhatsApp remains in the footer and the assistant is the single floating action", async ({ page }) => {
     await page.goto("/systems", { waitUntil: "load" });
-    await page.waitForTimeout(600);
-    const floating = page.getByRole("link", {
-      name: /Chat on WhatsApp — \+92 313 778 1543/,
+    const footerWhatsApp = page.locator("footer").getByRole("link", {
+      name: "+92 313 778 1543",
     });
-    await expect(floating).toBeVisible();
+    await expect(footerWhatsApp).toBeVisible();
+    await expect(footerWhatsApp).toHaveAttribute("href", /wa\.me\/923137781543/);
+    await expect(page.getByRole("button", { name: "Open RRRTX assistant" })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: /Chat on WhatsApp/ })).toHaveCount(0);
   });
 
   test("has no axe violations", async ({ page }) => {

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { loadMotion } from "./gsap-loader";
+import { waitForHeroPaint } from "./hero-paint";
 import { setLenis } from "./lenis-registry";
 
 /**
@@ -23,6 +24,9 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
 
     const attach = async () => {
       if (detach || reduced.matches || !desktop.matches) return;
+      // Keep even the Lenis chunk off the homepage's critical paint.
+      await waitForHeroPaint();
+      if (disposed || detach || reduced.matches || !desktop.matches) return;
       const [{ default: Lenis }, motion] = await Promise.all([
         import("lenis"),
         loadMotion(),

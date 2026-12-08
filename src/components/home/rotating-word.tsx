@@ -91,7 +91,7 @@ export function RotatingWordSection() {
       ref={sectionRef}
       aria-label="What we build"
       className={cn(
-        "relative border-b border-line",
+        "relative border-t border-b border-line",
         pinned ? "flex h-screen flex-col justify-center" : "py-24",
       )}
       onPointerEnter={() => {

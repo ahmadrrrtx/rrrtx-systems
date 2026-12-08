@@ -1,6 +1,7 @@
+/* eslint-disable @next/next/no-img-element -- deliberate: aspect box owns
+   geometry, and the home route drops the next/image runtime (§L). */
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
@@ -38,13 +39,18 @@ function WorkCard({
         {item.title}
       </h3>
       <p className="font-mono text-small text-ink-2">{item.facts}</p>
+      {/* Plain img: the aspect-[16/10] box owns the geometry (zero CLS) and
+          the home route drops the next/image runtime from its initial JS
+          (CHAPTERS-PLAN §L). The pin parallax targets `img` as before. */}
       <div className="relative aspect-[16/10] overflow-hidden rounded-md border border-line bg-paper-2">
-        <Image
+        <img
           src={item.image}
           alt={item.title}
-          fill
-          sizes={pinned ? "560px" : "(max-width: 1024px) 85vw, 560px"}
-          className="object-cover"
+          width={1600}
+          height={1000}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       </div>
       <LinkUnderline href={item.href} className="self-start text-small">

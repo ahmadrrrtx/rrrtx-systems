@@ -19,6 +19,7 @@ const read = (relative: string) => readFileSync(join(ROOT, relative), "utf8");
 describe("P7 assistant theme guard", () => {
   const widget = read("src/components/ChatbotWidget.tsx");
   const lazy = read("src/components/LazyChatbot.tsx");
+  const launcher = read("src/components/chatbot-launcher.tsx");
 
   const FORBIDDEN: Array<[RegExp, string]> = [
     [/from-blue|to-purple|from-purple|to-blue/, "blue/purple gradient"],
@@ -35,6 +36,7 @@ describe("P7 assistant theme guard", () => {
       for (const [name, source] of [
         ["ChatbotWidget.tsx", widget],
         ["LazyChatbot.tsx", lazy],
+        ["chatbot-launcher.tsx", launcher],
       ]) {
         expect(
           pattern.test(source),
@@ -47,12 +49,15 @@ describe("P7 assistant theme guard", () => {
   it("uses the shared launcher classes in both the lazy button and the widget", () => {
     const classes =
       "inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-paper px-4 text-ink";
-    expect(lazy).toContain(classes);
+    // The pill markup ships in chatbot-launcher (initial-JS split); the
+    // LazyChatbot shell keeps it out of the critical path.
+    expect(launcher).toContain(classes);
+    expect(lazy).toContain("chatbot-launcher"); // dynamic mount shell
     expect(widget).toContain(classes);
   });
 
   it("is the single floating action (WhatsApp circle removed)", () => {
-    expect(lazy).toContain("bottom-5 right-5");
+    expect(launcher).toContain("bottom-5 right-5");
     expect(widget).toContain("bottom-5 right-5");
     expect(
       existsSync(join(ROOT, "src/components/site/whatsapp-button.tsx")),
@@ -117,30 +122,68 @@ describe("P7 hero structure guard (task §2)", () => {
   });
 });
 
-describe("P7 stage contract (P1 — scene lands in P2)", () => {
+describe("P7 stage contract (hero v2 — CHAPTERS-PLAN §C–§G)", () => {
   const stage = read("src/components/home/hero-stage.tsx");
+  const hero = heroSource();
 
   it("ships the hand-built inline poster as the SSR visual", () => {
-    expect(stage).toContain("PosterPlate");
+    // PosterPlate is a server component (§L: SVG stays out of client JS);
+    // the server parent passes it into the stage as children.
+    expect(hero).toContain("PosterPlate");
+    expect(
+      existsSync(join(ROOT, "src/components/home/poster-plate.tsx")),
+    ).toBe(true);
+    expect(stage).toContain("{poster}");
     expect(stage).toContain('aria-hidden="true"');
     expect(stage).toContain("data-hero-stage");
-    expect(stage).toContain("aspect-[4/3]"); // fixed aspect = zero CLS
+    expect(stage).toContain("aspect-[4/3]"); // fixed aspect ≥768, zero CLS
+    expect(stage).toContain("h-[240px]"); // mobile stage height (task §C)
   });
 
   it("keeps three.js fully out of the home path", () => {
     expect(heroSource()).not.toMatch(/from ["']three["']/);
     expect(stage).not.toMatch(/from ["']three["']/);
-    // the superseded P1 scene file is gone; P2 mounts behind a dynamic import
+    // scene lives behind the hero-live dynamic import only
+    expect(stage).toContain('import("@/components/hero-live/hero-scene")');
+    expect(stage).not.toMatch(/from ["']@\/components\/hero-live\//);
     expect(
       existsSync(join(ROOT, "src/components/home/system-scene.tsx")),
     ).toBe(false);
+    expect(existsSync(join(ROOT, "src/components/hero-live/hero-scene.tsx"))).toBe(
+      true,
+    );
   });
 
-  it("wires the entrance + verb-sync chrome", () => {
+  it("arms the §E loader gates (kill switch first, ≥768, fine, idle)", () => {
+    expect(stage).toContain('NEXT_PUBLIC_HERO_3D === "off"');
+    expect(stage).toContain("if (killSwitchOff) return");
+    expect(stage).toContain("(min-width: 768px)");
+    expect(stage).toContain("(pointer: fine)");
+    expect(stage).toContain("prefers-reduced-motion");
+    expect(stage).toContain("saveData");
+    expect(stage).toContain('classList.add("is-save-data")');
+    expect(read("src/app/globals.css")).toContain(".is-save-data .hero-ambient-dots");
+    expect(stage).toContain("requestIdleCallback");
+    expect(stage).toContain("prepareAfterHeroPaint");
+    expect(stage).toContain("waitForHeroPaint");
+    expect(read("src/components/motion/hero-paint.ts")).toContain("animation.finished");
+    expect(stage).toContain('rootMargin: "200px"');
+  });
+
+  it("wires ambient layers + entrance/verb/exit chrome", () => {
+    expect(hero).toContain("hero-dotgrid"); // §D.1 dot grid, zero JS
+    expect(hero).toContain("DepthArcs"); // §D.3 two concentric arcs
+    expect(stage).toContain("hero-ambient-dots"); // §D.2 poster-path 8 dots
+    // Preserve the approved clipped, staggered headline entrance.
+    const entrance = read("src/app/globals.css").match(/@keyframes hero-line-in\s*\{([\s\S]*?)\n\}/)?.[1];
+    expect(entrance).toContain("clip-path: inset(0 0 100% 0)");
+    expect(entrance).toContain("translateY(24px)");
     expect(stage).toContain("hero:verb");
     expect(stage).toContain("cueHidden"); // scroll cue fades after first scroll
     expect(stage).toContain("Magnetic");
-    expect(stage).toContain("prefers-reduced-motion");
+    expect(stage).toContain('end: "+=60vh"'); // §G1 exit scrub, no pin
+    expect(stage).toContain("scrub: true");
+    expect(stage).not.toContain("pin: true"); // hero is never pinned
   });
 });
 

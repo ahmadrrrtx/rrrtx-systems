@@ -2,35 +2,84 @@ import { Button } from "@/components/site/button";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { HeroStage, HeroEffects, Magnetic } from "@/components/home/hero-stage";
+import { PosterPlate } from "@/components/home/poster-plate";
 
 /**
- * Locked proof strip (HERO-PLAN §2, task exact) — mono 13px ink-2 with the
- * three green numbers, 1px line top border + 22px vertical padding.
+ * Locked proof strip (task §F) — three balanced stat blocks: each stat is
+ * one flex unit (green number + label together), wrap happens between
+ * stats only; at ≥1024 the stat line holds unbroken (lg:whitespace-nowrap),
+ * below that it wraps inside its own block to avoid overflow at 390px.
+ * Mono 13px, 1px top line, 22px vertical padding.
  */
 function ProofStrip() {
   return (
     <p
-      className="border-t border-line py-[22px] font-mono text-[13px] leading-[1.6] text-ink-2"
+      className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-line py-[22px] font-mono text-[13px] leading-[1.6] text-ink-2"
       aria-label="Proof: 15K+ orders on a storefront we built brand-reported, $7 per month AI agent in production, 4 shipped systems source-linked"
     >
-      <span className="text-green">15K+</span> orders on a storefront we built
-      (brand-reported) · <span className="text-green">$7/mo</span> AI agent in
-      production · <span className="text-green">4</span> shipped systems,
-      source-linked
+      <span className="min-w-0 lg:whitespace-nowrap">
+        <span className="text-green">15K+</span> orders on a storefront we built
+        (brand-reported)
+      </span>
+      <span className="min-w-0 lg:whitespace-nowrap">
+        {" · "}
+        <span className="text-green">$7/mo</span> AI agent in production
+      </span>
+      <span className="min-w-0 lg:whitespace-nowrap">
+        {" · "}
+        <span className="text-green">4</span> shipped systems, source-linked
+      </span>
     </p>
   );
 }
 
 /**
- * 1 · HERO — "The Live System" (docs/HERO-PLAN.md, task §2).
+ * Two concentric depth arcs behind the stage — ink @3%, static, decorative.
+ * viewBox matches the poster's 4:3 so the arcs track the stage box.
+ */
+function DepthArcs() {
+  return (
+    <svg
+      viewBox="0 0 640 480"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      className="pointer-events-none absolute -inset-[6%] h-[112%] w-[112%] text-ink"
+    >
+      <circle
+        cx="320"
+        cy="240"
+        r="196"
+        stroke="currentColor"
+        strokeOpacity="0.03"
+        strokeWidth="1.5"
+        strokeDasharray="430 90"
+        strokeDashoffset="60"
+      />
+      <circle
+        cx="320"
+        cy="240"
+        r="262"
+        stroke="currentColor"
+        strokeOpacity="0.03"
+        strokeWidth="1.5"
+        strokeDasharray="560 140"
+        strokeDashoffset="210"
+      />
+    </svg>
+  );
+}
+
+/**
+ * 1 · HERO v2 — "The Live System" (docs/CHAPTERS-PLAN.md §C).
  *
- * Asymmetric split ≥1024 (55% type / 45% stage), stage below text 768–1023
- * (320px, poster-only), poster 260px below text on mobile. Kicker row with
- * availability chip → three controlled H1 line-blocks (verbs carry
- * data-verb for the scene sync) → exact sub → CTA pair (magnetic primary)
- * → proof strip. Entrance is CSS-only (SSR-safe, LCP-safe); the scroll cue
- * and verb listener live in the client chrome. `.hero-scope` applies the
- * task's hexes to this subtree only (owner decision D1).
+ * Grid: ≥768 the exact 55/45 split (text+proof left, stage right, stage
+ * optically centered); <768 a single column in task order — kicker → H1 →
+ * sub → CTAs → STAGE → proof — with a 48px rhythm and no dead gaps.
+ * Top-anchored at 96px max so the nav→kicker void stays gone; the SCROLL
+ * cue keeps the tail. Ambient: dot grid (section-wide) + depth arcs
+ * (behind stage). Entrance stays CSS-only; exit scrub + verb sync live in
+ * the client chrome. `.hero-scope` = task hexes, hero subtree only (D1).
  */
 export function HomeHero() {
   return (
@@ -38,9 +87,11 @@ export function HomeHero() {
       aria-label="Introduction"
       className="hero-scope relative overflow-hidden border-b border-line"
     >
-      <Container className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-10 py-20">
-        <div className="grid gap-10 lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-12">
-          <div className="flex flex-col gap-7">
+      <div className="hero-dotgrid" aria-hidden="true" />
+      <Container className="relative z-10 flex min-h-[calc(100svh-4rem)] flex-col justify-start pt-24 pb-28">
+        <div className="hero-inner grid gap-12 md:grid-cols-[55fr_45fr] md:gap-x-12 md:gap-y-8">
+          {/* Text block: kicker → H1 → sub → CTAs (order top on mobile) */}
+          <div className="flex flex-col gap-12 md:col-start-1 md:row-start-1 md:gap-7">
             {/* Kicker row: label left, availability chip right */}
             <div className="hero-fade hero-fade-1 flex flex-wrap items-center justify-between gap-3">
               <Kicker>ENGINEERING STUDIO · PUNJAB → WORLDWIDE</Kicker>
@@ -54,7 +105,7 @@ export function HomeHero() {
             </div>
 
             {/* H1: three controlled line-blocks, no orphans, verbs wired */}
-            <h1 className="text-[clamp(44px,6vw,76px)] font-extrabold leading-[1.02] tracking-[-0.02em]">
+            <h1 className="text-[clamp(44px,5.28vw,76px)] font-extrabold leading-[1.02] tracking-[-0.02em]">
               {/* Trailing {" "} keeps the concatenated text (screen readers,
                   toContainText) identical to the spoken headline. */}
               <span className="hero-line hero-line-1 block">Systems that{" "}</span>
@@ -80,13 +131,20 @@ export function HomeHero() {
                 See the work
               </Button>
             </div>
-
-            <div className="hero-fade hero-fade-4">
-              <ProofStrip />
-            </div>
           </div>
 
-          <HeroStage />
+          {/* Stage cell: depth arcs behind, stage centered vs headline block.
+              DOM order (text → stage → proof) gives the exact mobile order;
+              explicit placement builds the ≥768 split. */}
+          <div className="relative md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
+            <DepthArcs />
+            <HeroStage poster={<PosterPlate />} />
+          </div>
+
+          {/* Proof: after the stage on mobile, bottom of the left column ≥768 */}
+          <div className="hero-fade hero-fade-4 md:col-start-1 md:row-start-2">
+            <ProofStrip />
+          </div>
         </div>
 
         <HeroEffects />

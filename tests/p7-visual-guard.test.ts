@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * P7 visual-redesign guards (docs/RESEARCH-visual-2026-12.md):
+ * P7 visual-redesign guards (docs/HERO-PLAN.md + task "The Live System"):
  *  1. The assistant ships in brand tokens only — no legacy chatbot theme
  *     (blue/purple gradients, cyan beacons, slate canvas, MessageSquare).
- *  2. The launcher sits above the WhatsApp float and mirrors between the
- *     lazy button and the real widget (no layout jump on activation).
- *  3. The hero keeps the editorial split: locked type stack left, "System
- *     Core" scene right (live WebGL + SVG poster fallback) — no framed
- *     figure, no image asset, three.js dynamic-only.
+ *  2. The launcher is the SINGLE floating action (WhatsApp circle deleted)
+ *     and mirrors between the lazy button and the real widget.
+ *  3. The hero keeps the task structure: kicker row + chip, three H1
+ *     line-blocks with data-verb hooks, exact copy, inline poster stage —
+ *     no framed figure, no image asset, no static three.js in home path.
  */
 
 const ROOT = process.cwd();
@@ -46,17 +46,20 @@ describe("P7 assistant theme guard", () => {
 
   it("uses the shared launcher classes in both the lazy button and the widget", () => {
     const classes =
-      "inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-ink px-4 text-paper";
+      "inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-paper px-4 text-ink";
     expect(lazy).toContain(classes);
     expect(widget).toContain(classes);
   });
 
-  it("sits above the WhatsApp float (bottom-24 vs WhatsApp bottom-5)", () => {
-    expect(lazy).toContain("bottom-24");
-    expect(widget).toContain("bottom-24");
-    const whatsapp = read("src/components/site/whatsapp-button.tsx");
-    expect(whatsapp).toContain("bottom-5");
-    expect(whatsapp).toContain("z-40");
+  it("is the single floating action (WhatsApp circle removed)", () => {
+    expect(lazy).toContain("bottom-5 right-5");
+    expect(widget).toContain("bottom-5 right-5");
+    expect(
+      existsSync(join(ROOT, "src/components/site/whatsapp-button.tsx")),
+    ).toBe(false);
+    const layout = read("src/app/layout.tsx");
+    expect(layout).not.toContain("WhatsappButton");
+    expect(layout).toContain("<LazyChatbot />");
   });
 
   it("discloses AI + answers only from site content", () => {
@@ -81,75 +84,66 @@ describe("P7 assistant theme guard", () => {
   });
 });
 
-describe("P7 hero split guard", () => {
+describe("P7 hero structure guard (task §2)", () => {
   const hero = read("src/components/home/home-hero.tsx");
 
-  it("keeps the locked copy anchors (also asserted in home-motion-guard)", () => {
-    expect(hero).toContain("Systems that answer, book, and sell.");
-    expect(hero).toContain("15K+ orders (brand-reported)");
-    expect(hero).toContain("$7/mo agent in production");
-    expect(hero).toContain("4 shipped");
+  it("keeps the task-exact copy anchors", () => {
+    expect(hero).toContain("ENGINEERING STUDIO · PUNJAB → WORLDWIDE");
+    expect(hero).toContain("Accepting engagements");
+    expect(hero).toContain("Systems that");
+    expect(hero).toContain('data-verb="answer"');
+    expect(hero).toContain('data-verb="book"');
+    expect(hero).toContain('data-verb="sell"');
+    expect(hero).toContain("Every line of code.");
     expect(hero).toContain('aria-label="Introduction"');
-    expect(hero).toContain("<LineMaskHeadline");
-  });
-
-  it("keeps one primary CTA pair and the proof strip inside the hero", () => {
-    expect(hero).toContain('href="/contact"');
-    expect(hero).toContain('href="#work"');
     expect(hero).toContain("ProofStrip");
+    expect(hero).toContain("orders on a storefront we built");
+    expect(hero).toContain("source-linked");
   });
 
-  it("mounts the SystemScene behind the type stack (no framed figure)", () => {
-    expect(hero).toContain("<SystemScene");
-    expect(hero).toContain("relative z-10"); // copy paints above the canvas
+  it("keeps one primary CTA pair wired to /contact and /work", () => {
+    expect(hero).toContain('href="/contact"');
+    expect(hero).toContain('href="/work"');
+    expect(hero).toContain("See the work");
+    expect(hero).not.toContain('href="#work"');
+  });
+
+  it("mounts the poster stage with hero-scoped tokens (no framed figure)", () => {
+    expect(hero).toContain("<HeroStage");
+    expect(hero).toContain("hero-scope"); // D1: task hexes, hero subtree only
     expect(hero).not.toContain("<figure");
     expect(hero).not.toContain("hero-system");
+    expect(hero).not.toContain("LineMaskHeadline");
   });
 });
 
-describe("P7 system scene contract", () => {
-  const scene = read("src/components/home/system-scene.tsx");
+describe("P7 stage contract (P1 — scene lands in P2)", () => {
+  const stage = read("src/components/home/hero-stage.tsx");
 
-  it("ships three only via dynamic import (never a static from \"three\")", () => {
-    expect(scene).toContain('import("three")');
-    expect(scene).toContain("RoomEnvironment"); // code-only env, no HDR file
-    expect(scene).not.toMatch(/from ["']three["']/);
-    expect(scene).not.toMatch(/import\s+[\w*{][\w\s,{}]*from\s+["']three/);
+  it("ships the hand-built inline poster as the SSR visual", () => {
+    expect(stage).toContain("PosterPlate");
+    expect(stage).toContain('aria-hidden="true"');
+    expect(stage).toContain("data-hero-stage");
+    expect(stage).toContain("aspect-[4/3]"); // fixed aspect = zero CLS
   });
 
-  it("boots on user intent with a timed fallback — never on first paint", () => {
-    expect(scene).toContain("INTENT_EVENTS");
-    expect(scene).toContain('"pointerdown"');
-    expect(scene).toContain('"wheel"');
-    expect(scene).toContain("BOOT_FALLBACK_MS");
-    expect(scene).toContain("prefers-reduced-motion");
+  it("keeps three.js fully out of the home path", () => {
+    expect(heroSource()).not.toMatch(/from ["']three["']/);
+    expect(stage).not.toMatch(/from ["']three["']/);
+    // the superseded P1 scene file is gone; P2 mounts behind a dynamic import
+    expect(
+      existsSync(join(ROOT, "src/components/home/system-scene.tsx")),
+    ).toBe(false);
   });
 
-  it("renders one static frame under reduced motion (no loop)", () => {
-    expect(scene).toContain("renderOnce");
-    // the rAF loop is only ever started through start(), which refuses
-    // when reduced motion is on
-    expect(scene).toMatch(/if \(running \|\| reduced/);
-  });
-
-  it("pauses off-screen and on hidden tabs, disposes on unmount", () => {
-    expect(scene).toContain("IntersectionObserver");
-    expect(scene).toContain("visibilitychange");
-    expect(scene).toContain("teardown");
-    expect(scene).toContain("geometry.dispose");
-    expect(scene).toContain("renderer.dispose");
-  });
-
-  it("keeps the canvas aria-hidden decoration with the poster fallback", () => {
-    expect(scene).toContain('aria-hidden="true"');
-    expect(scene).toContain("PosterBlueprint");
-    expect(scene).toContain("WebGLRenderer"); // designed failure path keeps the poster
-    expect(scene).toContain("static poster fallback");
-  });
-
-  it("ships the clean text hero below lg (mobile never boots)", () => {
-    expect(scene).toContain("MIN_WIDTH = 1024");
-    expect(scene).toContain("lg:block");
-    expect(scene).not.toContain("<figure");
+  it("wires the entrance + verb-sync chrome", () => {
+    expect(stage).toContain("hero:verb");
+    expect(stage).toContain("cueHidden"); // scroll cue fades after first scroll
+    expect(stage).toContain("Magnetic");
+    expect(stage).toContain("prefers-reduced-motion");
   });
 });
+
+function heroSource(): string {
+  return read("src/components/home/home-hero.tsx");
+}

@@ -295,7 +295,7 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
   };
 
   return (
-    <div className="fixed bottom-24 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {isOpen && (
         <div
           id="rrrtx-guide-panel"
@@ -453,7 +453,7 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
         </div>
       )}
 
-      {/* Launcher — sits above the WhatsApp float (bottom-5) */}
+      {/* Launcher — the single floating action (WhatsApp lives in contact + footer) */}
       <button
         ref={launcherRef}
         type="button"
@@ -461,12 +461,12 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
         aria-label={isOpen ? "Close RRRTX assistant" : "Open RRRTX assistant"}
         aria-expanded={isOpen}
         aria-controls="rrrtx-guide-panel"
-        className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-ink px-4 text-paper shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+        className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-paper px-4 text-ink shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
       >
         {isOpen ? (
           <X className="h-4 w-4" aria-hidden="true" />
         ) : (
-          <Sparkles className="h-4 w-4 text-green-dark" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-green" aria-hidden="true" />
         )}
         <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em]">
           {isOpen ? "Close" : "Ask RRRTX"}

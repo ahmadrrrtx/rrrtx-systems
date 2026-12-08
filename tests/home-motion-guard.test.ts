@@ -88,13 +88,21 @@ describe("homepage locked structure (plan §3)", () => {
 
   it("keeps the locked hero title and absolute metadata title", () => {
     const hero = read("src/components/home/home-hero.tsx");
-    expect(hero).toContain("Systems that answer, book, and sell.");
+    // Three controlled line-blocks with verb hooks (task §2 exact structure).
+    expect(hero).toContain("Systems that");
+    expect(hero).toContain('data-verb="answer"');
+    expect(hero).toContain('data-verb="book"');
+    expect(hero).toContain('data-verb="sell"');
     expect(page).toContain(
       "Custom Websites, Ecommerce & AI Automations | RRRTX SYSTEMS",
     );
-    expect(hero).toContain("15K+ orders (brand-reported)");
-    expect(hero).toContain("$7/mo agent in production");
-    expect(hero).toContain("4 shipped");
+    // Proof strip — task-exact copy (fragments span JSX lines deliberately).
+    expect(hero).toContain("orders on a storefront we built");
+    expect(hero).toContain("(brand-reported)");
+    expect(hero).toContain("$7/mo");
+    expect(hero).toContain("AI agent in");
+    expect(hero).toContain("shipped systems");
+    expect(hero).toContain("source-linked");
   });
 
   it("keeps the locked stats triple with the brand-reported caveat", () => {

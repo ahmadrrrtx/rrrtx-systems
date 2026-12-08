@@ -311,3 +311,183 @@ html.motion-fallback .lm-prehide {
   color: var(--color-ink);
   font-weight: 600;
 }
+
+/* ── P1 hero "The Live System" — docs/HERO-PLAN.md (D1 hero-scoped hexes, §4 entrance) ── */
+
+/* Task hexes applied to the hero subtree ONLY (owner D1): Tailwind v4 utilities
+   resolve through var(--color-*), so re-declaring here re-themes the hero and
+   nothing else. paper/ink/green/green-dark already match the task exactly. */
+.hero-scope {
+  --color-paper-2: #f1efea;
+  --color-ink-2: #4a4d48;
+  --color-line: #e7e5e0;
+  --color-green-soft: #e6f2ec;
+}
+
+/* Entrance — CSS-only, SSR-safe, runs without JS (LCP protection). */
+@keyframes hero-line-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(24px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes hero-poster-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes chip-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+}
+@keyframes poster-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes poster-float-sm {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes verb-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-line {
+  animation: hero-line-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-line-2 {
+  animation-delay: 90ms;
+}
+.hero-line-3 {
+  animation-delay: 180ms;
+}
+.hero-fade {
+  animation: hero-fade-up 400ms ease-out both;
+}
+.hero-fade-1 {
+  animation-delay: 250ms;
+}
+.hero-fade-2 {
+  animation-delay: 330ms;
+}
+.hero-fade-3 {
+  animation-delay: 410ms;
+}
+.hero-fade-4 {
+  animation-delay: 490ms;
+}
+.hero-fade-5 {
+  animation-delay: 700ms;
+}
+.hero-poster {
+  animation: hero-poster-in 500ms ease 300ms both;
+}
+.chip-dot {
+  animation: chip-pulse 2.4s ease-in-out infinite;
+}
+
+/* Poster card float (fallback matrix): 768–1023 or touch = ±8px, <768 = ±6px,
+   ≥1024 fine-pointer = static (the scene takes over). Staggered phases. */
+@media (min-width: 768px) and (max-width: 1023px), (hover: none) {
+  .poster-card {
+    animation: poster-float 5s ease-in-out infinite;
+  }
+  .poster-card-2 {
+    animation-delay: 0.9s;
+  }
+  .poster-card-3 {
+    animation-delay: 1.8s;
+  }
+}
+@media (max-width: 767px) {
+  .poster-card {
+    animation: poster-float-sm 6s ease-in-out infinite;
+  }
+  .poster-card-2 {
+    animation-delay: 0.9s;
+  }
+  .poster-card-3 {
+    animation-delay: 1.8s;
+  }
+}
+
+/* Verb sync target (scene dispatches hero:verb in P2). */
+[data-verb] {
+  position: relative;
+  transition: color 200ms ease;
+}
+[data-verb].verb-hot {
+  color: var(--color-green);
+}
+[data-verb].verb-hot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.04em;
+  height: 2px;
+  background: var(--color-green);
+  transform-origin: left center;
+  animation: verb-sweep 400ms ease-out both;
+}
+
+/* Reduced motion: entrance instant, pulses/static, sweep appears without travel. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-line,
+  .hero-fade,
+  .hero-poster,
+  .chip-dot,
+  .poster-card {
+    animation: none !important;
+  }
+  .hero-line,
+  .hero-fade,
+  .hero-poster {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+  [data-verb].verb-hot::after {
+    animation: none;
+    transform: none;
+  }
+}

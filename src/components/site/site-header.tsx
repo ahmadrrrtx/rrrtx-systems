@@ -74,7 +74,7 @@ export function SiteHeader() {
           <Logo priority />
         </Link>
 
-        <nav aria-label="Primary" className="hidden lg:block">
+        <nav aria-label="Primary" className="hidden min-[900px]:block">
           <ul className="flex items-center gap-7">
             {PRIMARY_NAV.map((item) => {
               const active =
@@ -97,7 +97,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden lg:block">
+        <div className="hidden min-[900px]:block">
           <Button href="/contact" size="sm">
             Start a project
           </Button>
@@ -105,7 +105,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-line lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-line min-[900px]:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-nav"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -121,7 +121,7 @@ export function SiteHeader() {
         </button>
       </Container>
 
-      <div id="mobile-nav" hidden={!menuOpen} className="border-t border-line bg-paper lg:hidden">
+      <div id="mobile-nav" hidden={!menuOpen} className="border-t border-line bg-paper min-[900px]:hidden">
         <Container className="flex flex-col gap-1 py-4">
           {PRIMARY_NAV.map((item) => {
             const active =

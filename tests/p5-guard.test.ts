@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 function walk(target: string): string[] {
@@ -144,17 +144,26 @@ describe("P5 tools", () => {
     expect(legal).not.toContain('from "@/components/Navbar"');
   });
 
-  it("the floating WhatsApp button is mounted site-wide from site-config", () => {
+  it("keeps WhatsApp reachable without a floating button (P1 single-float)", () => {
     const layout = readFileSync(
       path.join(__dirname, "../src/app/layout.tsx"),
       "utf8",
     );
-    const button = readFileSync(
-      path.join(__dirname, "../src/components/site/whatsapp-button.tsx"),
+    expect(layout).not.toContain("WhatsappButton");
+    expect(
+      existsSync(
+        path.join(__dirname, "../src/components/site/whatsapp-button.tsx"),
+      ),
+    ).toBe(false);
+    const footer = readFileSync(
+      path.join(__dirname, "../src/components/site/site-footer.tsx"),
       "utf8",
     );
-    expect(layout).toContain("<WhatsappButton />");
-    expect(button).toContain("whatsappLink(");
-    expect(button).toContain("WHATSAPP_DISPLAY");
+    expect(footer).toContain("whatsappLink(");
+    const contact = readFileSync(
+      path.join(__dirname, "../src/app/contact/contact-form.tsx"),
+      "utf8",
+    );
+    expect(contact).toContain("whatsappLink(");
   });
 });

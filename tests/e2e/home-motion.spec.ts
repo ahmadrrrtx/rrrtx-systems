@@ -38,7 +38,7 @@ test("home renders the locked hero and nine sections", async ({ page }) => {
   }
 
   await expect(
-    page.getByText("15K+ orders (brand-reported)"),
+    page.getByText("15K+ orders on a storefront we built (brand-reported)"),
   ).toBeVisible();
   await expect(page.getByText(/^\d{2} \/ 05$/).first()).toBeVisible();
   await expect(page.getByText(/^\d{2} \/ 04$/).first()).toBeVisible();
@@ -56,28 +56,26 @@ test("home has zero axe violations", async ({ page }) => {
   ).toEqual([]);
 });
 
-test("desktop motion: line-mask splits and the rotator pins", async ({
+test("desktop motion: CSS entrance lines land and the rotator pins", async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, "pin + split assertions are desktop-only");
+  test.skip(isMobile, "pin + entrance assertions are desktop-only");
 
   await page.goto("/", { waitUntil: "load" });
 
   await expect(page.locator("html")).toHaveClass(/motion-ready/);
 
-  // Split ran: the h1 gained line elements and lost the pre-hide flag.
-  await page.waitForFunction(
-    () => {
-      const heading = document.querySelector("h1");
-      return (
-        !!heading &&
-        heading.children.length > 0 &&
-        !heading.classList.contains("lm-prehide")
-      );
-    },
-    undefined,
-    { timeout: 10_000 },
+  // Entrance (CSS-only, HERO-PLAN §4): three controlled line-blocks with
+  // verb hooks — all visible once the 600ms/90ms-stagger reveal settles.
+  await expect(page.locator(".hero-line")).toHaveCount(3);
+  await expect(page.locator("[data-verb]")).toHaveCount(3);
+  await page.waitForTimeout(1200);
+  for (const line of await page.locator(".hero-line").all()) {
+    await expect(line).toBeVisible();
+  }
+  await expect(page.locator("h1")).toContainText(
+    "Systems that answer, book, and sell.",
   );
 
   // Rotator pin (ScrollTrigger) wraps the section in a pin-spacer.
@@ -102,6 +100,9 @@ test("reduced motion: no pins, no hidden reveals, rotator static", async ({
   expect(await page.locator(".pin-spacer").count()).toBe(0);
   await expect(page.locator("html")).toHaveClass(/motion-fallback/);
   await expect(page.locator("h1")).toBeVisible();
+  // Hero entrance neutralized under RM: line-blocks exist and show instantly.
+  expect(await page.locator(".hero-line").count()).toBe(3);
+  await expect(page.locator(".hero-line").first()).toBeVisible();
 
   const word = page.locator('section[aria-label="What we build"] .word-mask');
   const initial = await word.innerText();

@@ -2,7 +2,6 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { Sparkles } from "lucide-react";
 import { isPrivateSurface } from "@/lib/consent";
 import type { ChatbotWidget as ChatbotWidgetType } from "./ChatbotWidget";
 
@@ -37,14 +36,14 @@ export function LazyChatbot() {
   if (onPrivateSurface) return null;
 
   return (
-    <div className="fixed bottom-24 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       <button
         type="button"
         onClick={() => { void activate(); }}
         aria-label="Open RRRTX assistant"
-        className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-ink px-4 text-paper shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+        className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-paper px-4 text-ink shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
       >
-        <Sparkles className="h-4 w-4 text-green-dark" aria-hidden="true" />
+        <span className="h-2 w-2 rounded-full bg-green" aria-hidden="true" />
         <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em]">
           Ask RRRTX
         </span>

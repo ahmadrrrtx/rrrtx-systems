@@ -6,7 +6,6 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { StructuredData } from "@/components/StructuredData";
 import { LazyChatbot } from "@/components/LazyChatbot";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
-import { WhatsappButton } from "@/components/site/whatsapp-button";
 
 /* Self-hosted, subsetted woff2 (build: pyftsubset → src/fonts). No Google Fonts. */
 const hanken = localFont({
@@ -136,9 +135,8 @@ export default function RootLayout({
             <LenisProvider>{children}</LenisProvider>
           </PageTransition>
         </div>
-        {/* Chatbot kept per owner decision — redesigned before P6 (settings keys die in 0004). */}
+        {/* Chatbot kept per owner decision — the single floating action (WhatsApp lives in contact band + footer). */}
         <LazyChatbot />
-        <WhatsappButton />
         <VercelAnalytics />
       </body>
     </html>

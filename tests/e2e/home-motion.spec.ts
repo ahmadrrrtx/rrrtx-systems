@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 /**
  * P2 motion gate (plan §e): new homepage structure + motion behavior +
- * accessibility + the LCP/CLS budget. Pins and Lenis are desktop-only;
+ * accessibility + the LCP/CLS budget. The capabilities pin starts at tablet widths;
  * reduced motion must disable every non-essential animation.
  */
 
@@ -56,7 +56,7 @@ test("home has zero axe violations", async ({ page }) => {
   ).toEqual([]);
 });
 
-test("desktop motion: CSS entrance lines land and the rotator pins", async ({
+test("desktop motion: CSS entrance lines land and the capabilities stage pins", async ({
   page,
   isMobile,
 }) => {
@@ -78,7 +78,7 @@ test("desktop motion: CSS entrance lines land and the rotator pins", async ({
     "Systems that answer, book, and sell.",
   );
 
-  // Rotator pin (ScrollTrigger) wraps the section in a pin-spacer.
+  // The capabilities pin (ScrollTrigger) wraps its section in a pin-spacer.
   await page.waitForSelector(".pin-spacer", { timeout: 10_000 });
 
   // Scroll into the pinned steps: the aria-live counter advances.
@@ -89,7 +89,7 @@ test("desktop motion: CSS entrance lines land and the rotator pins", async ({
   await expect(counter).not.toHaveText("01 / 05");
 });
 
-test("reduced motion: no pins, no hidden reveals, rotator static", async ({
+test("reduced motion: no pins, no hidden reveals, all capability cards visible", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -104,11 +104,13 @@ test("reduced motion: no pins, no hidden reveals, rotator static", async ({
   expect(await page.locator(".hero-line").count()).toBe(3);
   await expect(page.locator(".hero-line").first()).toBeVisible();
 
-  const word = page.locator('section[aria-label="What we build"] .word-mask');
-  const initial = await word.innerText();
-  expect(initial).toBe("Storefronts");
-  await page.waitForTimeout(3000); // covers one mobile auto-rotate window
-  expect(await word.innerText()).toBe(initial);
+  const cards = page.locator('section[aria-label="What we build"] [data-cap-card]');
+  await expect(cards).toHaveCount(5);
+  for (const card of await cards.all()) {
+    await expect(card).toBeVisible();
+    await expect(card.locator("a")).toBeVisible();
+  }
+  await expect(cards.first().locator("h3")).toHaveText("Storefronts");
 
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(

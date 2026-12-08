@@ -40,7 +40,7 @@ test("legacy dashboard cookie cannot authenticate", async ({ context, page }) =>
 test("key public experiences have no serious accessibility violations", async ({ page }) => {
   for (const route of ["/", "/systems", "/contact", "/audit"]) {
     await page.goto(route, { waitUntil: "load" });
-    await page.waitForTimeout(800); // let page-enter/word-swap animations settle before axe
+    await page.waitForTimeout(800); // let page-enter animations settle before axe
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
     expect(serious, `${route}: ${serious.map((item) => item.id).join(", ")}`).toEqual([]);

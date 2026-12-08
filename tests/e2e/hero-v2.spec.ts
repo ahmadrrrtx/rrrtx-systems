@@ -25,6 +25,22 @@ for (const width of [768, 810]) {
     expect(stage!.x).toBeGreaterThanOrEqual(h1!.x + h1!.width);
     // And it must not be parked below the text block.
     expect(stage!.y).toBeLessThan(h1!.y + h1!.height + 480);
+    // Owner review: the stage is lifted alongside the headline, not the proof.
+    expect(Math.abs((stage!.y + stage!.height / 2) - (h1!.y + h1!.height / 2))).toBeLessThan(50);
+  });
+}
+
+for (const width of [1024, 1440]) {
+  test(`owner adjustment: R aligns beside the headline at ${width}px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop alignment runs in a desktop pointer context");
+    await page.setViewportSize({ width, height: width === 1024 ? 768 : 900 });
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(1_300);
+    const stage = await page.locator("[data-hero-stage]").boundingBox();
+    const h1 = await page.locator("h1").boundingBox();
+    expect(stage).not.toBeNull();
+    expect(h1).not.toBeNull();
+    expect(Math.abs((stage!.y + stage!.height / 2) - (h1!.y + h1!.height / 2))).toBeLessThan(50);
   });
 }
 

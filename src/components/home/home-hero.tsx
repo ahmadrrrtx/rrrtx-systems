@@ -74,7 +74,7 @@ function DepthArcs() {
  * 1 · HERO v2 — "The Live System" (docs/CHAPTERS-PLAN.md §C).
  *
  * Grid: ≥768 the exact 55/45 split (text+proof left, stage right, stage
- * optically centered); <768 a single column in task order — kicker → H1 →
+ * lifted alongside the headline); <768 a single column in task order — kicker → H1 →
  * sub → CTAs → STAGE → proof — with a 48px rhythm and no dead gaps.
  * Top-anchored at 96px max so the nav→kicker void stays gone; the SCROLL
  * cue keeps the tail. Ambient: dot grid (section-wide) + depth arcs
@@ -133,10 +133,10 @@ export function HomeHero() {
             </div>
           </div>
 
-          {/* Stage cell: depth arcs behind, stage centered vs headline block.
-              DOM order (text → stage → proof) gives the exact mobile order;
-              explicit placement builds the ≥768 split. */}
-          <div className="relative md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
+          {/* Stage cell: depth arcs behind. Owner review: lift the R to sit
+              alongside the headline instead of centering against the proof.
+              DOM order (text → stage → proof) keeps the mobile order. */}
+          <div className="relative md:col-start-2 md:row-span-2 md:row-start-1 md:mt-8 md:self-start lg:mt-0">
             <DepthArcs />
             <HeroStage poster={<PosterPlate />} />
           </div>

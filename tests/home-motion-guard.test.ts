@@ -68,7 +68,7 @@ describe("homepage locked structure (plan §3)", () => {
   it("renders the nine sections in the locked order", () => {
     const order = [
       "<HomeHero />",
-      "<RotatingWordSection />",
+      "<CapabilitiesStage />",
       "<TwoDoors />",
       "<SelectedWork",
       "<PrinciplesProcess />",
@@ -114,7 +114,7 @@ describe("homepage locked structure (plan §3)", () => {
   });
 
   it("keeps the locked capability words (plan M4)", () => {
-    const rotating = read("src/components/home/rotating-word.tsx");
+    const stage = read("src/components/home/capabilities-stage.tsx");
     for (const word of [
       "Storefronts",
       "Websites",
@@ -122,7 +122,7 @@ describe("homepage locked structure (plan §3)", () => {
       "Automations",
       "Dashboards",
     ]) {
-      expect(rotating).toContain(`"${word}"`);
+      expect(stage).toContain(`"${word}"`);
     }
   });
 });

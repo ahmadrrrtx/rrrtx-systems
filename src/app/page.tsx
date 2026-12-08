@@ -8,7 +8,7 @@ import { FounderSection } from "@/components/home/founder";
 import { HomeHero } from "@/components/home/home-hero";
 import { InsightsTeaser, type InsightCard } from "@/components/home/insights-teaser";
 import { PrinciplesProcess } from "@/components/home/principles-process";
-import { RotatingWordSection } from "@/components/home/rotating-word";
+import { CapabilitiesStage } from "@/components/home/capabilities-stage";
 import { SelectedWork } from "@/components/home/selected-work";
 import { StatsSection } from "@/components/home/stats";
 import { TwoDoors } from "@/components/home/two-doors";
@@ -46,7 +46,7 @@ function parseTags(raw: string | null): string[] {
 }
 
 /**
- * Homepage (plan §3, locked order): Hero → Rotating word → Two doors →
+ * Homepage (plan §3, locked order): Hero → Capabilities → Two doors →
  * Selected work → Principles+Process → Stats → Founder → Insights → CTA band.
  * Typed-first: work comes from `project-data.ts`, insights from `posts`
  * (static catalog supplements an empty DB). No3D canvas, no motion library —
@@ -71,7 +71,7 @@ export default async function HomePage() {
       <SiteHeader />
       <main id="main">
         <HomeHero />
-        <RotatingWordSection />
+        <CapabilitiesStage />
         <TwoDoors />
         <SelectedWork items={work} />
         <PrinciplesProcess />

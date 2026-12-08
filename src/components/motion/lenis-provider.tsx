@@ -50,7 +50,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
 
     const sync = () => {
       detach?.();
-      void attach();
+      void attach().catch((error) => console.error("smooth scroll failed to load:", error));
       // Refresh triggers after the media flip (motion kernel may still be
       // loading on first run; ScrollTrigger.refresh is idempotent).
       void loadMotion()
@@ -58,7 +58,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
         .catch(() => {});
     };
 
-    void attach();
+    void attach().catch((error) => console.error("smooth scroll failed to load:", error));
     reduced.addEventListener("change", sync);
     desktop.addEventListener("change", sync);
     return () => {

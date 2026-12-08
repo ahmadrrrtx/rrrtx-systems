@@ -20,7 +20,12 @@ export function usePrefersReducedMotion(): boolean {
   return useMediaQuery("(prefers-reduced-motion: reduce)");
 }
 
-/** True on desktop widths (Lenis + pinned sections are desktop-only per plan). */
+/** Desktop width used by the existing gallery and Lenis. */
 export function useIsDesktop(): boolean {
   return useMediaQuery("(min-width: 1024px)");
+}
+
+/** The capabilities chapter also pins on split-layout tablets (plan §G2). */
+export function useIsSplitLayout(): boolean {
+  return useMediaQuery("(min-width: 768px)");
 }

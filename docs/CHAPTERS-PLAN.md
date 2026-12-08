@@ -1,6 +1,6 @@
 # HERO v2 + CAPABILITIES STAGE + TWO DOORS + SCROLL SYSTEM — build plan
 
-**Status:** P0 STUDY COMPLETE — **STOP FOR OWNER REVIEW**
+**Status:** P1 approved with a small R-up adjustment; P2 READY FOR OWNER REVIEW — stop before P3
 **Branch:** `feat/home-chapters` (from `12e7194` = hero P1 on `feat/hero-live-system`)
 **Gate every commit:** `npm run check` (lint && tsc && vitest && build)
 **Preview:** Vercel per phase — push still blocked (no deploy creds); local preview stands
@@ -82,13 +82,11 @@ scene at `72ff67f` was raw three as well). **Q2 RESOLVED:** preview per phase = 
 | 3.8 | lucide icons |
 | **211.3** | **12 chunks total** (0 async-only refs in HTML) |
 
-Framework floor ≈ 129KB → app+libs ≈ 82KB → **must shed ≈ 41KB** to hit 170.
-Strategy (no new deps): identify the 38.5/12.5/9.1 chunks; move heavy app code to
-`next/dynamic` (candidates: markdown/insights rendering, chatbot payload helpers, any
-lib inside those chunks); keep gsap/lenis/three in async chunks (verify after each
-split); lucide tree-shake check. Method re-verified each phase; **if 170 proves
-unreachable without dependency changes, STOP and report options** (do not silently
-ship over budget — task marks it enforced).
+This table and the ≈41 KiB reduction implied by it use the **original full-count**
+method, including the legacy `noModule` chunk. They remain historical facts, not the
+later owner-delegated gate. The chosen modern-browser accounting and the separately
+reported legacy-inclusive figure are in §L and §P. Keep gsap/lenis/three async and
+continue reporting both figures; do not present the original full count as passing.
 
 ---
 
@@ -98,7 +96,7 @@ ship over budget — task marks it enforced).
 |---|---|---|
 | Layout | **exact desktop split: left 55% / right 45%**, gap 48 (same as today ≥1024 — the 768–1023 stacked variant from hero-P1 is **removed**) | single column, order **kicker → H1 → sub → CTAs → STAGE → proof strip** |
 | Headline | `clamp(44px, 5.28vw, 76px)` → exactly 44 @768, 76 @1440 (current 6vw yields 46 @768 — corrected) | 44px floor |
-| Stage | fixed `aspect-ratio: 4/3`, **optically centered** vs headline block (grid stretch + `align-self: center`) | poster 240px tall, full-width, before proof |
+| Stage | fixed `aspect-ratio: 4/3`, **lifted slightly to sit beside the headline** (owner P1 review; preserve the approved stage) | poster 240px tall, full-width, before proof |
 | 3D | **enabled at ≥768 + `pointer:fine`** (was ≥1024), DPR cap 1.75, auto-degrade kept | poster + CSS float (±6px) |
 | Touch tablet (≥768 + coarse) | poster + CSS float ±8px | same |
 | Nav | inline links ≥900, burger <900 (unchanged) | burger |
@@ -183,24 +181,30 @@ avoids overflow — visual QA at 390 in §M). Mono 13px, green numbers, 1px top 
   end: "+=150vh", pin: true, pinSpacing: true (default), anticipatePin: 1,
   invalidateOnRefresh: true, onUpdate})` → **chapter occupies ≈250vh total**
   (100vh section + 150vh pin distance).
-- `onUpdate`: `step = min(4, floor(progress * 5))` → `setActive(step)` only on change
-  (discrete, not per-frame — same pattern as the current rotator, proven).
-- **No ScrollTrigger on any inner tween** (A1.1): panel crossfades = CSS
-  opacity/visibility transitions (300ms, transform/opacity only); word underline sweep =
-  CSS width transition on `.is-active`.
+- `onUpdate`: `step = min(4, floor(progress * 5))` → update active semantics only
+  when the step changes; visual transforms track scroll without React state per frame.
+- Owner P1 review asks for a more **rolling-card feel**: a continuous, reversible
+  scroll-driven stack uses transform/opacity, holding each readable card before it rolls
+  into the next. The active step changes only at boundaries; no React state per frame.
+  **No ScrollTrigger on any inner tween** (A1.1). The word underline sweeps with a
+  transform on `.is-active`. If the motion kernel arrives after the visitor has already
+  reached the section, preserve the complete static list rather than collapsing it
+  in view; arm the pin only when the chapter is fully below the viewport again.
 - Controls (words/rail/prev/next) → `scrollToY(pinStart + ((i + 0.5) / 5) * pinDistance)`
-  via `lenis-registry` (smooth-scroll pipeline; immediate jump under RM).
+  via `lenis-registry` (smooth-scroll pipeline). Reduced motion omits these controls
+  and shows every card in the static list.
 - Refresh: `ScrollTrigger.refresh()` after fonts load + on resize (LenisProvider route
-  refresh already covers SPA nav); kill-all via `gsap.context` (useGsapEffect).
+  refresh already covers SPA nav); cleanup uses `gsap.context` plus an explicit kill
+  for a pin created later by the visibility observer.
 
 ## H. "We build" → pinned evidence stage (replaces `RotatingWordSection` entirely)
 
 - Kicker: **"01 — WHAT WE BUILD"** (numbered mono kicker style).
 - Desktop ≥1024: pinned chapter (G2). Left: 5 words stacked display type
   `clamp(28px, 3vw, 44px)`/800 — Storefronts / Websites / AI agents / Automations /
-  Dashboards. Active = ink + green underline sweep; inactive = ink-2 @40%.
-  **Words are `<button>`s** (click → scroll to step; keyboard operable, visible focus).
-- Right: evidence panel per word, **crossfade 300ms**. Each panel = bespoke CSS/SVG
+  Dashboards. Active = ink + green underline sweep; inactive = contrast-safe muted ink
+  (rather than 40% opacity, which failed text contrast). **Words are `<button>`s** (click → scroll to step; keyboard operable, visible focus).
+- Right: evidence panel per word, **scroll-driven rolling stack** (owner P1 review). Each panel = bespoke CSS/SVG
   mini-mock (brand tokens, 1px lines, mono labels, **zero image requests**) + 3 spec
   chips + proof link:
 
@@ -284,8 +288,15 @@ avoids overflow — visual QA at 390 in §M). Mono 13px, green numbers, 1px top 
 
 ## L. Performance budgets (enforced)
 
-- Initial route JS **≤170KB gz** (from 211.3 — §B1 plan; measured with the same
-  gzip-9 method at every phase; hard gate QA (h)).
+- Initial route JS **≤170 KiB gz** for the **modern-browser** referenced initial JS
+  (gzip-9 over homepage script/preload references, excluding `noModule`). The owner
+  delegated the counting decision and we chose the bytes a current browser actually
+  requests; local Chromium confirmed it does not request the legacy polyfill. Always
+  report the original legacy-inclusive count separately: P1 was **167.52 KiB modern**
+  vs **205.97 KiB including legacy**, so the original full-count gate did **not** pass.
+  This accounting change does not waive the separate LCP or Lighthouse gates.
+  Reproduce after a build with `node scripts/report-home-bundle.mjs --check`
+  (system `gzip -9n`; the script also verifies every referenced asset exists).
 - Lazy 3D chunk ≤230KB gz post-LCP; LCP <1s (headline); CLS <0.05; Lighthouse mobile
   ≥95; 60fps mid-laptop iGPU; particles 1 draw call; scene ≤26 draw calls total.
 - Poster-first intact; kill switch intact; gsap/lenis/three remain async (verify).
@@ -302,7 +313,7 @@ Screenshots: **390 / 768 / 810 / 1024 / 1440** + **reduced-motion 390 & 1440**.
 | d | verb-sync pulse still fires | e2e: with 3D enabled, wait ≤10s for `[data-verb].is-active`-style state (class name finalized at build) |
 | e | no CLS on canvas swap | e2e: PerformanceObserver `layout-shift` entries ≈ 0 across scene mount |
 | f | axe 0 violations | e2e (home suite, existing pattern) |
-| g | **no nested ScrollTriggers (lint)** | new vitest guard: brace-parse files under `src/components/home/` + `src/components/motion/` — fail if a `scrollTrigger` key appears inside a `gsap.timeline({…})` argument block, or if any file contains >1 `pin: true` |
+| g | **no nested ScrollTriggers (lint)** | AST-based vitest guard on home/motion: fail if a tween *controlled by a timeline* contains its own `scrollTrigger`, or a file contains >1 `pin: true`. A timeline-level `scrollTrigger` is valid and required by §A1 and the hero exit; it is not a nested child trigger. |
 | h | bundle report within budget | vitest-adjacent script (gzip method) asserting initial ≤170KB gz; run as part of P3 QA |
 
 ## N. Guard / test impact map
@@ -341,5 +352,12 @@ Screenshots: **390 / 768 / 810 / 1024 / 1440** + **reduced-motion 390 & 1440**.
   bans new dependencies; owner: "choose best according to task" → build the scene with
   raw three.js (same approach as the approved `72ff67f` scene). R3F pitfalls study (§A3)
   still governs loop discipline.
-- **Q2 RESOLVED — local preview per phase** (`npx next start -p 3000`), Vercel push
-  remains blocked.
+- **Q2 RESOLVED — local preview per phase**, Vercel push remains blocked. The local
+  Arena preview uses a same-origin frame-permitting proxy; production headers stay intact.
+- **Q3 RESOLVED — modern initial-JS accounting.** Owner delegated the decision; the
+  170 KiB gate counts gzip-9 referenced modern-browser JS, excluding `noModule`. The
+  legacy-inclusive total remains separately reported, not represented as passing.
+  LCP <1s and deployed Lighthouse remain separate, unresolved gates.
+- **P1 review:** approved, with the animated R to move a little upward beside the
+  headline. P2 is authorized and should feel like smoothly rolling cards; P3 still
+  requires a P2 preview and owner approval.

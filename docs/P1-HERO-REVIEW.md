@@ -1,5 +1,10 @@
 # P1 hero v2 — owner review
 
+> Historical review snapshot: P1 was subsequently approved with an R-up adjustment.
+> The owner delegated bundle accounting; the modern-browser gate is now documented in
+> `CHAPTERS-PLAN.md` §L/§P. The legacy-inclusive count below remains historical and
+> did not pass the original full-count gate.
+
 ## Scope
 
 The hero has the approved 768px split and mobile order, poster-first 3D

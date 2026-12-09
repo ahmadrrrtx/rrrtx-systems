@@ -458,7 +458,7 @@ export function ChatbotWidget({ initiallyOpen = false }: { initiallyOpen?: boole
         ref={launcherRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        aria-label={isOpen ? "Close RRRTX assistant" : "Open RRRTX assistant"}
+        aria-label={isOpen ? "Close RRRTX assistant" : "Ask RRRTX — Open RRRTX assistant"}
         aria-expanded={isOpen}
         aria-controls="rrrtx-guide-panel"
         className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-paper px-4 text-ink shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"

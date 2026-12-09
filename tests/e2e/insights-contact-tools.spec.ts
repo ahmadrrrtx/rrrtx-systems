@@ -97,7 +97,7 @@ test.describe("Contact", () => {
     });
     await expect(footerWhatsApp).toBeVisible();
     await expect(footerWhatsApp).toHaveAttribute("href", /wa\.me\/923137781543/);
-    await expect(page.getByRole("button", { name: "Open RRRTX assistant" })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Ask RRRTX — Open RRRTX assistant" })).toHaveCount(1);
     await expect(page.getByRole("link", { name: /Chat on WhatsApp/ })).toHaveCount(0);
   });
 

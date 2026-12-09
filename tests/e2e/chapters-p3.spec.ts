@@ -49,14 +49,16 @@ for (const width of [390, 768, 810, 1024, 1440]) {
     const section = page.getByRole("region", { name: "Two doors" });
     await expect(section.getByText("02 — TWO WAYS WE WORK")).toBeVisible();
     await expect(section.getByRole("heading", { level: 2 })).toHaveText("Two ways we work.");
-    const cards = section.locator("a.door-card");
+    const cards = section.locator(".door-card");
     await expect(cards).toHaveCount(2);
     const desk = cards.nth(0);
     const custom = cards.nth(1);
-    await expect(desk).toHaveAccessibleName("RRRTX Desk Explore Desk");
-    await expect(custom).toHaveAccessibleName("Custom Systems Scope a build");
-    await expect(desk).toHaveAttribute("href", "https://desk.rrrtx-systems.com");
-    await expect(custom).toHaveAttribute("href", "/contact");
+    const deskLink = desk.locator(".door-card-link");
+    const customLink = custom.locator(".door-card-link");
+    await expect(deskLink).toHaveAccessibleName("RRRTX Desk Explore Desk");
+    await expect(customLink).toHaveAccessibleName("Custom Systems Scope a build");
+    await expect(deskLink).toHaveAttribute("href", "https://desk.rrrtx-systems.com");
+    await expect(customLink).toHaveAttribute("href", "/contact");
     await expect(desk.locator(".door-description")).toHaveText(deskCopy);
     await expect(custom.locator(".door-description")).toHaveText(customCopy);
     await expect(desk.locator(".door-chips li")).toHaveText(["WhatsApp-native", "4 languages", "daily revenue digest"]);
@@ -64,8 +66,20 @@ for (const width of [390, 768, 810, 1024, 1440]) {
     await expect(section.getByRole("link", { name: /Not sure\? Start with a free audit/ })).toHaveAttribute("href", "/audit");
     await expect(section.locator(".doors-bottom p")).toHaveText("What we don't do: template resells · logo-only projects · ad-spend management · crypto builds.");
     for (const card of await cards.all()) {
-      expect(await card.locator("a, button, input, select, textarea").count()).toBe(0);
+      expect(await card.locator("a, button, input, select, textarea").count()).toBe(1);
+      expect(await card.locator(".door-card-link").count()).toBe(1);
       expect(await card.locator(".door-visual").evaluate((element) => element.getBoundingClientRect().height)).toBe(180);
+      // The actual title link stretches its click target over the whole card.
+      // Check hit-testing instead of only the visible title's bounding box.
+      await card.scrollIntoViewIfNeeded();
+      expect(await card.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const link = element.querySelector(".door-card-link");
+        // Inset points avoid the unrelated fixed assistant launcher, which
+        // can sit over the bottom-right corner of a card in the viewport.
+        const points = [[0.1, 0.1], [0.9, 0.1], [0.5, 0.5], [0.1, 0.85], [0.85, 0.85]];
+        return points.every(([x, y]) => document.elementFromPoint(rect.left + rect.width * x, rect.top + rect.height * y) === link);
+      })).toBe(true);
     }
     const a = (await desk.boundingBox())!;
     const b = (await custom.boundingBox())!;
@@ -81,7 +95,7 @@ for (const width of [390, 768, 810, 1024, 1440]) {
 
 test("door cards are keyboard-operable links; custom and audit reach their routes", async ({ page }) => {
   await page.goto("/", { waitUntil: "load" });
-  const cards = page.locator("#doors a.door-card");
+  const cards = page.locator("#doors a.door-card-link");
   // Wait for the streamed chapter rather than focusing its hidden SSR copy.
   await expect(cards.first()).toBeVisible();
   await cards.first().scrollIntoViewIfNeeded();
@@ -89,7 +103,10 @@ test("door cards are keyboard-operable links; custom and audit reach their route
   await expect(cards.first()).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(cards.nth(1)).toBeFocused();
-  const outline = await cards.nth(1).evaluate((element) => ({ style: getComputedStyle(element).outlineStyle, width: getComputedStyle(element).outlineWidth }));
+  const outline = await cards.nth(1).evaluate((element) => {
+    const card = element.closest(".door-card")!;
+    return { style: getComputedStyle(card).outlineStyle, width: getComputedStyle(card).outlineWidth };
+  });
   expect(outline.style).not.toBe("none");
   expect(parseFloat(outline.width)).toBeGreaterThanOrEqual(2);
   await page.keyboard.press("Enter");
@@ -113,7 +130,7 @@ test("decision-card hover is a small lift and visual-band parallax", async ({ pa
   test.skip(isMobile, "hover needs a fine pointer");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/", { waitUntil: "load" });
-  const card = page.locator("#doors a.door-card").first();
+  const card = page.locator("#doors .door-card").first();
   await card.hover();
   await page.waitForTimeout(350);
   const motion = await card.evaluate((element) => ({
@@ -299,9 +316,9 @@ for (const width of [390, 1440]) {
     await expect(page.locator(heroSelector)).not.toHaveAttribute("data-hero-card", "ready");
     expect(await page.locator(heroSelector).evaluate((el) => getComputedStyle(el).position)).not.toBe("sticky");
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
-    await expect(page.locator("#doors a.door-card")).toHaveCount(2);
-    await page.locator("#doors a.door-card").first().hover();
-    expect(await page.locator("#doors a.door-card").first().evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    await expect(page.locator("#doors .door-card")).toHaveCount(2);
+    await page.locator("#doors .door-card").first().hover();
+    expect(await page.locator("#doors .door-card").first().evaluate((el) => getComputedStyle(el).transform)).toBe("none");
     await jump(page, await page.evaluate(() => (document.documentElement.scrollHeight - innerHeight) * 0.55));
     await expect.poll(() => progressError(page)).toBeLessThan(0.025);
     expect(await page.locator(".scroll-progress-track").evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");

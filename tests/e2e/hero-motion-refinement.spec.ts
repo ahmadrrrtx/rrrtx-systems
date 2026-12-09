@@ -132,7 +132,7 @@ for (const [width, height] of [[320, 640], [375, 667], [390, 844]] as const) {
     const stage = page.locator("[data-hero-stage]");
     await expect(stage.locator("[data-hero-fallback-layers]")).toHaveCount(1, { timeout: 15_000 });
     const pause = stage.getByRole("button", { name: "Pause hero animation" });
-    const assistant = page.getByRole("button", { name: "Open RRRTX assistant" });
+    const assistant = page.getByRole("button", { name: "Ask RRRTX — Open RRRTX assistant" });
     await expect(pause).toBeVisible();
     await expect(assistant).toBeVisible();
     // Stop exactly when the stage first fits at the bottom of the viewport,

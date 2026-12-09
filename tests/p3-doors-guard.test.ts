@@ -27,7 +27,8 @@ describe("P3 decision cards and scroll system", () => {
     const capabilities = read("src/components/home/capabilities.css");
     expect(css).toContain("padding-block: 120px");
     expect(capabilities).toContain("padding-block: 120px");
-    expect(css).toContain(".door-card:focus-visible");
+    expect(css).toContain(".door-card:focus-within");
+    expect(css).toContain(".door-card-link::before { position: absolute; inset: 0;");
     expect(css).toContain(".door-card:hover .door-art");
     expect(css).toContain("prefers-reduced-motion");
     expect(css).toContain("height: 180px");

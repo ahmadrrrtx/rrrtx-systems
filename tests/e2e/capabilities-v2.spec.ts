@@ -212,7 +212,7 @@ for (const [width, height] of [[320, 640], [320, 700], [375, 667], [390, 844]] a
       await expect(section.locator("[data-cap-counter]")).toHaveText(`${String(index + 1).padStart(2, "0")} / 05`);
 
       if (index === 0) {
-        await page.getByRole("button", { name: "Open RRRTX assistant" }).tap();
+        await page.getByRole("button", { name: "Ask RRRTX — Open RRRTX assistant" }).tap();
         const close = page.getByRole("button", { name: "Close RRRTX assistant" });
         await expect(close).toBeVisible();
         await close.tap();

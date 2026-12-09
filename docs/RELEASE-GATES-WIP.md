@@ -1,0 +1,30 @@
+# Release gates — work in progress, not production-ready
+
+## State
+
+The old site remains on `main` at `0dc4bbdfc528e14d4a2008ce4666e3ac1d2cfaf1`; its code backup is `backup/old-site-0dc4bbd`. The approved motion tree is backed up on `release-candidate-homepage-a508d71`; the protected preview's reviewed tree is at `77aecff9a0921a9dab9db01aea906ee6328668ed`. Those remote branches have deployment-guard history and must not be merged into `main`.
+
+No production database migration or traffic cutover has occurred. The owner reports a local backup and is handling the Turso clone; its restore and contents have not been independently verified. The owner-operated runbook and QA-only helper are in the shared workspace under `rrrtx-migration-guide/`.
+
+## Local accessibility changes in this branch
+
+- Both Two Doors cards retain their visible layout, full-card pointer target, one keyboard link per card, original destinations, and original concise accessible names. Each visible title is inside the actual link; the action is included in the accessible name. Supporting text and each feature chip are correctly included in the accessible description. The card itself receives a visible focus outline. The approved hero/capabilities motion was not changed.
+- The initial and post-activation closed assistant controls now include their visible text `Ask RRRTX` in their accessible names. The open control keeps its visible `Close` in its name.
+- Dashboard `slate-500` text and placeholders were locally brightened to `slate-400`. Against the previously failing `#020617` background, the computed contrast changes from 4.23:1 to 7.87:1. This color calculation does not replace full dashboard/page axe and contrast testing.
+- The new end-to-end test explicitly runs axe's `label-content-name-mismatch` rule and asserts that the two card links and the assistant were actually evaluated; no affected control is excluded. Existing role/keyboard/focus/hit-area expectations were updated.
+
+## Verification completed and limitations
+
+- Local lint, independent TypeScript checking, and **113/113 unit tests** passed. The final changed test and helper were linted again without warnings, and TypeScript checking passed again after the last test-only assertion.
+- A static component-level browser harness, using the actual components and CSS but mocked Next Link/navigation, ran axe's explicit `label-content-name-mismatch` rule at 390 px with reduced motion and 1440 px without reduced motion. Both card links and the initial launcher appeared in the rule's **pass** nodes; the closed/open widget renderings also passed. Accessible descriptions, inset card hit targets, and a keyboard focus outline passed in that harness. This is not a full-page, hydrated, real-Next end-to-end test; it does not prove activation, navigation, all pages, or motion are correct.
+- The default local production build compiled the application but its TypeScript worker exhausted or thrashed under the sandbox memory/I/O limits; two attempts timed out and one reported a worker heap failure. A temporary local smoke-only build with Next's built-in type validation disabled (after an independently successful `tsc`) also timed out while collecting page data. The temporary config was reverted and the interrupted output removed. **No new build or end-to-end test is claimed as passing.** The prior approved commit's build and focused motion tests passed as recorded in `P3-MOTION-REFINEMENT-REVIEW.md`, but those results are not a build of these new changes.
+- The QA migration helper parsed the exact pinned SQL and passed a synthetic in-memory all-or-nothing rollback/success test. Fake-CLI checks refused a non-QA name, identical production/QA host, and noninteractive apply before creating a token. It has **not** been tested against the owner's actual Turso database or backup.
+
+## Still blocking release
+
+1. Run the unmodified default production build, all unit and real-browser end-to-end tests, and full-page axe/AA contrast in normal and reduced motion against the final source. Check the full-card click target, keyboard focus and assistant activation on real layouts.
+2. Prove the preview's runtime database identity, disable or isolate outbound notification effects, protect cloned private data, and get a healthy persistent database before any form submission. The current protected preview returned health 503; logs showed missing `leads` and build logs missing `posts`. `/api/health` checks one table and does not identify the DB.
+3. Finish the owner-run backup restore, private-clone migration rehearsal and a coordinated fresh-data cutover/rollback plan. `0004` alters data used by the old deployment. Do not mutate the live old database or assume a code rollback restores DB rows.
+4. Performance remains open. On the protected deployed preview, mobile Lighthouse reported **89 performance, 100 accessibility, 93 best practices, 69 SEO**, simulated LCP **3,039 ms**, TBT **261 ms** and CLS **0**. Accessibility 100 hid the separately reproduced serious accessible-name findings. Preview `noindex` caused the SEO finding, while the Vercel toolbar was blocked by CSP; validate the final production setup without weakening CSP. The LCP paragraph had 624 ms TTFB and 2,415 ms simulated render delay. The homepage currently awaits DB posts before rendering its hero; that is a possible critical-path delay, **not a proven explanation** of the measured render delay. Investigate streaming and scheduling with real measurements, preserving the approved entrance and unfiltered LCP test, and avoiding CLS/no-JavaScript or draft-content regressions.
+5. The original legacy-inclusive initial-JS budget remains over target; the modern-only count was 169.76 KiB and all referenced JS 208.21 KiB gzipped. Verify the strict original budget rather than redefining it. Verify the approved motion at 60 fps on representative hardware and resolve the Desk endpoint's observed HTTP 525.
+6. Revoke the GitHub and Vercel tokens previously exposed in chat after release or when work stops. Do not store or print them.

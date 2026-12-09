@@ -189,7 +189,7 @@ export default function LeadsPage() {
             inboundLeads.length === 0 ? (
               <div className="p-12 text-center">
                 <Inbox className="w-8 h-8 text-slate-600 mx-auto mb-3" />
-                <p className="text-sm text-slate-500">No inquiries found yet.</p>
+                <p className="text-sm text-slate-400">No inquiries found yet.</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-800/50">
@@ -244,7 +244,7 @@ export default function LeadsPage() {
             auditLeads.length === 0 ? (
               <div className="p-12 text-center">
                 <Inbox className="w-8 h-8 text-slate-600 mx-auto mb-3" />
-                <p className="text-sm text-slate-500">No audit requests submitted yet.</p>
+                <p className="text-sm text-slate-400">No audit requests submitted yet.</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-800/50">
@@ -305,7 +305,7 @@ export default function LeadsPage() {
             roiLeads.length === 0 ? (
               <div className="p-12 text-center">
                 <Inbox className="w-8 h-8 text-slate-600 mx-auto mb-3" />
-                <p className="text-sm text-slate-500">No ROI submissions yet.</p>
+                <p className="text-sm text-slate-400">No ROI submissions yet.</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-800/50">
@@ -334,7 +334,7 @@ export default function LeadsPage() {
           ) : (
             <div className="p-12 text-center">
               <Inbox className="w-8 h-8 text-slate-600 mx-auto mb-3" />
-              <p className="text-sm text-slate-500">No results for this tab.</p>
+              <p className="text-sm text-slate-400">No results for this tab.</p>
             </div>
           )}
         </div>

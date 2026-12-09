@@ -83,28 +83,35 @@ export function TwoDoors() {
 
         <div className="doors-grid">
           {DOORS.map((door) => (
-            <Link
-              className="door-card"
-              href={door.href}
-              key={door.id}
-              aria-labelledby={`door-${door.id}-title door-${door.id}-action`}
-              aria-describedby={`door-${door.id}-description door-${door.id}-chips`}
-            >
+            <div className="door-card" key={door.id}>
               <DoorVisual kind={door.id} />
               <div className="door-body">
                 <span className="door-tag">{door.tag}</span>
-                <h3 id={`door-${door.id}-title`} className="door-title">
-                  {door.name}<span aria-hidden="true">↗</span>
-                </h3>
+                {/* The visible title is inside the link, whose hit area is
+                    stretched over the card. Its action is part of the name;
+                    the supporting copy is an accessible description. */}
+                <Link
+                  className="door-card-link"
+                  href={door.href}
+                  aria-labelledby={`door-${door.id}-title door-${door.id}-action`}
+                  aria-describedby={[
+                    `door-${door.id}-description`,
+                    ...door.chips.map((_, index) => `door-${door.id}-chip-${index}`),
+                  ].join(" ")}
+                >
+                  <h3 id={`door-${door.id}-title`} className="door-title">
+                    {door.name}<span aria-hidden="true">↗</span>
+                  </h3>
+                </Link>
                 <p id={`door-${door.id}-description`} className="door-description">{door.description}</p>
                 <ul id={`door-${door.id}-chips`} className="door-chips" aria-label={`${door.name} features`}>
-                  {door.chips.map((chip) => <li key={chip}>{chip}</li>)}
+                  {door.chips.map((chip, index) => <li id={`door-${door.id}-chip-${index}`} key={chip}>{chip}</li>)}
                 </ul>
                 <span id={`door-${door.id}-action`} className="door-action">
                   {door.action}<span aria-hidden="true">→</span>
                 </span>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
 

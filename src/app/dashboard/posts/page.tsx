@@ -181,7 +181,7 @@ export default function BlogDashboardPage() {
                   placeholder="Post Title"
                   value={form.title}
                   onChange={handleTitleChange}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 />
               </div>
               <div>
@@ -194,7 +194,7 @@ export default function BlogDashboardPage() {
                   value={form.slug}
                   disabled={Boolean(editing)}
                   onChange={(e) => setForm({ ...form, slug: generateSlug(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 />
               </div>
             </div>
@@ -221,7 +221,7 @@ export default function BlogDashboardPage() {
                   type="date"
                   value={form.publishedAt}
                   onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 />
               </div>
               <div>
@@ -232,7 +232,7 @@ export default function BlogDashboardPage() {
                   placeholder="ecommerce, ai, marketing"
                   value={form.tags}
                   onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 />
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function BlogDashboardPage() {
                 value={form.excerpt}
                 onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
                 rows={2}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 resize-none"
+                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 resize-none"
               />
             </div>
 
@@ -260,7 +260,7 @@ export default function BlogDashboardPage() {
                 value={form.content}
                 onChange={(e) => setForm({ ...form, content: e.target.value })}
                 rows={8}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 resize-y"
+                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 resize-y"
               />
             </div>
 
@@ -272,7 +272,7 @@ export default function BlogDashboardPage() {
                 placeholder="https://example.com/image.png"
                 value={form.coverImageUrl}
                 onChange={(e) => setForm({ ...form, coverImageUrl: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
               />
             </div>
 
@@ -285,7 +285,7 @@ export default function BlogDashboardPage() {
                   placeholder="Meta Title"
                   value={form.metaTitle}
                   onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 />
               </div>
               <div>
@@ -296,7 +296,7 @@ export default function BlogDashboardPage() {
                   placeholder="Meta Description"
                   value={form.metaDescription}
                   onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 />
               </div>
             </div>
@@ -311,9 +311,9 @@ export default function BlogDashboardPage() {
         )}
 
         {loading ? (
-          <div className="text-center py-12 text-sm text-slate-500">Loading posts...</div>
+          <div className="text-center py-12 text-sm text-slate-400">Loading posts...</div>
         ) : items.length === 0 ? (
-          <div className="text-center py-12 text-sm text-slate-500">No blog posts yet.</div>
+          <div className="text-center py-12 text-sm text-slate-400">No blog posts yet.</div>
         ) : (
           <div className="rounded-xl border border-slate-800/50 bg-slate-950/40 overflow-hidden divide-y divide-slate-800/50">
             {items.map((p) => (
@@ -346,13 +346,13 @@ export default function BlogDashboardPage() {
                       </span>
                     )}
                   </div>
-                  {p.excerpt && <p className="text-xs text-slate-500 mt-2 truncate max-w-2xl">{p.excerpt}</p>}
+                  {p.excerpt && <p className="text-xs text-slate-400 mt-2 truncate max-w-2xl">{p.excerpt}</p>}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={() => toggleStatus(p.id, p.status)}
                     className={`p-1.5 rounded-lg transition-colors ${
-                      p.status === "published" ? "text-green-400 hover:bg-green-500/10" : "text-slate-500 hover:text-green-400 hover:bg-green-500/10"
+                      p.status === "published" ? "text-green-400 hover:bg-green-500/10" : "text-slate-400 hover:text-green-400 hover:bg-green-500/10"
                     }`}
                   >
                     <CheckCircle className="w-4 h-4" />
@@ -367,7 +367,7 @@ export default function BlogDashboardPage() {
                     type="button"
                     onClick={() => deleteItem(p.id)}
                     aria-label={`Move ${p.title} to draft`}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                   >
                     <Trash className="w-4 h-4" />
                   </button>

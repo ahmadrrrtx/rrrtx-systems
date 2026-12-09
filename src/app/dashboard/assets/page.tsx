@@ -72,33 +72,33 @@ export default function AssetsPage() {
         <div className="p-5 rounded-xl border border-slate-800/50 bg-slate-950/40 space-y-4">
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="dashboard-assets-owner-1" className="block text-xs text-slate-500 mb-1.5 uppercase tracking-wider">Owner</label>
+              <label htmlFor="dashboard-assets-owner-1" className="block text-xs text-slate-400 mb-1.5 uppercase tracking-wider">Owner</label>
               <input
                   id="dashboard-assets-owner-1"
                   name="dashboard-assets-owner-1"
                 value={owner}
                 onChange={(e) => setOwner(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
               />
             </div>
             <div>
-              <label htmlFor="dashboard-assets-repository-2" className="block text-xs text-slate-500 mb-1.5 uppercase tracking-wider">Repository</label>
+              <label htmlFor="dashboard-assets-repository-2" className="block text-xs text-slate-400 mb-1.5 uppercase tracking-wider">Repository</label>
               <input
                   id="dashboard-assets-repository-2"
                   name="dashboard-assets-repository-2"
                 value={repo}
                 onChange={(e) => setRepo(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-500 mb-1.5 uppercase tracking-wider">Path</label>
+              <label className="block text-xs text-slate-400 mb-1.5 uppercase tracking-wider">Path</label>
               <div className="flex gap-2">
                 <input
                   value={path}
                   onChange={(e) => setPath(e.target.value)}
                   placeholder="e.g. assets/"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 />
                 <button
                   type="button"
@@ -130,11 +130,11 @@ export default function AssetsPage() {
         )}
 
         {loading ? (
-          <div className="text-center py-12 text-sm text-slate-500">Loading assets...</div>
+          <div className="text-center py-12 text-sm text-slate-400">Loading assets...</div>
         ) : assets.length === 0 ? (
           <div className="text-center py-12">
             <Code className="w-8 h-8 text-slate-600 mx-auto mb-3" />
-            <p className="text-sm text-slate-500">Enter a repo and click the arrow to browse assets.</p>
+            <p className="text-sm text-slate-400">Enter a repo and click the arrow to browse assets.</p>
           </div>
         ) : (
           <div className="rounded-xl border border-slate-800/50 bg-slate-950/40 overflow-hidden divide-y divide-slate-800/50">
@@ -158,7 +158,7 @@ export default function AssetsPage() {
                   )}
                   <div className="min-w-0">
                     <p className="text-sm text-white truncate">{item.name}</p>
-                    <p className="text-xs text-slate-500 truncate">{item.path}</p>
+                    <p className="text-xs text-slate-400 truncate">{item.path}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">

@@ -162,27 +162,27 @@ export default function ProjectsPage() {
                 value={formData.slug}
                   disabled={Boolean(editing)}
                 onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 required
               />
               <input
                 placeholder="Title"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
                 required
               />
               <input
                 placeholder="Client Name"
                 value={formData.clientName}
                 onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
-                className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
               />
               <input
                 placeholder="Industry"
                 value={formData.industry}
                 onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+                className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
               />
             </div>
             <textarea
@@ -190,27 +190,27 @@ export default function ProjectsPage() {
               value={formData.challenge}
               onChange={(e) => setFormData({ ...formData, challenge: e.target.value })}
               rows={2}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 resize-none"
+              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 resize-none"
             />
             <textarea
               placeholder="Solution"
               value={formData.solution}
               onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
               rows={2}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 resize-none"
+              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 resize-none"
             />
             <textarea
               placeholder="Results"
               value={formData.results}
               onChange={(e) => setFormData({ ...formData, results: e.target.value })}
               rows={2}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 resize-none"
+              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 resize-none"
             />
             <input
               placeholder="Image URL"
               value={formData.imageUrl}
               onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
+              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-cyan-500/50"
             />
             <div className="flex items-center gap-2">
               <input
@@ -233,7 +233,7 @@ export default function ProjectsPage() {
                 <option value="draft">Draft (hidden)</option>
                 <option value="published">Published (live)</option>
               </select>
-              <span className="text-xs text-slate-500">Only published projects show on the public site.</span>
+              <span className="text-xs text-slate-400">Only published projects show on the public site.</span>
             </div>
             <button
               type="submit"
@@ -245,9 +245,9 @@ export default function ProjectsPage() {
         )}
 
         {loading ? (
-          <div className="text-center py-12 text-sm text-slate-500">Loading projects...</div>
+          <div className="text-center py-12 text-sm text-slate-400">Loading projects...</div>
         ) : projects.length === 0 ? (
-          <div className="text-center py-12 text-sm text-slate-500">No projects yet. Add your first case study.</div>
+          <div className="text-center py-12 text-sm text-slate-400">No projects yet. Add your first case study.</div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {projects.map((project) => (
@@ -264,7 +264,7 @@ export default function ProjectsPage() {
                     <button
                       onClick={() => togglePublish(project.id, project.status)}
                       className={`p-1.5 rounded-lg transition-colors ${
-                        project.status === "published" ? "text-green-400 bg-green-500/10" : "text-slate-500 hover:text-white"
+                        project.status === "published" ? "text-green-400 bg-green-500/10" : "text-slate-400 hover:text-white"
                       }`}
                       title={project.status === "published" ? "Unpublish" : "Publish"}
                     >
@@ -273,7 +273,7 @@ export default function ProjectsPage() {
                     <button
                       onClick={() => toggleFeatured(project.id, project.featured)}
                       className={`p-1.5 rounded-lg transition-colors ${
-                        project.featured ? "text-cyan-400 bg-cyan-500/10" : "text-slate-500 hover:text-white"
+                        project.featured ? "text-cyan-400 bg-cyan-500/10" : "text-slate-400 hover:text-white"
                       }`}
                       title={project.featured ? "Unfeature" : "Feature"}
                     >
@@ -288,7 +288,7 @@ export default function ProjectsPage() {
                     </button>
                     <button
                       onClick={() => deleteProject(project.id)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 transition-colors"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 transition-colors"
                       aria-label={`Move ${project.title} to draft`}
                     >
                       <Trash className="w-3.5 h-3.5" />
@@ -300,7 +300,7 @@ export default function ProjectsPage() {
                     <SmartImage src={project.imageUrl} alt={project.title} sizes="(min-width: 1024px) 33vw, 100vw" className="w-full h-full object-cover" />
                   </div>
                 )}
-                <div className="flex items-center gap-2 text-xs text-slate-500">
+                <div className="flex items-center gap-2 text-xs text-slate-400">
                   <span className={`px-2 py-0.5 rounded-md border ${
                     project.status === "published"
                       ? "bg-green-500/10 text-green-400 border-green-500/20"

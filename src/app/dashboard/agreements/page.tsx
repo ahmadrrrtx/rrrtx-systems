@@ -46,7 +46,7 @@ type LoadedDoc = DocRow & {
 };
 
 const inputCls =
-  "w-full rounded-md border border-slate-700/70 bg-slate-950/70 px-2.5 py-1.5 text-[13px] text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/70";
+  "w-full rounded-md border border-slate-700/70 bg-slate-950/70 px-2.5 py-1.5 text-[13px] text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500/70";
 const labelCls = "block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1";
 const btn =
   "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-[12.5px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
@@ -56,7 +56,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <div>
       <label className={labelCls}>{label}</label>
       {children}
-      {hint ? <p className="mt-1 text-[11px] leading-snug text-slate-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[11px] leading-snug text-slate-400">{hint}</p> : null}
     </div>
   );
 }
@@ -312,11 +312,11 @@ export default function AgreementsPage() {
         {showList ? (
           <div className="rounded-xl border border-slate-800/50 bg-slate-950/40 overflow-hidden">
             {loadingList ? (
-              <div className="p-6 text-sm text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading documents…</div>
+              <div className="p-6 text-sm text-slate-400 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading documents…</div>
             ) : docs.length === 0 ? (
               <div className="p-10 text-center">
                 <PenLine className="w-8 h-8 text-slate-600 mx-auto mb-3" />
-                <p className="text-sm text-slate-500">No documents yet — fill the form to create your first agreement or invoice.</p>
+                <p className="text-sm text-slate-400">No documents yet — fill the form to create your first agreement or invoice.</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-800/50">
@@ -327,7 +327,7 @@ export default function AgreementsPage() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-bold text-white text-sm font-mono">{d.documentNo}</span>
                           <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${statusPill(d.status)}`}>{d.status}</span>
-                          <span className="text-[11px] text-slate-500">{d.docType.replace("_", " ")}</span>
+                          <span className="text-[11px] text-slate-400">{d.docType.replace("_", " ")}</span>
                         </div>
                         <p className="text-[12.5px] text-slate-400 mt-1 truncate">
                           {d.clientEmail || "no client email"} · {d.signedName ? `signed by ${d.signedName}` : d.viewCount > 0 ? `viewed ${d.viewCount}×` : "not viewed yet"}
@@ -465,7 +465,7 @@ export default function AgreementsPage() {
                         <input className={inputCls} placeholder="Description" value={it.desc} onChange={(e) => set("items", form.items.map((x, j) => (j === i ? { ...x, desc: e.target.value } : x)))} />
                         <input type="number" className={inputCls} placeholder="Qty" value={it.qty} onChange={(e) => set("items", form.items.map((x, j) => (j === i ? { ...x, qty: Number(e.target.value) || 0 } : x)))} />
                         <input type="number" className={inputCls} placeholder="Rate" value={it.rate} onChange={(e) => set("items", form.items.map((x, j) => (j === i ? { ...x, rate: Number(e.target.value) || 0 } : x)))} />
-                        <button aria-label={`Remove item ${i + 1}`} onClick={() => set("items", form.items.filter((_, j) => j !== i))} className="p-1.5 text-slate-500 hover:text-rose-400 cursor-pointer">
+                        <button aria-label={`Remove item ${i + 1}`} onClick={() => set("items", form.items.filter((_, j) => j !== i))} className="p-1.5 text-slate-400 hover:text-rose-400 cursor-pointer">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -474,7 +474,7 @@ export default function AgreementsPage() {
                       <Plus className="w-4 h-4" /> Add line item
                     </button>
                     <div className="text-right text-sm font-semibold text-cyan-300">
-                      Total: {formatMoney(form.cur, invTotals.total)} <span className="text-slate-500 font-normal">(subtotal {formatMoney(form.cur, invTotals.subtotal)} + tax {formatMoney(form.cur, invTotals.taxAmount)})</span>
+                      Total: {formatMoney(form.cur, invTotals.total)} <span className="text-slate-400 font-normal">(subtotal {formatMoney(form.cur, invTotals.subtotal)} + tax {formatMoney(form.cur, invTotals.taxAmount)})</span>
                     </div>
                   </div>
                   <Field label="Payment details" hint="Bank / Wise / JazzCash details printed on the invoice">
@@ -534,7 +534,7 @@ export default function AgreementsPage() {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[12px] text-slate-500 leading-snug">
+                  <p className="text-[12px] text-slate-400 leading-snug">
                     Generates a private signing link (unguessable token). If the email service is configured, the link is also emailed to the client directly.
                   </p>
                 )}
@@ -552,7 +552,7 @@ export default function AgreementsPage() {
                 ) : null}
                 <div>Views: <b className="text-slate-200">{current.viewCount ?? docs.find((d) => d.id === current.id)?.viewCount ?? 0}</b></div>
                 {current.signedAt ? <div>Signed by <b className="text-emerald-300">{current.signedName}</b> on {new Date(current.signedAt).toLocaleString()}</div> : null}
-                {current.status === "sent" && current.viewCount === 0 ? <div className="text-slate-500">Not opened yet.</div> : null}
+                {current.status === "sent" && current.viewCount === 0 ? <div className="text-slate-400">Not opened yet.</div> : null}
                 {current.status === "sent" ? (
                   <div className="flex gap-2 pt-1">
                     <button onClick={sendDoc} disabled={busy !== null} className={`${btn} border border-slate-700 bg-slate-800/60 text-slate-200`}>

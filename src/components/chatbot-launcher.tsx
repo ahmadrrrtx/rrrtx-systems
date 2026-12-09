@@ -42,7 +42,7 @@ export function ChatbotLauncher() {
       <button
         type="button"
         onClick={() => { void activate(); }}
-        aria-label="Open RRRTX assistant"
+        aria-label="Ask RRRTX — Open RRRTX assistant"
         className="inline-flex h-12 items-center gap-2 rounded-full border border-ink bg-paper px-4 text-ink shadow-[0_8px_24px_-8px_rgba(16,18,16,0.35)] transition-colors duration-200 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
       >
         <span className="h-2 w-2 rounded-full bg-green" aria-hidden="true" />

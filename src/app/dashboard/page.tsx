@@ -102,7 +102,7 @@ export default function DashboardPage() {
                 <div className="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center">
                   <stat.icon className={`w-3.5 h-3.5 ${stat.color}`} />
                 </div>
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider">{stat.label}</span>
+                <span className="text-[10px] text-slate-400 uppercase tracking-wider">{stat.label}</span>
               </div>
               <div className={`text-xl font-bold ${stat.color}`}>{stat.value}</div>
             </div>
@@ -137,7 +137,7 @@ export default function DashboardPage() {
           ) : recentLeads.length === 0 ? (
             <div className="p-8 text-center">
               <Inbox className="w-6 h-6 text-slate-600 mx-auto mb-2" />
-              <p className="text-sm text-slate-500">No leads yet. Submit a test via the contact form.</p>
+              <p className="text-sm text-slate-400">No leads yet. Submit a test via the contact form.</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-800/50">
@@ -220,7 +220,7 @@ export default function DashboardPage() {
                   <div className="text-sm font-medium text-white group-hover:text-cyan-400 transition-colors">
                     {action.label}
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">{action.desc}</div>
+                  <div className="text-xs text-slate-400 mt-0.5">{action.desc}</div>
                 </div>
               </Link>
             </div>

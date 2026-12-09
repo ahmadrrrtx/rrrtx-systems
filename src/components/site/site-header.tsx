@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -15,9 +15,28 @@ import { PRIMARY_NAV } from "./nav";
  */
 export function SiteHeader() {
   const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // The global progress line follows the whole header, including the mobile
+  // menu when expanded. Measuring on resize/menu changes also handles text zoom.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const measure = () => root.style.setProperty("--site-header-height", `${header.offsetHeight}px`);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(header);
+    window.addEventListener("resize", measure, { passive: true });
+    measure();
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+      root.style.removeProperty("--site-header-height");
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -61,6 +80,9 @@ export function SiteHeader() {
 
   return (
     <header
+      ref={headerRef}
+      data-site-header
+      data-header-hidden={hidden && !menuOpen ? "true" : undefined}
       className={cn(
         "sticky top-0 z-50 w-full transition-[transform,background-color,border-color] duration-300 ease-[var(--ease-brand)]",
         hidden && !menuOpen ? "-translate-y-full" : "translate-y-0",

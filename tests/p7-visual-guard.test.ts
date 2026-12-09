@@ -126,13 +126,11 @@ describe("P7 stage contract (hero v2 — CHAPTERS-PLAN §C–§G)", () => {
   const stage = read("src/components/home/hero-stage.tsx");
   const hero = heroSource();
 
-  it("ships the hand-built inline poster as the SSR visual", () => {
-    // PosterPlate is a server component (§L: SVG stays out of client JS);
-    // the server parent passes it into the stage as children.
-    expect(hero).toContain("PosterPlate");
-    expect(
-      existsSync(join(ROOT, "src/components/home/poster-plate.tsx")),
-    ).toBe(true);
+  it("ships a static still of the approved scene as the SSR fallback", () => {
+    expect(hero).toContain("LiveSystemPoster");
+    expect(existsSync(join(ROOT, "src/components/home/poster-plate.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "public/assets/live-system-poster.webp"))).toBe(true);
+    expect(read("src/components/home/live-system-poster.tsx")).toContain('data-live-system-poster');
     expect(stage).toContain("{poster}");
     expect(stage).toContain('aria-hidden="true"');
     expect(stage).toContain("data-hero-stage");
@@ -170,7 +168,7 @@ describe("P7 stage contract (hero v2 — CHAPTERS-PLAN §C–§G)", () => {
     expect(stage).toContain('rootMargin: "200px"');
   });
 
-  it("wires ambient layers + entrance/verb/exit chrome", () => {
+  it("wires ambient layers + entrance/verb and the non-fading card handoff", () => {
     expect(hero).toContain("hero-dotgrid"); // §D.1 dot grid, zero JS
     expect(hero).toContain("DepthArcs"); // §D.3 two concentric arcs
     expect(stage).toContain("hero-ambient-dots"); // §D.2 poster-path 8 dots
@@ -181,9 +179,11 @@ describe("P7 stage contract (hero v2 — CHAPTERS-PLAN §C–§G)", () => {
     expect(stage).toContain("hero:verb");
     expect(stage).toContain("cueHidden"); // scroll cue fades after first scroll
     expect(stage).toContain("Magnetic");
-    expect(stage).toContain('end: "+=60vh"'); // §G1 exit scrub, no pin
-    expect(stage).toContain("scrub: true");
-    expect(stage).not.toContain("pin: true"); // hero is never pinned
+    expect(stage).toContain('hero.dataset.heroCard = "ready"');
+    expect(stage).toContain('hero:covered');
+    expect(stage).not.toContain("opacity: 0.2"); // owner removed old exit fade
+    expect(stage).not.toContain('end: "+=60vh"');
+    expect(stage).not.toContain("pin: true"); // no extra ScrollTrigger pin
   });
 });
 

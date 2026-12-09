@@ -1,15 +1,18 @@
 # HERO v2 + CAPABILITIES STAGE + TWO DOORS + SCROLL SYSTEM — build plan
 
-**Status:** P1 approved with a small R-up adjustment; P2 READY FOR OWNER REVIEW — stop before P3
+**Status:** P1, P2 and the scoped P3 motion refinement were approved locally. The
+owner later requested a carefully backed-up GitHub push and Vercel deployment;
+production database backup/migration, LCP and deployed Lighthouse remain open.
 **Branch:** `feat/home-chapters` (from `12e7194` = hero P1 on `feat/hero-live-system`)
 **Gate every commit:** `npm run check` (lint && tsc && vitest && build)
-**Preview:** Vercel per phase — push still blocked (no deploy creds); local preview stands
-(owner asked; flagged as open item Q2 below).
+**Preview:** local Arena preview per phase. The previous production code is
+preserved on GitHub as `backup/old-site-0dc4bbd`. P3 verification is recorded in
+`P3-DOORS-REVIEW.md` and `P3-MOTION-REFINEMENT-REVIEW.md`.
 **Deps:** task says "three, @react-three/fiber, gsap+ScrollTrigger, lenis already installed;
 add NO new dependencies" — audit result in §B. **Q1 RESOLVED:** scene = raw three.js
 (owner: "choose best according to task" — the add-none rule wins; previously approved
 scene at `72ff67f` was raw three as well). **Q2 RESOLVED:** preview per phase = local
-`:3000` (Vercel push stays blocked).
+`:3000`; the owner later requested a carefully backed-up release.
 
 ---
 
@@ -23,14 +26,14 @@ scene at `72ff67f` was raw three as well). **Q2 RESOLVED:** preview per phase = 
    standalone `ScrollTrigger.create()` with `onUpdate` stepping discrete states.
    Inner animations = independent tweens/`gsap.to` without `scrollTrigger`.
 2. **Two `to()`s on the same property with different STs** jump backwards (start values
-   cached at creation). Rule: a property is animated by exactly one owner per element
-   (hero exit owns `.hero-inner` y/opacity; stage scale owned by the same tween).
+   cached at creation). Rule: a property is animated by exactly one owner per element.
+   Owner P2 review superseded the former hero y/opacity exit; its content stays opaque.
 3. Debug discipline: get it working without ScrollTrigger first, then hook it up.
 
 ### A2. gsap.com/docs/v3/Plugins/ScrollTrigger
 - Pin: `pin: true` + `end: "+=Npx"`; **`pinSpacing` default true** pushes siblings down
   (capabilities stage uses default true — chapter height = pin distance + section height).
-- `scrub: 1` softens catch-up; we use **`scrub: true`** for hero exit (direct 1:1).
+- `scrub: 1` softens catch-up; capability card positions track scroll directly.
 - `anticipatePin: 1` to kill the unpinned flash on fast scroll (rotator precedent).
 - `invalidateOnRefresh: true` + `ScrollTrigger.refresh()` on font load/resize (rotator
   precedent already uses invalidateOnRefresh).
@@ -97,8 +100,8 @@ continue reporting both figures; do not present the original full count as passi
 | Layout | **exact desktop split: left 55% / right 45%**, gap 48 (same as today ≥1024 — the 768–1023 stacked variant from hero-P1 is **removed**) | single column, order **kicker → H1 → sub → CTAs → STAGE → proof strip** |
 | Headline | `clamp(44px, 5.28vw, 76px)` → exactly 44 @768, 76 @1440 (current 6vw yields 46 @768 — corrected) | 44px floor |
 | Stage | fixed `aspect-ratio: 4/3`, **lifted slightly to sit beside the headline** (owner P1 review; preserve the approved stage) | poster 240px tall, full-width, before proof |
-| 3D | **enabled at ≥768 + `pointer:fine`** (was ≥1024), DPR cap 1.75, auto-degrade kept | poster + CSS float (±6px) |
-| Touch tablet (≥768 + coarse) | poster + CSS float ±8px | same |
+| 3D | **enabled at ≥768 + `pointer:fine`** (was ≥1024), DPR cap 1.75, auto-degrade kept | still captured from the new scene |
+| Touch tablet (≥768 + coarse) | still captured from the new scene | same |
 | Nav | inline links ≥900, burger <900 (unchanged) | burger |
 | Vertical fit | `min-height: 100svh` chapter, **top-anchored `padding-top: 96px` max** (kills the ~150px nav→kicker void; SCROLL cue stays bottom-anchored so tail space is used) | natural flow, **48px rhythm** between ordered blocks (no dead gaps) |
 | Hero copy | unchanged (kicker, chip, H1, sub, CTAs, proof, SCROLL cue) | same |
@@ -128,7 +131,10 @@ CSS float dots hidden under RM.
 ## E. Scene (built in P1; choreography frozen after)
 
 Base: three.js (see Q1) mounted by the existing loader gates in `hero-stage.tsx`,
-poster stays mounted beneath, 400ms opacity crossfade after first frame.
+poster stays mounted beneath, 400ms opacity crossfade after first frame. The former
+separately animated SVG poster has been replaced with a still captured from the approved
+live scene, including for mobile and reduced motion. The owner confirmed that the
+separate pre-animation/mobile poster was the older R they wanted removed.
 
 **Legibility deltas vs old scene spec:** core **scale ×1.25** (≈2.19 units tall),
 extrude **depth 0.34, bevelSize 0.025** (green sides read as 3D), **base group
@@ -167,19 +173,20 @@ avoids overflow — visual QA at 390 in §M). Mono 13px, green numbers, 1px top 
 
 ## G. Pin timelines (task §0 "pin timeline")
 
-### G1. Hero exit — NO pin
-- One `useGsapEffect` setup: `ScrollTrigger.create({trigger: hero, start: "top top",
-  end: "+=60vh", scrub: true, onUpdate})` → **single timeline** `gsap.to(".hero-inner",
-  {y: −40, opacity: 0.2})` + `gsap.to(".hero-stage", {scale: 0.96})` as one
-  timeline-level scrub (one owner per element — A1.2). `invalidateOnRefresh: true`.
-- Next section ("We build") carries `border-top: 1px` and sits above (z) so it slides
-  over the line as hero fades. No pin, no spacer — e2e `.pin-spacer` count for hero = 0.
-- RM: exit skipped (hero static at final state).
+### G1. Hero → capabilities card handoff (P2 owner correction)
+- The former 60vh GSAP exit fade/scale is removed. The hero remains fully opaque as
+  the next chapter's rounded edge scrolls over it; the transition is reversible.
+- CSS sticky lives only inside the opening chapter wrapper, with a measured negative
+  top when the hero is taller than the viewport. This allows mobile visitors to see
+  the entire hero before it sticks. No additional ScrollTrigger pin is introduced.
+- Late hydration/media opt-in does not pull an already-scrolled hero back into view.
+  Focused hero links are revealed if covered, and the live scene/ambient dots pause
+  once the next card completely covers them. Reduced motion uses normal flow.
 
 ### G2. Capabilities stage — pin (desktop ≥1024, and 768–1023 per task)
 - Section `min-height: 100vh`, `ScrollTrigger.create({trigger, start: "top top",
-  end: "+=150vh", pin: true, pinSpacing: true (default), anticipatePin: 1,
-  invalidateOnRefresh: true, onUpdate})` → **chapter occupies ≈250vh total**
+  end: "+=150vh", pin: true, pinType: "transform", pinSpacing: true (default),
+  anticipatePin: 1, invalidateOnRefresh: true, onUpdate})` → **chapter occupies ≈250vh total**
   (100vh section + 150vh pin distance).
 - `onUpdate`: `step = min(4, floor(progress * 5))` → update active semantics only
   when the step changes; visual transforms track scroll without React state per frame.
@@ -195,7 +202,9 @@ avoids overflow — visual QA at 390 in §M). Mono 13px, green numbers, 1px top 
   and shows every card in the static list.
 - Refresh: `ScrollTrigger.refresh()` after fonts load + on resize (LenisProvider route
   refresh already covers SPA nav); cleanup uses `gsap.context` plus an explicit kill
-  for a pin created later by the visibility observer.
+  for a pin created later by the visibility observer. The existing Selected Work pin
+  also uses transform pinning internally to avoid full-screen CLS on entering/exiting;
+  its existing gallery, content, keyboard and animation behavior remain intact.
 
 ## H. "We build" → pinned evidence stage (replaces `RotatingWordSection` entirely)
 
@@ -265,13 +274,17 @@ avoids overflow — visual QA at 390 in §M). Mono 13px, green numbers, 1px top 
 
 - **Progress bar:** 2px, green, fixed directly under the header, `transform: scaleX()`
   only (no width/layout), updated from a standalone `ScrollTrigger` progress (global,
-  created once in a small client component mounted in `layout.tsx` next to
-  LenisProvider — Lenis already feeds `ScrollTrigger.update`). Under RM: keep the bar
-  (scroll-state indicator, transform-only, no transition).
+  created in a small client component mounted in `layout.tsx` near LenisProvider —
+  Lenis already feeds `ScrollTrigger.update`). A native scroll/resize fallback keeps
+  the fraction correct when streaming/pin spacing changes the document height or the
+  motion chunk fails. It follows the header's hide/show edge and measured height,
+  including the expanded mobile menu. Under RM: keep the bar (scroll-state indicator,
+  transform-only, no transition).
 - **Numbered chapter kickers:** `01 — WHAT WE BUILD`, `02 — TWO WAYS WE WORK` (§H/§I);
   hero keeps its existing un-numbered kicker row.
-- **Rhythm:** 120px vertical padding on the two in-scope chapters (other sections
-  untouched per §DO-NOT).
+- **Rhythm:** 120px vertical padding on the two in-scope chapters. The pinned stage
+  compacts only where short viewports otherwise clip controls; other section spacing
+  is unchanged.
 - Lenis + ST sync / ticker / lagSmoothing(0): **already shipped** (§B) — no change.
 - All new motion transform/opacity only; CLS < 0.05.
 
@@ -280,8 +293,8 @@ avoids overflow — visual QA at 390 in §M). Mono 13px, green numbers, 1px top 
 | Condition | Result |
 |---|---|
 | ≥768 + fine pointer + ok | 3D scene + particles + verb-sync |
-| ≥768 + coarse (touch tablet) | poster + CSS float ±8px + 8-dot CSS particles |
-| <768 | poster 240px + CSS float ±6px + 8-dot CSS particles |
+| ≥768 + coarse (touch tablet) | still of approved scene + 8-dot CSS particles |
+| <768 | still of approved scene, 240px stage + 8-dot CSS particles |
 | prefers-reduced-motion | static poster, **no particles/drift/float/exit/pin**, entrance instant, capabilities = static stacked list, chapter content complete |
 | saveData / no WebGL / context lost / kill switch `NEXT_PUBLIC_HERO_3D=off` | poster remains, never blank; grid + arcs still visible |
 | scene EMA >26ms | unmount scene, poster stays |
@@ -313,7 +326,7 @@ Screenshots: **390 / 768 / 810 / 1024 / 1440** + **reduced-motion 390 & 1440**.
 | d | verb-sync pulse still fires | e2e: with 3D enabled, wait ≤10s for `[data-verb].is-active`-style state (class name finalized at build) |
 | e | no CLS on canvas swap | e2e: PerformanceObserver `layout-shift` entries ≈ 0 across scene mount |
 | f | axe 0 violations | e2e (home suite, existing pattern) |
-| g | **no nested ScrollTriggers (lint)** | AST-based vitest guard on home/motion: fail if a tween *controlled by a timeline* contains its own `scrollTrigger`, or a file contains >1 `pin: true`. A timeline-level `scrollTrigger` is valid and required by §A1 and the hero exit; it is not a nested child trigger. |
+| g | **no nested ScrollTriggers (lint)** | AST-based vitest guard on home/motion: fail if a tween *controlled by a timeline* contains its own `scrollTrigger`, or a file contains >1 `pin: true`. A timeline-level `scrollTrigger` is valid; it is not a nested child trigger. The corrected hero transition has no trigger or opacity scrub. |
 | h | bundle report within budget | vitest-adjacent script (gzip method) asserting initial ≤170KB gz; run as part of P3 QA |
 
 ## N. Guard / test impact map
@@ -359,5 +372,12 @@ Screenshots: **390 / 768 / 810 / 1024 / 1440** + **reduced-motion 390 & 1440**.
   legacy-inclusive total remains separately reported, not represented as passing.
   LCP <1s and deployed Lighthouse remain separate, unresolved gates.
 - **P1 review:** approved, with the animated R to move a little upward beside the
-  headline. P2 is authorized and should feel like smoothly rolling cards; P3 still
-  requires a P2 preview and owner approval.
+  headline. P2 was authorized to feel like smoothly rolling cards.
+- **P2 review:** approved. Owner asks to keep the new animated R and rolling cards,
+  remove the mid-scroll hero fade, and remove only the older R animation—not other
+  animations. Separate legacy scenes had already been deleted; the former animated SVG
+  poster was replaced with a still of the new approved scene so fallbacks stay intact.
+  The owner subsequently confirmed that this separate poster was the older R target.
+- **P3 refinement:** owner requested card-over-card scrolling, an opaque handoff to
+  the following chapter, and orbit, float and cursor motion on the existing new R.
+  The implementation and checks are tracked in `P3-MOTION-REFINEMENT-PLAN.md`.

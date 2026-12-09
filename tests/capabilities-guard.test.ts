@@ -59,9 +59,12 @@ describe("capabilities evidence contract", () => {
     expect(stage).toContain("<CapabilitiesExperience>");
     expect(interaction).toContain('dataset.capabilitiesPinned = "true"');
     expect(interaction).toContain('id: "capabilities-stage"');
-    expect(interaction).toContain("window.innerHeight * 1.5");
+    expect(interaction).toContain("window.innerHeight * 3");
     expect(interaction).toContain("card.inert = inactive");
-    expect(css).toContain("scroll-snap-type: x mandatory");
+    expect(interaction).toContain("(1 - eased) * 100");
+    expect(interaction).toContain('handoff.dataset.capabilitiesHandoff = "ready"');
+    expect(css).toContain("overflow: clip");
+    expect(css).not.toContain("scroll-snap-type: x mandatory");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });

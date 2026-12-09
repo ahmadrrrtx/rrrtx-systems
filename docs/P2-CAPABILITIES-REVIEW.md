@@ -1,5 +1,8 @@
 # P2 capabilities stage — owner review
 
+> Historical P2 snapshot: the owner approved this preview and authorized P3.
+> Later P3 changes are tracked separately.
+
 ## Scope ready for review
 
 - The animated R is lifted beside the approved headline; the rest of the P1

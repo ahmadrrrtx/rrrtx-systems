@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useGsapEffect } from "@/components/motion/use-gsap-effect";
+import { scrollToY } from "@/components/motion/lenis-registry";
 import { waitForHeroPaint } from "@/components/motion/hero-paint";
+import { usePrefersReducedMotion } from "@/components/motion/use-media";
 
 /**
  * P1 hero v2 stage chrome (docs/CHAPTERS-PLAN.md §C–§G).
  *
  * - HeroStage: fixed-aspect stage (zero CLS): 240px <768, 4:3 ≥768.
- *   Poster paints in SSR HTML — pre-boot visual, reduced-motion visual,
- *   permanent fallback. Ambient = 8 CSS dots (poster path). The live scene
+ *   A still captured from the approved live scene is the pre-boot,
+ *   reduced-motion, and permanent fallback. Ambient = 8 CSS dots (poster path). The live scene
  *   mounts only through the §E loader gates (kill switch → ≥768 → fine
  *   pointer → !RM → !saveData → IO 200px → hero paint → idle) and crossfades over the
  *   poster (poster stays mounted: LCP + zero CLS).
- * - HeroEffects: scroll cue, hero:verb listener (H1 underline sweep), and
- *   the §G1 exit scrub (60vh, no pin) via the lazy gsap kernel.
+ * - HeroEffects: scroll cue, hero:verb listener, and a reversible CSS-sticky
+ *   card handoff to capabilities. No hero opacity scrub or nested pin.
  * - Magnetic: ≤4px pull on the primary CTA; off under RM / coarse pointers.
  *
  * No three.js import in this file — the scene loads only through the
@@ -29,12 +30,31 @@ function AmbientDots({ dimmed }: { dimmed: boolean }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let inView = true;
+    let covered = el.closest<HTMLElement>('[aria-label="Introduction"]')?.dataset.heroCovered === "true";
+    let pageVisible = !document.hidden;
+    const stage = el.closest<HTMLElement>("[data-hero-stage]");
+    const sync = () => {
+      const idle = !inView || covered || !pageVisible;
+      el.classList.toggle("is-paused", idle);
+      stage?.classList.toggle("is-motion-idle", idle);
+    };
     const io = new IntersectionObserver(
-      ([entry]) => el.classList.toggle("is-paused", !entry.isIntersecting),
+      ([entry]) => { inView = entry.isIntersecting; sync(); },
       { rootMargin: "120px" },
     );
+    const onCovered = (event: Event) => { covered = Boolean((event as CustomEvent<boolean>).detail); sync(); };
+    const onVisibility = () => { pageVisible = !document.hidden; sync(); };
+    window.addEventListener("hero:covered", onCovered);
+    document.addEventListener("visibilitychange", onVisibility);
     io.observe(el);
-    return () => io.disconnect();
+    sync();
+    return () => {
+      io.disconnect();
+      window.removeEventListener("hero:covered", onCovered);
+      document.removeEventListener("visibilitychange", onVisibility);
+      stage?.classList.remove("is-motion-idle");
+    };
   }, []);
 
   return (
@@ -53,14 +73,39 @@ type LiveScene = React.ComponentType<{
   onDegrade: () => void;
 }>;
 
+// Transparent layers captured from the approved live scene, not the removed
+// older poster. They are requested only for the coarse/narrow fallback path.
+const FALLBACK_LAYERS = ["left", "base", "right-top", "right-bottom"] as const;
+
 /** Fixed-aspect stage: zero CLS at every breakpoint (task §C). `poster`
- *  is passed from the server parent (PosterPlate is a server component —
- *  its markup hydrates as children, keeping the SVG out of client JS). */
+ *  is passed from the server parent (the still is server-rendered, keeping
+ *  the image markup out of the client bundle). */
 export function HeroStage({ poster }: { poster: React.ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [Scene, setScene] = useState<LiveScene | null>(null);
   const [live, setLive] = useState(false);
   const [posterStatic, setPosterStatic] = useState(false);
+  const [layered, setLayered] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const reduced = usePrefersReducedMotion();
+
+  // A real control lets people pause the new automatic motion. It is hidden
+  // until JS is ready, and remains hidden for reduced-motion/data-saver users.
+  useEffect(() => {
+    const root = rootRef.current;
+    const button = root?.querySelector<HTMLButtonElement>("[data-hero-motion-toggle]");
+    if (!button) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const sync = () => { button.hidden = reduced.matches || Boolean(conn?.saveData); };
+    sync();
+    reduced.addEventListener("change", sync);
+    return () => reduced.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("hero:motion-pause", { detail: paused }));
+  }, [paused]);
 
   // §E loader gates — kill switch checked FIRST; boot only when every gate
   // passes: viewport ≥768, pointer fine, !RM, !saveData, IO 200px, hero paint, idle.
@@ -70,19 +115,31 @@ export function HeroStage({ poster }: { poster: React.ReactNode }) {
     // Check the kill switch first, while still applying a static poster if
     // save-data is also enabled (the two fallback conditions can coexist).
     const killSwitchOff = process.env.NEXT_PUBLIC_HERO_3D === "off";
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const conn = (
       navigator as Navigator & { connection?: { saveData?: boolean } }
     ).connection;
     if (conn?.saveData) {
-      // Data-saver is also a motion fallback: hide the decorative particles
-      // and stop poster drift, not just the WebGL import.
+      // Data-saver keeps the new scene still and hides decorative particles,
+      // rather than downloading or mounting the WebGL scene.
       root.classList.add("is-save-data");
       return () => root.classList.remove("is-save-data");
     }
+    if (!window.matchMedia("(min-width: 768px)").matches || !window.matchMedia("(pointer: fine)").matches) {
+      let cancelled = false;
+      // Keep the complete still in place until all four light layers decode.
+      // This avoids a partial/blank R on slow connections and adds no layout shift.
+      void waitForHeroPaint().then(() => {
+        if (cancelled) return;
+        return Promise.all(FALLBACK_LAYERS.map((name) => {
+          const image = new Image();
+          image.src = `/assets/hero-scene-layers/${name}.webp`;
+          return image.decode();
+        }));
+      }).then(() => { if (!cancelled) setLayered(true); }).catch(() => {});
+      return () => { cancelled = true; };
+    }
     if (killSwitchOff) return;
-    if (!window.matchMedia("(min-width: 768px)").matches) return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
 
     let cancelled = false;
     let idleId = 0;
@@ -135,7 +192,7 @@ export function HeroStage({ poster }: { poster: React.ReactNode }) {
       if (idleId) win.cancelIdleCallback?.(idleId);
       if (timerId) win.clearTimeout(timerId);
     };
-  }, []);
+  }, [reduced]);
 
   const goLive = () => {
     setPosterStatic(true);
@@ -152,31 +209,57 @@ export function HeroStage({ poster }: { poster: React.ReactNode }) {
     <div
       ref={rootRef}
       data-hero-stage
+      data-hero-motion-paused={paused ? "true" : undefined}
       className="relative h-[240px] w-full overflow-hidden md:h-auto md:aspect-[4/3]"
     >
       <AmbientDots dimmed={live} />
       {/* Inline styles, not utilities: unlayered .hero-poster CSS outranks
           Tailwind's layered animate-none/opacity-0 (§L crossfade). */}
       <div
-        className="hero-poster absolute inset-0 h-full w-full"
+        className={`hero-poster absolute inset-0 h-full w-full ${layered ? "is-layered" : ""}`}
         style={{
           animation: posterStatic ? "none" : undefined,
           opacity: live ? 0 : 1,
         }}
       >
         {poster}
+        {layered ? (
+          <div className="hero-fallback-layers" aria-hidden="true" data-hero-fallback-layers>
+            {FALLBACK_LAYERS.map((name) => (
+              // eslint-disable-next-line @next/next/no-img-element -- already-decoded decorative scene layers
+              <img key={name} src={`/assets/hero-scene-layers/${name}.webp`} alt="" className={`hero-fallback-layer hero-fallback-${name}`} />
+            ))}
+            <svg className="hero-fallback-orbit" viewBox="0 0 958 720" aria-hidden="true" focusable="false">
+              <g transform="translate(479 360) scale(1 .68)">
+                <g className="hero-fallback-orbit-dot"><circle cx="220" cy="0" r="8" transform="scale(1 1.47)" fill="#0b7a55" /></g>
+              </g>
+            </svg>
+          </div>
+        ) : null}
       </div>
       {Scene ? (
         <div className={`hero-scene-layer absolute inset-0 ${live ? "is-live" : ""}`}>
           <Scene onLive={goLive} onDegrade={goDegrade} />
         </div>
       ) : null}
+      <button
+        type="button"
+        className="hero-motion-toggle"
+        data-hero-motion-toggle
+        hidden
+        aria-label={paused ? "Resume hero animation" : "Pause hero animation"}
+        title={paused ? "Resume hero animation" : "Pause hero animation"}
+        onClick={() => setPaused((value) => !value)}
+      >
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
+          {paused ? <path d="M6 3.5 16 10 6 16.5Z" /> : <path d="M5 4h3v12H5zM12 4h3v12h-3z" />}
+        </svg>
+      </button>
     </div>
   );
 }
 
-/** Scroll cue + verb listener + §G1 exit scrub (60vh, transform/opacity
- *  only, no pin — the next section's 1px top line slides over instead). */
+/** Scroll cue + verb listener + a reversible, non-fading card handoff. */
 export function HeroEffects() {
   const [cueHidden, setCueHidden] = useState(false);
 
@@ -199,28 +282,105 @@ export function HeroEffects() {
     };
   }, []);
 
-  // Exit scrub: one timeline, one owner per element (no nested STs).
-  useGsapEffect(true, (motion) => {
-    const section = document.querySelector<HTMLElement>(
-      'section[aria-label="Introduction"]',
-    );
-    const inner = section?.querySelector<HTMLElement>(".hero-inner");
-    const stage = section?.querySelector<HTMLElement>("[data-hero-stage]");
-    if (!section || !inner || !stage) return;
+  // The hero remains in ordinary flow until its bottom reaches the viewport;
+  // then capabilities can slide over it like the next card in a deck. A tall
+  // mobile hero gets a negative sticky top, so none of its content is trapped
+  // below the viewport. No ScrollTrigger or additional pin is needed.
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>('section[aria-label="Introduction"]');
+    const opening = hero?.parentElement;
+    const next = opening?.querySelector<HTMLElement>('section[aria-label="What we build"]');
+    if (!hero || !opening || !next) return;
 
-    const timeline = motion.gsap.timeline({
-      scrollTrigger: {
-        trigger: section,
-        start: "top top",
-        end: "+=60vh",
-        scrub: true,
-        invalidateOnRefresh: true,
-      },
-    });
-    timeline
-      .to(inner, { y: -40, opacity: 0.2, ease: "none" }, 0)
-      .to(stage, { scale: 0.96, ease: "none" }, 0);
-  });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let armed = false;
+    let covered = false;
+    let frame = 0;
+    let stickyTop = Number.NaN;
+
+    const measure = () => {
+      const top = Math.min(0, window.innerHeight - hero.offsetHeight);
+      if (top !== stickyTop) {
+        stickyTop = top;
+        // Geometry changes only on resize, never on every scroll frame.
+        hero.style.setProperty("--hero-card-top", `${top}px`);
+      }
+    };
+
+    const setCovered = (value: boolean) => {
+      if (covered === value) return;
+      covered = value;
+      hero.dataset.heroCovered = String(value);
+      // The new scene pauses while the next opaque card completely covers it.
+      window.dispatchEvent(new CustomEvent("hero:covered", { detail: value }));
+    };
+
+    const update = () => {
+      frame = 0;
+      if (reduced.matches) {
+        delete hero.dataset.heroCard;
+        armed = false;
+        setCovered(false);
+        return;
+      }
+      const openingBox = opening.getBoundingClientRect();
+      // If hydration or a media change happens after the user has scrolled,
+      // don't make a visible card jump into sticky position. Arm once its
+      // natural top is back above the sticky threshold.
+      if (!armed && openingBox.top >= stickyTop - 1) {
+        hero.dataset.heroCard = "ready";
+        armed = true;
+      }
+      if (!armed) return;
+      if (openingBox.bottom <= 0) {
+        setCovered(true);
+        return;
+      }
+      const heroBox = hero.getBoundingClientRect();
+      const nextBox = next.getBoundingClientRect();
+      const visibleTop = Math.max(0, heroBox.top);
+      const visibleBottom = Math.min(window.innerHeight, heroBox.bottom);
+      setCovered(nextBox.top <= visibleTop + 1 && nextBox.bottom >= visibleBottom - 1);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    const onResize = () => { measure(); schedule(); };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onResize);
+    observer?.observe(hero);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    reduced.addEventListener("change", schedule);
+    measure();
+    update();
+
+    // A keyboard user can tab back to a hero link even while the next card is
+    // on top. Reveal that focused link rather than leaving it behind the card.
+    const onFocus = (event: FocusEvent) => {
+      if (!armed || !(event.target instanceof HTMLElement)) return;
+      const focusBox = event.target.getBoundingClientRect();
+      const nextBox = next.getBoundingClientRect();
+      if (focusBox.bottom <= nextBox.top || focusBox.top >= nextBox.bottom) return;
+      const heroBox = hero.getBoundingClientRect();
+      const naturalHeroTop = opening.getBoundingClientRect().top + window.scrollY;
+      const naturalFocusTop = naturalHeroTop + focusBox.top - heroBox.top;
+      scrollToY(naturalFocusTop - Math.max(96, window.innerHeight * 0.33), true);
+    };
+    hero.addEventListener("focusin", onFocus);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", onResize);
+      reduced.removeEventListener("change", schedule);
+      hero.removeEventListener("focusin", onFocus);
+      if (frame) window.cancelAnimationFrame(frame);
+      setCovered(false);
+      delete hero.dataset.heroCovered;
+      delete hero.dataset.heroCard;
+      hero.style.removeProperty("--hero-card-top");
+    };
+  }, []);
 
   return (
     <div

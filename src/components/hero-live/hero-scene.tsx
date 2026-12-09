@@ -364,6 +364,12 @@ export function LiveScene({
     const pulse = new THREE.Mesh(pulseGeo, pulseMat);
     pulse.renderOrder = 20;
     root.add(pulse);
+    // A second, independent dot orbits the R; reuse the pulse geometry and
+    // material so the extra motion does not add another shader or texture.
+    const orbit = new THREE.Mesh(pulseGeo, pulseMat);
+    orbit.scale.setScalar(1.3);
+    orbit.renderOrder = 21;
+    root.add(orbit);
     const route: THREE.Vector3[] = [
       new THREE.Vector3(...CARDS[0].pos),
       new THREE.Vector3(0, 0, 0),
@@ -448,8 +454,11 @@ export function LiveScene({
     host.addEventListener("pointermove", onPointerMove);
     host.addEventListener("pointerleave", onPointerLeave);
 
-    // ---- pause gates: IO (rootMargin 200px) + tab visibility
+    // ---- pause gates: IO, tab visibility, and the covering chapter card
     let inView = true;
+    let covered = host.closest<HTMLElement>('section[aria-label="Introduction"]')?.dataset.heroCovered === "true";
+    let userPaused = host.closest<HTMLElement>("[data-hero-stage]")?.dataset.heroMotionPaused === "true";
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let pageVisible = !document.hidden;
     let running = false;
     let rafId = 0;
@@ -507,8 +516,18 @@ export function LiveScene({
         return;
       }
 
-      // idle core: base −0.18 ± .06
-      coreGroup.rotation.y = -0.18 + Math.sin(elapsed * 0.6) * 0.06;
+      // Keep the approved idle motion, with a damped, R-specific lean and
+      // small translation toward the pointer while it is over the stage.
+      const damp = 1 - Math.exp(-delta * 6);
+      const coreX = pointerInside ? pointerX * 0.12 : 0;
+      const coreY = pointerInside ? pointerY * 0.08 : 0;
+      coreGroup.position.x += (coreX - coreGroup.position.x) * damp;
+      coreGroup.position.y += (coreY - coreGroup.position.y) * damp;
+      const coreRotY = -0.18 + Math.sin(elapsed * 0.6) * 0.06 + (pointerInside ? pointerX * 0.14 : 0);
+      const coreRotX = pointerInside ? -pointerY * 0.1 : 0;
+      coreGroup.rotation.y += (coreRotY - coreGroup.rotation.y) * damp;
+      coreGroup.rotation.x += (coreRotX - coreGroup.rotation.x) * damp;
+      orbit.position.set(Math.cos(elapsed * 0.62) * 1.52, Math.sin(elapsed * 0.62) * 1.3, 0.4);
 
       // pulse along the route, arrivals dispatch hero:verb
       segT += delta / SEG_SECONDS;
@@ -541,8 +560,7 @@ export function LiveScene({
       }
       particleGeo.attributes.position.needsUpdate = true;
 
-      // parallax (group only) + card hover tilt ≤3°
-      const damp = 1 - Math.exp(-delta * 6);
+      // Root parallax and card hover tilt remain independent of the R.
       const targetRotY = pointerInside ? pointerX * 0.12 : 0;
       const targetRotX = pointerInside ? -pointerY * 0.06 : 0;
       root.rotation.y += (targetRotY - root.rotation.y) * damp;
@@ -562,6 +580,10 @@ export function LiveScene({
       const tilt = (Math.PI / 180) * 3; // 3°
       for (let i = 0; i < cardMeshes.length; i++) {
         const mesh = cardMeshes[i];
+        const phase = elapsed * (0.82 + i * 0.08) + i * 2.1;
+        mesh.position.y = CARDS[i].pos[1] + Math.sin(phase) * 0.06;
+        mesh.position.x = CARDS[i].pos[0] + Math.cos(phase) * 0.018;
+        mesh.rotation.z = Math.sin(phase * 0.8) * 0.012;
         const targetX = hovered === i ? -pointerY * tilt : 0;
         const targetY =
           cardBaseRotY[i] + (hovered === i ? pointerX * tilt : 0);
@@ -587,7 +609,7 @@ export function LiveScene({
     };
 
     const syncRun = () => {
-      const should = inView && pageVisible;
+      const should = inView && pageVisible && !covered && !userPaused && !motionPreference.matches;
       if (should && !running) {
         running = true;
         last = performance.now();
@@ -597,6 +619,17 @@ export function LiveScene({
         cancelAnimationFrame(rafId);
       }
     };
+    const onCovered = (event: Event) => {
+      covered = Boolean((event as CustomEvent<boolean>).detail);
+      syncRun();
+    };
+    const onUserPause = (event: Event) => {
+      userPaused = Boolean((event as CustomEvent<boolean>).detail);
+      syncRun();
+    };
+    window.addEventListener("hero:covered", onCovered);
+    window.addEventListener("hero:motion-pause", onUserPause);
+    motionPreference.addEventListener("change", syncRun);
     syncRun();
 
     // ---- resize (CSS box is fixed-aspect; keep drawing buffer in sync)
@@ -639,6 +672,9 @@ export function LiveScene({
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("hero:covered", onCovered);
+      window.removeEventListener("hero:motion-pause", onUserPause);
+      motionPreference.removeEventListener("change", syncRun);
       host.removeEventListener("pointermove", onPointerMove);
       host.removeEventListener("pointerleave", onPointerLeave);
       cleanupExtra?.();

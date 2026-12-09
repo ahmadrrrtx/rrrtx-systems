@@ -49,8 +49,8 @@ function parseTags(raw: string | null): string[] {
  * Homepage (plan §3, locked order): Hero → Capabilities → Two doors →
  * Selected work → Principles+Process → Stats → Founder → Insights → CTA band.
  * Typed-first: work comes from `project-data.ts`, insights from `posts`
- * (static catalog supplements an empty DB). No3D canvas, no motion library —
- * motion is gsap + lenis, code-split to this route.
+ * (static catalog supplements an empty DB). The approved live scene and
+ * motion kernel are code-split, with complete server-rendered fallbacks.
  */
 export default async function HomePage() {
   const posts = await getPublicPosts();
@@ -70,9 +70,13 @@ export default async function HomePage() {
     <>
       <SiteHeader />
       <main id="main">
-        <HomeHero />
-        <CapabilitiesStage />
-        <TwoDoors />
+        <div className="home-opening">
+          <HomeHero />
+          <div className="capabilities-handoff" data-capabilities-handoff>
+            <CapabilitiesStage />
+          </div>
+          <TwoDoors />
+        </div>
         <SelectedWork items={work} />
         <PrinciplesProcess />
         <StatsSection />

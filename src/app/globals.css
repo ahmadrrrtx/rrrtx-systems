@@ -112,6 +112,10 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    .scroll-progress-track,
+    .scroll-progress-fill {
+      transition-duration: 0s !important;
+    }
   }
 }
 
@@ -236,6 +240,33 @@ html.motion-fallback .lm-prehide {
   }
 }
 
+/* Two-pixel global progress, always at the bottom edge of the sticky header.
+   The fill changes scaleX only; the holder follows the header's own hide/show
+   transform and sits at the top on routes with no public site header. */
+.scroll-progress-track {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  pointer-events: none;
+  transform: translateY(0);
+  transition: transform 300ms var(--ease-brand);
+}
+html:has([data-site-header]) .scroll-progress-track { transform: translateY(var(--site-header-height, 65px)); }
+html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track { transform: translateY(0); }
+.scroll-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--color-green);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress-track, .scroll-progress-fill { transition: none !important; }
+}
+
 /* Legal page body (P5) — typography for CMS/fallback HTML on paper. */
 .legal-content h2 {
   margin-top: 2rem;
@@ -291,6 +322,35 @@ html.motion-fallback .lm-prehide {
 
 /* ── P1 hero "The Live System" — docs/HERO-PLAN.md (D1 hero-scoped hexes, §4 entrance) ── */
 
+/* Opening chapters act like two cards: the opaque next chapter moves over
+   the hero without fading its contents. Sticky positioning is armed only
+   after measurement, and disabled for reduced motion. It adds no scroll pin. */
+.home-opening { position: relative; isolation: isolate; }
+.capabilities-handoff { position: relative; z-index: 2; }
+/* The following chapter must stay clickable even if enhancement is delayed
+   or deliberately falls back to ordinary flow. */
+.home-opening > .doors-section { position: relative; z-index: 3; }
+.hero-scope { background: var(--color-paper); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-scope[data-hero-card="ready"] {
+    position: sticky;
+    top: var(--hero-card-top, 0px);
+    z-index: 1;
+  }
+  /* The wrapper is not a second scroll pin: it holds the completed stack
+     while the next opaque chapter passes over it, and reverses naturally. */
+  .capabilities-handoff[data-capabilities-handoff="ready"] {
+    position: sticky;
+    top: var(--cap-handoff-top, 0px);
+  }
+  .capabilities-handoff[data-capabilities-handoff="ready"] + .doors-section {
+    position: relative;
+    z-index: 3;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 28px rgb(16 18 16 / 0.06);
+  }
+}
+
 /* Task hexes applied to the hero subtree ONLY (owner D1): Tailwind v4 utilities
    resolve through var(--color-*), so re-declaring here re-themes the hero and
    nothing else. paper/ink/green/green-dark already match the task exactly. */
@@ -343,24 +403,6 @@ html.motion-fallback .lm-prehide {
     transform: scale(0.8);
   }
 }
-@keyframes poster-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-@keyframes poster-float-sm {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
 @keyframes verb-sweep {
   from {
     transform: scaleX(0);
@@ -407,31 +449,6 @@ html.motion-fallback .lm-prehide {
   animation: chip-pulse 2.4s ease-in-out infinite;
 }
 
-/* Poster card float (fallback matrix): 768–1023 or touch = ±8px, <768 = ±6px,
-   ≥1024 fine-pointer = static (the scene takes over). Staggered phases. */
-@media (min-width: 768px) and (max-width: 1023px), (hover: none) {
-  .poster-card {
-    animation: poster-float 5s ease-in-out infinite;
-  }
-  .poster-card-2 {
-    animation-delay: 0.9s;
-  }
-  .poster-card-3 {
-    animation-delay: 1.8s;
-  }
-}
-@media (max-width: 767px) {
-  .poster-card {
-    animation: poster-float-sm 6s ease-in-out infinite;
-  }
-  .poster-card-2 {
-    animation-delay: 0.9s;
-  }
-  .poster-card-3 {
-    animation-delay: 1.8s;
-  }
-}
-
 /* Verb sync target (scene dispatches hero:verb in P2). */
 [data-verb] {
   position: relative;
@@ -457,8 +474,7 @@ html.motion-fallback .lm-prehide {
   .hero-line,
   .hero-fade,
   .hero-poster,
-  .chip-dot,
-  .poster-card {
+  .chip-dot {
     animation: none !important;
   }
   .hero-line,
@@ -537,18 +553,57 @@ html.motion-fallback .lm-prehide {
   opacity: 1;
 }
 
-/* Save-data uses the same quiet poster path: no particles or card drift. */
+/* Lightweight mobile/coarse-pointer layers use the same captured live R.
+   The still remains underneath until all layers have decoded successfully. */
+.hero-fallback-layers { position: absolute; inset: 0; pointer-events: none; }
+.hero-poster.is-layered > [data-live-system-poster] { visibility: hidden; }
+.hero-fallback-layer, .hero-fallback-orbit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hero-fallback-left { animation: hero-card-float 5.2s ease-in-out infinite; }
+.hero-fallback-right-top { animation: hero-card-float 5.8s ease-in-out -1.8s infinite; }
+.hero-fallback-right-bottom { animation: hero-card-float 5.5s ease-in-out -3.2s infinite; }
+.hero-fallback-orbit-dot { transform-origin: 0 0; animation: hero-orbit-spin 10s linear infinite; }
+@keyframes hero-card-float {
+  0%, 100% { transform: translate3d(0, -3px, 0); }
+  50% { transform: translate3d(1px, 3px, 0); }
+}
+@keyframes hero-orbit-spin { to { transform: rotate(360deg); } }
+[data-hero-stage].is-motion-idle .hero-fallback-layer,
+[data-hero-stage].is-motion-idle .hero-fallback-orbit-dot,
+[data-hero-stage][data-hero-motion-paused="true"] .hero-fallback-layer,
+[data-hero-stage][data-hero-motion-paused="true"] .hero-fallback-orbit-dot,
+[data-hero-stage][data-hero-motion-paused="true"] .hero-ambient-dots i { animation-play-state: paused; }
+.hero-motion-toggle {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 3;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #aeb9ae;
+  border-radius: 50%;
+  background: rgb(250 249 247 / .9);
+  color: #264437;
+  cursor: pointer;
+}
+.hero-motion-toggle[hidden] { display: none; }
+.hero-motion-toggle:hover { border-color: var(--color-ink); }
+.hero-motion-toggle:focus-visible { outline: 3px solid var(--color-green); outline-offset: 3px; }
+/* Keep the pause control clear of the fixed assistant on touch screens. */
+@media (max-width: 767px), (pointer: coarse) {
+  .hero-motion-toggle { right: auto; left: 6px; }
+}
+
+/* Save-data uses the same quiet, static poster path: no particles. */
 [data-hero-stage].is-save-data .hero-ambient-dots {
   display: none;
-}
-[data-hero-stage].is-save-data .poster-card {
-  animation: none;
 }
 
 /* Reduced motion: the 8-dot drift never runs; grid + depth arcs stay
    (they are static). */
 @media (prefers-reduced-motion: reduce) {
-  .hero-ambient-dots {
-    display: none;
-  }
+  .hero-ambient-dots, .hero-fallback-layers, .hero-scene-layer, .hero-motion-toggle { display: none; }
+  .hero-poster { opacity: 1 !important; }
+  .hero-poster.is-layered > [data-live-system-poster] { visibility: visible; }
 }

@@ -25,7 +25,7 @@ export function useIsDesktop(): boolean {
   return useMediaQuery("(min-width: 1024px)");
 }
 
-/** The capabilities chapter also pins on split-layout tablets (plan §G2). */
-export function useIsSplitLayout(): boolean {
-  return useMediaQuery("(min-width: 768px)");
+/** Stack only where the entire active card and its controls can fit. */
+export function useCanStackCapabilities(): boolean {
+  return useMediaQuery("(min-width: 768px) and (min-height: 420px), (min-width: 320px) and (max-width: 767px) and (min-height: 640px)");
 }

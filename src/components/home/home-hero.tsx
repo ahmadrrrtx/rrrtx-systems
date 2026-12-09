@@ -2,7 +2,7 @@ import { Button } from "@/components/site/button";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { HeroStage, HeroEffects, Magnetic } from "@/components/home/hero-stage";
-import { PosterPlate } from "@/components/home/poster-plate";
+import { LiveSystemPoster } from "@/components/home/live-system-poster";
 
 /**
  * Locked proof strip (task §F) — three balanced stat blocks: each stat is
@@ -78,8 +78,8 @@ function DepthArcs() {
  * sub → CTAs → STAGE → proof — with a 48px rhythm and no dead gaps.
  * Top-anchored at 96px max so the nav→kicker void stays gone; the SCROLL
  * cue keeps the tail. Ambient: dot grid (section-wide) + depth arcs
- * (behind stage). Entrance stays CSS-only; exit scrub + verb sync live in
- * the client chrome. `.hero-scope` = task hexes, hero subtree only (D1).
+ * (behind stage). Entrance stays CSS-only; the card transition and verb
+ * sync live in the client chrome. `.hero-scope` = task hexes, hero subtree only (D1).
  */
 export function HomeHero() {
   return (
@@ -138,7 +138,7 @@ export function HomeHero() {
               DOM order (text → stage → proof) keeps the mobile order. */}
           <div className="relative md:col-start-2 md:row-span-2 md:row-start-1 md:mt-8 md:self-start lg:mt-0">
             <DepthArcs />
-            <HeroStage poster={<PosterPlate />} />
+            <HeroStage poster={<LiveSystemPoster />} />
           </div>
 
           {/* Proof: after the stage on mobile, bottom of the left column ≥768 */}

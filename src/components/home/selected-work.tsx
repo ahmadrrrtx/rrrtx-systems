@@ -65,8 +65,8 @@ function WorkCard({
  * outcome titles, mono facts. Desktop + motion: pinned horizontal gallery
  * driven by vertical scroll (progress bar, drag, arrow keys), image
  * parallax ≤ 20 px. Mobile / reduced motion: native snap-x carousel with
- * the same counter and keyboard controls. No scroll-jack beyond this pin
- * and the rotator (M11: two pinned sections max).
+ * the same counter and keyboard controls. This gallery and the capabilities
+ * chapter remain the only pinned sections on the homepage.
  */
 export function SelectedWork({ items }: { items: HomeWorkItem[] }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -107,6 +107,9 @@ export function SelectedWork({ items }: { items: HomeWorkItem[] }) {
         start: "top top",
         end: () => `+=${distance()}`,
         pin: true,
+        // Preserve the existing gallery interaction without a fixed-position
+        // swap that the browser counts as a full-screen layout shift.
+        pinType: "transform",
         scrub: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,

@@ -1,5 +1,9 @@
 # RRRTX Systems — Complete Redesign Plan
 
+> Historical plan: the owner later requested a carefully backed-up GitHub push and
+> Vercel deployment. The production code backup is `backup/old-site-0dc4bbd`;
+> database backup/migration and other release checks remain separate gates.
+
 **Branch:** `redesign/editorial` · **Status:** P0–P6 done (P6 = `8fe2046`, pending owner: `0004` on Turso, Lighthouse, JS budget, desk525) · **P7 page-by-page visual redesign in progress** — hero v2 "System Core" live 3D (intent-gated three.js + blueprint poster) + assistant built, research in `docs/RESEARCH-visual-2026-12.md` — preview on `:3000`
 **Repo:** github.com/ahmadrrrtx/rrrtx-systems · **Live:** rrrtx-systems.com
 **Positioning (locked):** RRRTX Systems — an engineering studio. Systems that answer, book, and sell.

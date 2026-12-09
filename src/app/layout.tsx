@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { LenisProvider } from "@/components/motion/lenis-provider";
 import { PageTransition } from "@/components/motion/page-transition";
+import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { StructuredData } from "@/components/StructuredData";
 import { LazyChatbot } from "@/components/LazyChatbot";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
@@ -130,6 +131,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <StructuredData />
+        <ScrollProgress />
         <div id="main-content" tabIndex={-1}>
           <PageTransition>
             <LenisProvider>{children}</LenisProvider>

@@ -163,10 +163,11 @@ for (const fallback of ["reduced motion", "save data"] as const) {
     if (fallback === "save data") await expect(stage).toHaveClass(/is-save-data/);
     await expect(stage.locator(".hero-poster")).toBeVisible();
     await expect(stage.locator(".hero-ambient-dots")).toBeHidden();
-    const cardAnimation = await stage.locator(".poster-card").first().evaluate(
-      (element) => getComputedStyle(element).animationName,
-    );
-    expect(cardAnimation).toBe("none");
+    const poster = stage.locator("[data-live-system-poster]");
+    await expect(poster).toBeVisible();
+    expect(await poster.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    expect(await poster.evaluate((image) => getComputedStyle(image).animationName)).toBe("none");
+    await expect(stage.locator(".poster-card")).toHaveCount(0);
     // Past the paint/idle boot window, the poster path still has no canvas.
     await page.waitForTimeout(3500);
     await expect(stage.locator("canvas")).toHaveCount(0);

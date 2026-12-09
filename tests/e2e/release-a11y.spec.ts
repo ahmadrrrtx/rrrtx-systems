@@ -13,7 +13,10 @@ async function expectVisibleLabelNamesMatch(page: Page) {
   // than accidentally hidden, excluded, or skipped by the rule.
   const passedNodes = results.passes.find((rule) => rule.id === "label-content-name-mismatch")?.nodes ?? [];
   expect(passedNodes.filter((node) => node.html.includes("door-card-link"))).toHaveLength(2);
-  expect(passedNodes.some((node) => /Ask RRRTX|Close RRRTX assistant/.test(node.html))).toBe(true);
+  // axe truncates long attribute values in node.html on real pages. The
+  // mounted widget's stable aria-controls identifies the evaluated toggle
+  // even when its full accessible name is shortened in the report.
+  expect(passedNodes.some((node) => /Ask RRRTX|aria-controls="rrrtx-guide-panel"/.test(node.html))).toBe(true);
 }
 
 for (const motion of ["reduce", "no-preference"] as const) {

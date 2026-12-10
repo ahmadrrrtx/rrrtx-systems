@@ -83,7 +83,7 @@ Four questions: *Who owns the code and domain? What happens after launch? What e
 ---
 
 *Prices in this guide are market observations as of 2026, quoted in PKR, and will vary by provider and scope. This guide is not a quote — [message us](/contact) with your actual requirement and we'll give you a specific one.*`,
-    coverImageUrl: "/assets/blog-website-cost-pakistan.webp",
+    coverImageUrl: "/assets/insights/website-cost-pakistan-editorial.webp",
     tags: "Guides, Web Design, Pakistan, Pricing",
     metaTitle: "Website Development Cost in Pakistan (2026) — Real Price Ranges",
     metaDescription:

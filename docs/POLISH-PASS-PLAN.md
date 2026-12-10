@@ -127,6 +127,22 @@ Current local check: lint/typecheck and **121 unit tests** passed, as did produc
 
 **Owner decision after this retest:** authorize the Insights-only local proxy check and rerun the relevant gates. The fail-open outage caveat was disclosed. This does not authorize a commit, deployment, production-data change, or credential use.
 
+### P5 — all three article covers redrawn in the new flat editorial theme (owner correction)
+
+The owner corrected P4: the new site theme is **flat editorial** — paper `#FAF9F7`, ink `#101210`, green `#0B7A55`, "no gradients, no glassmorphism, no glow" (see the locked tokens in `globals.css`). The P4 covers were generated in the *retired* purple/neon dark style and have been deleted, not merely hidden.
+
+All three articles now use newly generated flat vector art in the brand palette, 1600×900 WebP, palette snapped to the exact tokens and re-encoded at new filenames so the image CDN cannot serve the old art:
+
+| Article | New asset |
+| --- | --- |
+| `website-development-cost-pakistan` (previously had the dark neon cover) | `/assets/insights/website-cost-pakistan-editorial.webp` |
+| `make-google-sheets-http-gmail-automation` | `/assets/insights/sheets-to-gmail-workflow-editorial.webp` |
+| `self-hosted-rss-digest-gemma-ollama` | `/assets/insights/self-hosted-rss-digest-editorial.webp` |
+
+Each is flat, orthogonal and diagrammatic: price tag + tier bars; spreadsheet row → three modules → envelope; feed arcs → server → digest cards. Source PNGs live in `/home/user/art-src-v2/`. A unit assertion now fails if either retired neon filename is referenced again.
+
+Verification: lint, typecheck, **122 unit tests**, 38-page production build, **169.99 KiB** modern initial JS; full disposable-DB integration (published catalog, DB precedence, draft/future/undated, encoded slugs, client transitions, simulated outage) passed; P3 + shared no-JS browsers **24 passed / 8 skipped, 0 failed**; axe **0 violations** on all three article pages on desktop and mobile, with each cover resolving to the new asset. A build was OOM-killed during typecheck while a preview server held memory; the preview was stopped and the rebuild passed, which is an environment constraint, not a product failure.
+
 ### P4 — publication of the two authored articles (owner request, 10 Dec 2026)
 
 The owner asked for the remaining articles to be published, with new on-theme cover images. Both authored Insights articles are now **published** with a real `publishedAt` of **10 December 2026** (created/reviewed 6 December 2026), and each has a generated 16:9 cover in the site's dark neon-cyan/violet visual language:

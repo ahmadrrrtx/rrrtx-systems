@@ -47,7 +47,7 @@ For a polling scenario, the waiting time depends on the schedule as well as proc
 A three-module diagram is only the starting point. Define an owner for failures, an alert, a safe retry policy and a way to reconcile unprocessed rows. [Make's incomplete-executions documentation](https://help.make.com/incomplete-executions) describes how unfinished runs can be stored and handled when that feature is enabled; check plan limits and current product behaviour before relying on it.
 
 Before sharing an exported blueprint, review and remove client identifiers, connection references, endpoint details, sample data and secrets. An export is useful documentation only when it is safe for its intended audience. For more on selecting a suitable workflow, [talk to RRRTX](/contact).`,
-    coverImageUrl: "/assets/insights/google-sheets-gmail-make-workflow.webp",
+    coverImageUrl: "/assets/insights/sheets-to-gmail-workflow-editorial.webp",
     tags: "Automation, Make, Google Sheets, Workflow",
     metaTitle: "Make: Google Sheets to Gmail Automation Guide",
     metaDescription: "Build a safer Google Sheets → HTTP → Gmail workflow in Make. Learn polling, validation, retries, privacy and how to measure delivery time.",
@@ -95,7 +95,7 @@ Measure peak memory, total runtime, missed or duplicated items, and the usefulne
 Start with a handful of sources, run the repository's configuration check and dry-run mode, and inspect the output. Add a scheduler only after the manual run behaves as expected. Test a failed feed, an unavailable model and an unavailable Slack destination. Decide who receives alerts and how to recover a missed window. Keep Ollama's local endpoint restricted to trusted clients, and review firewall and update settings for the host.
 
 The [repository](https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor) is the reference for the example's current code. If you need help designing a digest around your team's sources and operating constraints, [contact RRRTX](/contact).`,
-    coverImageUrl: "/assets/insights/self-hosted-rss-digest-gemma-ollama.webp",
+    coverImageUrl: "/assets/insights/self-hosted-rss-digest-editorial.webp",
     tags: "AI, Automation, RSS, Ollama",
     metaTitle: "Self-Hosted RSS Digest with Gemma and Ollama",
     metaDescription: "Learn how a self-hosted Gemma and Ollama RSS monitor collects feeds, creates a Slack digest, and handles costs, security and reliability.",

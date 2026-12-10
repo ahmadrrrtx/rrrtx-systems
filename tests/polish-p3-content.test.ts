@@ -48,7 +48,8 @@ describe("P3 authored Insights and DB precedence", () => {
       expect(row.publishedAt?.toISOString()).toBe("2026-12-10T00:00:00.000Z");
       expect(row.createdAt?.toISOString()).toBe("2026-12-06T00:00:00.000Z");
       expect(row.coverImageUrl).toMatch(/^\/assets\/insights\/[a-z0-9-]+\.webp$/);
-      expect(row.coverImageUrl).not.toContain(" ");
+      // New flat editorial art, not the retired neon/gradient covers.
+      expect(row.coverImageUrl).not.toMatch(/google-sheets-gmail-make-workflow|self-hosted-rss-digest-gemma-ollama/);
     }
     expect(postCatalog[makeSlug].content).toContain("polling trigger");
     expect(postCatalog[makeSlug].content).toContain("not evidence of a 90-second guarantee");

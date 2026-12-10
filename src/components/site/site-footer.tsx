@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "./container";
 import { Logo } from "./logo";
 import { FooterWordmark } from "./footer-wordmark";
+import { PlatformMarquee, type PlatformItem } from "./platform-marquee";
 
 /** Repo-owned IA (PRIMARY_NAV stays the single source for the main six). */
 const STUDIO_NAV = [
@@ -37,20 +38,20 @@ const SOCIAL = [
  * renders as a dashed placeholder so the footer never shows an invented rating.
  */
 const REVIEW_PLATFORMS = [
-  { label: "Google reviews", href: null },
-  { label: "Trustpilot", href: null },
+  { label: "Google reviews", href: "https://share.google/44YOo6znvcfNsrNoK", logo: "/brand/platforms/google.png" },
+  { label: "Trustpilot", href: "https://www.trustpilot.com/review/rrrtx-systems.com", logo: "/brand/platforms/trustpilot.png" },
 ] as const;
 
 /**
  * Agency directories. Same rule — a chip goes live the moment its URL exists;
  * plain links rather than badge images, which are heavy and visually noisy.
  */
-const DIRECTORIES = [
-  { label: "Sortlist", href: null },
-  { label: "Clutch", href: null },
-  { label: "GoodFirms", href: null },
-  { label: "DesignRush", href: null },
-] as const;
+const DIRECTORIES: readonly PlatformItem[] = [
+  { label: "Sortlist", href: "https://www.sortlist.com/fr/agency/rrrtx-systems", logo: "/brand/platforms/sortlist.png" },
+  { label: "Clutch", href: "https://clutch.co/profile/rrrtx-systems", logo: "/brand/platforms/clutch.png" },
+  { label: "GoodFirms", href: "https://www.goodfirms.co/company/rrrtx-systems", logo: "/brand/platforms/goodfirms.png" },
+  { label: "TechBehemoths", href: "https://techbehemoths.com/company/rrrtx-systems", logo: "/brand/platforms/techbehemoths.png" },
+];
 
 function ArrowIcon() {
   return (
@@ -117,11 +118,13 @@ function Chip({
   label,
   href,
   icon,
+  logo,
   size = "md",
 }: {
   label: string;
   href: string | null;
   icon?: React.ReactNode;
+  logo?: string;
   size?: "sm" | "md";
 }) {
   const base =
@@ -137,7 +140,12 @@ function Chip({
         rel="noopener noreferrer"
         className={`${base} border border-line-ink text-paper/85 transition-colors duration-200 hover:border-green hover:text-paper`}
       >
-        {icon}
+        {logo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- brand mark, static asset
+          <img src={logo} alt="" width={20} height={20} />
+        ) : (
+          icon
+        )}
         {label}
       </a>
     );
@@ -269,28 +277,13 @@ export function SiteFooter() {
             Reviews
           </p>
           <div className="flex flex-wrap gap-2.5">
-            <Chip label="Google reviews" href={REVIEW_PLATFORMS[0].href} icon={<GoogleIcon />} />
-            <Chip label="Trustpilot" href={REVIEW_PLATFORMS[1].href} icon={<StarIcon />} />
+            <Chip label="Google reviews" href={REVIEW_PLATFORMS[0].href} logo={REVIEW_PLATFORMS[0].logo} icon={<GoogleIcon />} />
+            <Chip label="Trustpilot" href={REVIEW_PLATFORMS[1].href} logo={REVIEW_PLATFORMS[1].logo} icon={<StarIcon />} />
           </div>
         </div>
 
-        {/* ── agency directories ── */}
-        <div
-          aria-label="Listed on"
-          className="flex flex-wrap items-center justify-between gap-x-7 gap-y-3 py-4"
-        >
-          <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.15em] text-paper/55">
-            Listed on
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {DIRECTORIES.map((item) => (
-              <Chip key={item.label} label={item.label} href={item.href} size="sm" />
-            ))}
-            <span className="inline-flex items-center rounded-lg border border-dashed border-paper/20 px-3 py-2 text-[12.5px] text-paper/50">
-              + up to 3 more
-            </span>
-          </div>
-        </div>
+        {/* ── agency directories: auto-scrolling logo strip ── */}
+        <PlatformMarquee items={DIRECTORIES} />
 
         <FooterWordmark className="pt-6" />
 

@@ -40,7 +40,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={reset}
-              className={`${BTN_BASE} bg-green text-paper hover:brightness-110 active:brightness-95`}
+              className={`${BTN_BASE} bg-green text-paper hover:bg-green-deep hover:shadow-[0_0_0_1px_rgb(52_211_153_/_0.28),0_4px_14px_-4px_rgb(11_122_85_/_0.55),0_0_22px_-4px_rgb(52_211_153_/_0.40)] active:bg-green-deep`}
             >
               {/* Inline refresh glyph keeps lucide out of the initial graph. */}
               <svg

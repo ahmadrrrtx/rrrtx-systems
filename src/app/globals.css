@@ -19,6 +19,7 @@
   --color-green: #0b7a55;
   --color-green-soft: #e2f0ea;
   --color-green-dark: #34d399;
+  --color-green-deep: #096143; /* hover step for solid green actions */
 
   /* ── type (self-hosted, no Google Fonts at runtime) ── */
   --font-sans: var(--font-hanken), "Hanken Grotesk", Arial, sans-serif;
@@ -166,6 +167,122 @@
     transform: none !important;
     transition: none !important;
   }
+}
+
+/* ── editorial nav dock (candidate) ────────────────────────────────────────
+   Hover-only. The hovered item rises onto one small rounded shadow box and its
+   label picks up a soft green glow. Only compositor-friendly properties move
+   (transform, opacity) plus colour and text-shadow, which paint without
+   reflowing the row — no padding or size is animated, so the box never jitters
+   against its neighbours. Inverse text over dark sections is handled by the
+   header's [data-over-ink] flag. */
+.nav-dock-item {
+  --dock-p: 0;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  transform: translateY(calc(var(--dock-p) * -2px));
+  will-change: transform;
+  transition:
+    transform 260ms var(--ease-brand),
+    color 240ms var(--ease-brand),
+    text-shadow 300ms var(--ease-brand);
+}
+.nav-dock-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 6px 16px -6px rgb(16 18 16 / 0.18), 0 2px 4px -2px rgb(16 18 16 / 0.10);
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 240ms var(--ease-brand),
+    transform 260ms var(--ease-brand);
+}
+.nav-dock-item[data-dock-active="true"] {
+  --dock-p: 1;
+  color: var(--color-green);
+  text-shadow:
+    0 0 1px rgb(11 122 85 / 0.40),
+    0 0 6px rgb(52 211 153 / 0.26),
+    0 0 16px rgb(52 211 153 / 0.44);
+}
+.nav-dock-item[data-dock-active="true"]::before { opacity: 1; transform: scale(1); }
+.nav-dock-item[aria-current="page"] { color: var(--color-ink); }
+.nav-dock-item[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.3rem;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-green);
+  transform: translateX(-50%);
+}
+.nav-dock-item:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+/* The bar itself is transparent. Where page content would pass under the
+   labels we soften it with a veil that is solid at the very top (that edge is
+   the viewport edge, so nothing reads as a bar) and fades out over the last
+   ~20px: tint and blur are masked together, so there is no bar-shaped edge.
+   Over empty paper the veil is the paper colour and disappears. */
+.nav-dock-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(250 249 247 / 0.97) 0%,
+    rgb(250 249 247 / 0.97) 62%,
+    rgb(250 249 247 / 0.80) 84%,
+    rgb(250 249 247 / 0) 100%
+  );
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, rgb(0 0 0 / 0.6) 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, rgb(0 0 0 / 0.6) 84%, transparent 100%);
+}
+[data-over-ink] .nav-dock-veil {
+  background: linear-gradient(
+    to bottom,
+    rgb(16 18 16 / 0.97) 0%,
+    rgb(16 18 16 / 0.97) 62%,
+    rgb(16 18 16 / 0.80) 84%,
+    rgb(16 18 16 / 0) 100%
+  );
+}
+
+/* Over the CTA band and footer the bar floats on ink: invert the labels so they
+   stay readable, and let the hover box be an ink-toned chip instead of paper. */
+[data-over-ink] .nav-dock-item { color: rgb(250 249 247 / 0.78); }
+[data-over-ink] .nav-dock-item[data-dock-active="true"] { color: var(--color-green-dark); }
+[data-over-ink] .nav-dock-item[data-dock-active="true"]::before {
+  background: var(--color-line-ink);
+  border-color: rgb(250 249 247 / 0.16);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.55);
+}
+[data-over-ink] .nav-dock-item[aria-current="page"] { color: var(--color-paper); }
+[data-over-ink] .nav-dock-item[aria-current="page"]::after { background: var(--color-green-dark); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-dock-item {
+    transform: none;
+    will-change: auto;
+    transition: color 160ms linear, background-color 160ms linear;
+  }
+  .nav-dock-item::before { transition: opacity 160ms linear; transform: none; }
+  .nav-dock-item[data-dock-active="true"] { text-shadow: none; }
 }
 
 /* neutral loading skeleton (legacy loading states until pages rewrite) */

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 import { getPublicPosts } from "@/lib/queries";
 import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { SiteHeaderDock } from "@/components/site/site-header-dock";
 import { CTABand } from "@/components/home/cta-band";
 import { FounderSection } from "@/components/home/founder";
 import { HomeHero } from "@/components/home/home-hero";
@@ -68,7 +68,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeaderDock />
       <main id="main">
         <div className="home-opening">
           <HomeHero />

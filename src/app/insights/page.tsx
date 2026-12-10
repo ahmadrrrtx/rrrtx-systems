@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { SiteHeaderDock } from "@/components/site/site-header-dock";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { Reveal } from "@/components/site/reveal";
@@ -74,7 +74,7 @@ export default async function InsightsPage({
   return (
     <>
       <JsonLd id="schema-insights-collection" data={schema} />
-      <SiteHeader />
+      <SiteHeaderDock />
       <main id="main">
         <section className="border-b border-line pt-32 pb-24">
           <Container>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { SiteHeaderDock } from "@/components/site/site-header-dock";
 import { Button } from "@/components/site/button";
 import { Card } from "@/components/site/card";
 import { Container } from "@/components/site/container";
@@ -108,7 +108,7 @@ export default function PricingPage() {
   return (
     <>
       <JsonLd id="schema-pricing-faq" data={faqSchema} />
-      <SiteHeader />
+      <SiteHeaderDock />
       <main id="main">
         <section className="border-b border-line pt-32 pb-24">
           <Container>

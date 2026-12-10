@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Scale, Server, Bot, Cpu, ExternalLink } from "lucide-react";
 import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { SiteHeaderDock } from "@/components/site/site-header-dock";
 import { Card } from "@/components/site/card";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
@@ -68,7 +68,7 @@ export default function OpenSourcePage() {
   return (
     <>
       <JsonLd id="schema-open-source" data={SCHEMA} />
-      <SiteHeader />
+      <SiteHeaderDock />
       <main id="main">
         <section className="border-b border-line pt-32 pb-24">
           <Container>

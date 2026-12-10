@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { SiteHeaderDock } from "@/components/site/site-header-dock";
 import { Container } from "@/components/site/container";
 import { ContactForm } from "./contact-form";
 import { createMetadata } from "@/lib/seo";
@@ -15,7 +15,7 @@ export const metadata: Metadata = createMetadata({
 export default function ContactPage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeaderDock />
       <main id="main">
         <section className="border-b border-line pt-32 pb-24">
           <Container>

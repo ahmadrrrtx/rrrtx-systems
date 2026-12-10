@@ -2,12 +2,14 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const VARIANTS = {
+  // Primary: solid green that deepens slightly and casts a faint green shadow
+  // on hover — the "subtle green effect", not a glow or a gradient.
   primary:
-    "bg-green text-paper hover:brightness-110 active:brightness-95",
+    "bg-green text-paper shadow-[0_1px_2px_rgb(16_18_16_/_0.12)] hover:bg-green-deep hover:shadow-[0_0_0_1px_rgb(52_211_153_/_0.28),0_4px_14px_-4px_rgb(11_122_85_/_0.55),0_0_22px_-4px_rgb(52_211_153_/_0.40)] active:bg-green-deep active:shadow-[0_0_0_1px_rgb(52_211_153_/_0.22),0_2px_8px_-4px_rgb(11_122_85_/_0.45)]",
   ghost:
-    "border border-line bg-transparent text-ink hover:border-ink",
+    "border border-line bg-transparent text-ink hover:border-green hover:bg-green-soft/70 hover:text-green hover:shadow-[0_0_18px_-6px_rgb(52_211_153_/_0.55)]",
   "on-ink":
-    "bg-paper text-ink hover:brightness-95 active:brightness-90",
+    "bg-paper text-ink hover:bg-green-soft hover:text-green active:bg-green-soft",
 } as const;
 
 const SIZES = {
@@ -34,8 +36,8 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
 
   const classes = cn(
     "inline-flex items-center justify-center gap-2 rounded-md font-medium",
-    "transition-[transform,filter,border-color] duration-200 ease-[var(--ease-brand)]",
-    "hover:-translate-y-0.5 active:translate-y-0",
+    "transition-[transform,background-color,border-color,color,box-shadow] duration-300 ease-[var(--ease-brand)]",
+    "hover:-translate-y-0.5 active:translate-y-0 motion-reduce:hover:translate-y-0",
     "disabled:pointer-events-none disabled:opacity-50",
     VARIANTS[variant],
     SIZES[size],

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { SiteHeaderDock } from "@/components/site/site-header-dock";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { Reveal } from "@/components/site/reveal";
@@ -149,7 +149,7 @@ export default async function InsightPostPage({
   return (
     <>
       <JsonLd id={`schema-article-${slug}`} data={schema} />
-      <SiteHeader />
+      <SiteHeaderDock />
       <main id="main">
         <article className="border-b border-line pt-32 pb-24">
           <Container>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AuditClient from "./audit-client";
 import { createMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { SiteHeader } from "@/components/site/site-header";
+import { SiteHeaderDock } from "@/components/site/site-header-dock";
 import { SiteFooter } from "@/components/site/site-footer";
 
 export const metadata: Metadata = createMetadata({
@@ -24,7 +24,7 @@ export default function AuditPage() {
   return (
     <>
       <JsonLd id="schema-audit-service" data={schema} />
-      <SiteHeader />
+      <SiteHeaderDock />
       <main id="main">
         <AuditClient />
       </main>

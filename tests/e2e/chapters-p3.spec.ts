@@ -337,7 +337,7 @@ for (const width of [390, 1440]) {
   });
 }
 
-test("global progress tracks the page and follows the hiding header", async ({ page }) => {
+test("global progress tracks the page and stays glued to the pinned header", async ({ page }) => {
   await page.goto("/", { waitUntil: "load" });
   await page.waitForTimeout(1_300);
   const bar = page.locator("[data-scroll-progress]");
@@ -345,13 +345,19 @@ test("global progress tracks the page and follows the hiding header", async ({ p
   await expect(bar).toHaveCount(1);
   expect(await bar.evaluate((el) => el.getBoundingClientRect().height)).toBe(2);
   await expect.poll(() => progressError(page)).toBeLessThan(0.02);
+  const edgeGap = async () =>
+    Math.abs((await bar.boundingBox())!.y - ((await header.boundingBox())!.y + (await header.boundingBox())!.height));
+  await expect.poll(edgeGap).toBeLessThan(2);
+
+  // Scrolling down must keep the nav pinned — it never slides out of view.
   await jump(page, await page.evaluate(() => (document.documentElement.scrollHeight - innerHeight) * 0.55));
   await expect.poll(() => progressError(page)).toBeLessThan(0.02);
-  await expect(header).toHaveAttribute("data-header-hidden", "true");
-  await expect.poll(async () => Math.abs((await bar.boundingBox())!.y - (await header.boundingBox())!.y - (await header.boundingBox())!.height)).toBeLessThan(2);
+  expect((await header.boundingBox())!.y).toBeLessThanOrEqual(0.5);
+  await expect.poll(edgeGap).toBeLessThan(2);
+
   await jump(page, await page.evaluate(() => Math.max(0, window.scrollY - 500)));
-  await expect(header).not.toHaveAttribute("data-header-hidden", "true");
-  await expect.poll(async () => Math.abs((await bar.boundingBox())!.y - (await header.boundingBox())!.y - (await header.boundingBox())!.height)).toBeLessThan(2);
+  expect((await header.boundingBox())!.y).toBeLessThanOrEqual(0.5);
+  await expect.poll(edgeGap).toBeLessThan(2);
   await jump(page, await page.evaluate(() => document.documentElement.scrollHeight));
   await expect.poll(() => progressError(page)).toBeLessThan(0.02);
   expect(await page.locator(".scroll-progress-fill").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)).toBeGreaterThan(0.98);

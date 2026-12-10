@@ -1,11 +1,12 @@
 import type { DbPost } from "./queries";
 
-// These drafts were authored for local review on 6 December 2026; this is
-// their creation/review date, not a production publication date. Keep
-// publishedAt null until a real public release is approved. The static catalog
-// includes these rows only with the local preview opt-in; the preview-specific
-// identity helper keeps their rendering, indexing and sitemap treatment honest.
+// Published 10 December 2026 after owner review. Both articles were authored
+// on 6 December 2026; that review date is recorded as createdAt/updatedAt and
+// is no longer used as a publication substitute. Indexing, sitemap and
+// structured-data behaviour all read these dates, so publication state changes
+// here only.
 const LOCAL_REVIEW_DATE = new Date("2026-12-06T00:00:00Z");
+const PUBLISHED_AT = new Date("2026-12-10T00:00:00Z");
 
 export const polishInsightPosts: DbPost[] = [
   {
@@ -13,7 +14,7 @@ export const polishInsightPosts: DbPost[] = [
     slug: "make-google-sheets-http-gmail-automation",
     title: "How to Route Form Responses from Google Sheets to Gmail with Make",
     excerpt: "A practical guide to a three-module Make workflow: watch spreadsheet rows, send an HTTP request, and route a notification to Gmail—with a plan for failures and private data.",
-    content: `*Local editorial preview: written for review on 6 December 2026. This article has not yet been published to production; confirm its public release date before launch.*
+    content: `*Published 10 December 2026. Written and reviewed on 6 December 2026; the workflow described was built from a structurally inspected blueprint, not a reproduction of a client's private configuration.*
 
 A form is only useful if someone can act on the response. When submissions collect in a spreadsheet, a small automation can move a new row through a service and into an inbox. This guide uses the structure of a client automation supplied by the owner: **Google Sheets → HTTP → Gmail**. It describes the module types, not the client's identity, connections, fields, endpoint, or private configuration.
 
@@ -46,12 +47,12 @@ For a polling scenario, the waiting time depends on the schedule as well as proc
 A three-module diagram is only the starting point. Define an owner for failures, an alert, a safe retry policy and a way to reconcile unprocessed rows. [Make's incomplete-executions documentation](https://help.make.com/incomplete-executions) describes how unfinished runs can be stored and handled when that feature is enabled; check plan limits and current product behaviour before relying on it.
 
 Before sharing an exported blueprint, review and remove client identifiers, connection references, endpoint details, sample data and secrets. An export is useful documentation only when it is safe for its intended audience. For more on selecting a suitable workflow, [talk to RRRTX](/contact).`,
-    coverImageUrl: null,
+    coverImageUrl: "/assets/insights/google-sheets-gmail-make-workflow.webp",
     tags: "Automation, Make, Google Sheets, Workflow",
     metaTitle: "Make: Google Sheets to Gmail Automation Guide",
     metaDescription: "Build a safer Google Sheets → HTTP → Gmail workflow in Make. Learn polling, validation, retries, privacy and how to measure delivery time.",
     status: "published",
-    publishedAt: null,
+    publishedAt: PUBLISHED_AT,
     createdAt: LOCAL_REVIEW_DATE,
     updatedAt: LOCAL_REVIEW_DATE,
   },
@@ -60,7 +61,7 @@ Before sharing an exported blueprint, review and remove client identifiers, conn
     slug: "self-hosted-rss-digest-gemma-ollama",
     title: "How to Build a Self-Hosted RSS Digest with Gemma and Ollama",
     excerpt: "Turn developer feeds into a reviewable Slack digest with a local model. Explore the public project's architecture, operating costs, limitations and deployment checks.",
-    content: `*Local editorial preview: written for review on 6 December 2026. This article has not yet been published to production; confirm its public release date before launch.*
+    content: `*Published 10 December 2026. Written and reviewed on 6 December 2026; the workflow described was built from a structurally inspected blueprint, not a reproduction of a client's private configuration.*
 
 Release notes, security advisories and engineering blogs can bury useful updates in a long reading list. A self-hosted RSS digest can collect headlines, ask a local model to identify candidates and send a summary to a team. It is a filtering aid—not a replacement for reading original sources or checking security advisories.
 
@@ -94,21 +95,13 @@ Measure peak memory, total runtime, missed or duplicated items, and the usefulne
 Start with a handful of sources, run the repository's configuration check and dry-run mode, and inspect the output. Add a scheduler only after the manual run behaves as expected. Test a failed feed, an unavailable model and an unavailable Slack destination. Decide who receives alerts and how to recover a missed window. Keep Ollama's local endpoint restricted to trusted clients, and review firewall and update settings for the host.
 
 The [repository](https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor) is the reference for the example's current code. If you need help designing a digest around your team's sources and operating constraints, [contact RRRTX](/contact).`,
-    coverImageUrl: null,
+    coverImageUrl: "/assets/insights/self-hosted-rss-digest-gemma-ollama.webp",
     tags: "AI, Automation, RSS, Ollama",
     metaTitle: "Self-Hosted RSS Digest with Gemma and Ollama",
     metaDescription: "Learn how a self-hosted Gemma and Ollama RSS monitor collects feeds, creates a Slack digest, and handles costs, security and reliability.",
     status: "published",
-    publishedAt: null,
+    publishedAt: PUBLISHED_AT,
     createdAt: LOCAL_REVIEW_DATE,
     updatedAt: LOCAL_REVIEW_DATE,
   },
 ];
-
-/** Identify only these undated static previews, never a DB-owned replacement. */
-export function isLocalEditorialPreview(
-  post: Pick<DbPost, "id" | "slug" | "publishedAt">,
-): boolean {
-  return post.publishedAt === null &&
-    polishInsightPosts.some((preview) => preview.id === post.id && preview.slug === post.slug);
-}

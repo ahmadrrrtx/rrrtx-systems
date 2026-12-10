@@ -93,9 +93,10 @@ Four questions: *Who owns the code and domain? What happens after launch? What e
     createdAt: POST_CATALOG_PUBLISHED_AT,
     updatedAt: POST_CATALOG_PUBLISHED_AT,
   },
-  // Never publish the undated editorial drafts by accident. Local review opts
-  // in explicitly; actual publication needs a verified date and route review.
-  ...(process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW === "1" ? polishInsightPosts : []),
+  // Approved for publication on 10 December 2026 (owner decision). These rows
+  // carry a real publication date, so they are part of the public catalog and
+  // are indexed like any other article.
+  ...polishInsightPosts,
 ];
 
 /** Static posts keyed by slug. */

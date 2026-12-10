@@ -127,6 +127,19 @@ Current local check: lint/typecheck and **121 unit tests** passed, as did produc
 
 **Owner decision after this retest:** authorize the Insights-only local proxy check and rerun the relevant gates. The fail-open outage caveat was disclosed. This does not authorize a commit, deployment, production-data change, or credential use.
 
+### P4 — publication of the two authored articles (owner request, 10 Dec 2026)
+
+The owner asked for the remaining articles to be published, with new on-theme cover images. Both authored Insights articles are now **published** with a real `publishedAt` of **10 December 2026** (created/reviewed 6 December 2026), and each has a generated 16:9 cover in the site's dark neon-cyan/violet visual language:
+
+- `/insights/make-google-sheets-http-gmail-automation` → `/assets/insights/google-sheets-gmail-make-workflow.webp`
+- `/insights/self-hosted-rss-digest-gemma-ollama` → `/assets/insights/self-hosted-rss-digest-gemma-ollama.webp`
+
+Because publication state is derived from the row, five things changed together: the rows are always in the catalog (the `RRRTX_LOCAL_EDITORIAL_PREVIEW` opt-in is gone), `isLocalEditorialPreview` and every "Editorial preview" branch were removed, noindex and sitemap exclusion no longer apply, `datePublished`/`dateModified` are emitted, and the article body note now says "Published 10 December 2026" instead of an unpublished-preview caveat. Tests were updated to assert publication rather than draft state, including the no-JS suite and the disposable-DB integration (which now runs without any preview flag).
+
+Verification: lint, typecheck, **122 unit tests**, 38-page production build, bundle **169.99 KiB** modern initial JS (170 KiB gate); integration passed for the published catalog article, DB precedence, draft/future/undated 404s, encoded slugs, desktop+mobile client transitions and the simulated outage; browser suites P3+shared-no-JS **24 passed/8 skipped**, capabilities **45 passed/42 skipped/1 flake that passed 4/4 on rerun**, hero suites **50 passed**, chapters+home **41 passed**; axe reported **0 violations** on both new article pages on desktop and mobile. Stray preview servers from earlier turns were stopped to free memory after a build stalled; they were not part of the product.
+
+Still open and unchanged: the DB-outage fail-open blank 404 body, simulated-mobile performance/LCP below target, and the fact that publishing was decided by the owner without an independent external review of the two articles' claims (their cost/timing caveats are retained in the copy).
+
 ### P3 proxy fix — applied and retested (owner-authorized, local only)
 
 `src/proxy.ts` now performs a read-only own-slug existence/publishability lookup for `GET`/`HEAD /insights/<slug>` and rewrites only a **definitive miss** to the existing branded 404. `src/lib/route-existence.ts` uses an own-key map for the static catalogue; `src/lib/post-data.ts` and `src/lib/queries.ts` share one publication predicate so page, list, sitemap and proxy agree. `tests/integration/insights-proxy.mjs` drives a production build against disposable SQLite and removes its database in `finally`.

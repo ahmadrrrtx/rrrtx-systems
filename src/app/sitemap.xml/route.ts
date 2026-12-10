@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getPublicPosts } from "@/lib/queries";
-import { isLocalEditorialPreview } from "@/lib/polish-insight-posts";
 import { getWorkSlugs } from "@/lib/work";
 import { SITE_URL } from "@/lib/site-config";
 
@@ -74,7 +73,7 @@ export async function GET() {
       url: `${baseUrl}/work/${slug}`,
       lastmod: STATIC_LAST_MODIFIED,
     })),
-    ...posts.filter((post) => !isLocalEditorialPreview(post)).map((post) => ({
+    ...posts.map((post) => ({
       url: `${baseUrl}/insights/${post.slug}`,
       lastmod: toDateString(post.updatedAt || post.publishedAt || post.createdAt),
     })),

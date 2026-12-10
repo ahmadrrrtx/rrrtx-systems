@@ -1,19 +1,13 @@
-import { beforeAll, afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { sql, eq } from "drizzle-orm";
 import { posts } from "../src/lib/schema";
 import { getPublicPosts, getPostBySlug } from "../src/lib/queries";
 import { db } from "../src/lib/db";
 import { postCatalog, supplementalPostRows } from "../src/lib/post-data";
-import { isLocalEditorialPreview } from "../src/lib/polish-insight-posts";
 import { insightPostExists } from "../src/lib/route-existence";
 
-
-// The authored previews are opt-in; all DB fixtures remain in memory.
-const previewEnv = vi.hoisted(() => {
-  const previous = process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW;
-  process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW = "1";
-  return { previous };
-});
+// The authored articles are published; no editorial flag is involved. All DB
+// fixtures stay in memory.
 
 // A private in-memory SQLite instance: never reads or writes a deployed DB.
 vi.mock("../src/lib/db", async () => {
@@ -39,13 +33,8 @@ afterEach(async () => {
   await db.delete(posts);
 });
 
-afterAll(() => {
-  if (previewEnv.previous === undefined) delete process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW;
-  else process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW = previewEnv.previous;
-});
-
 describe("P3 authored Insights and DB precedence", () => {
-  it("has real substantive articles, metadata, sources, privacy and preview date caveats", () => {
+  it("has real substantive articles, metadata, sources, covers and published dates", () => {
     for (const slug of [makeSlug, gemmaSlug]) {
       const row = postCatalog[slug];
       expect(row).toBeDefined();
@@ -53,11 +42,13 @@ describe("P3 authored Insights and DB precedence", () => {
       expect(row.content.match(/^## /gm)?.length).toBeGreaterThanOrEqual(4);
       expect(row.metaTitle!.length).toBeGreaterThan(20);
       expect(row.metaDescription!.length).toBeGreaterThan(90);
-      expect(row.content).toContain("Local editorial preview");
-      expect(row.content).toContain("has not yet been published to production");
-      expect(row.publishedAt).toBeNull();
-      expect(isLocalEditorialPreview(row)).toBe(true);
+      expect(row.content).toContain("Published 10 December 2026");
+      expect(row.content).not.toContain("has not yet been published");
+      expect(row.status).toBe("published");
+      expect(row.publishedAt?.toISOString()).toBe("2026-12-10T00:00:00.000Z");
       expect(row.createdAt?.toISOString()).toBe("2026-12-06T00:00:00.000Z");
+      expect(row.coverImageUrl).toMatch(/^\/assets\/insights\/[a-z0-9-]+\.webp$/);
+      expect(row.coverImageUrl).not.toContain(" ");
     }
     expect(postCatalog[makeSlug].content).toContain("polling trigger");
     expect(postCatalog[makeSlug].content).toContain("not evidence of a 90-second guarantee");
@@ -81,8 +72,6 @@ describe("P3 authored Insights and DB precedence", () => {
     let list = await getPublicPosts();
     expect(list.filter((p) => p.slug === makeSlug)).toHaveLength(1);
     expect(list.find((p) => p.slug === makeSlug)?.title).toBe("Database article");
-    expect(isLocalEditorialPreview(list.find((p) => p.slug === makeSlug)!)).toBe(false);
-    expect(isLocalEditorialPreview({ ...postCatalog[makeSlug], id: 1 })).toBe(false);
     expect((await getPostBySlug(makeSlug))?.title).toBe("Database article");
     expect(await insightPostExists(makeSlug)).toBe(true);
 
@@ -120,13 +109,13 @@ describe("P3 authored Insights and DB precedence", () => {
     expect(await insightPostExists("constructor")).toBe(true);
   });
 
-  it("excludes the preview drafts from the default public catalog", async () => {
+  it("includes the published articles in the default public catalog", async () => {
     vi.stubEnv("RRRTX_LOCAL_EDITORIAL_PREVIEW", "");
     try {
       vi.resetModules();
       const defaultCatalog = await import("../src/lib/post-data");
-      expect(defaultCatalog.postCatalog[makeSlug]).toBeUndefined();
-      expect(defaultCatalog.postCatalog[gemmaSlug]).toBeUndefined();
+      expect(defaultCatalog.postCatalog[makeSlug]).toBeDefined();
+      expect(defaultCatalog.postCatalog[gemmaSlug]).toBeDefined();
       expect(defaultCatalog.catalogPostRows().map((row) => row.slug)).toContain("website-development-cost-pakistan");
     } finally {
       vi.unstubAllEnvs();

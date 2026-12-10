@@ -138,7 +138,8 @@ test("home-only outcome titles, caveats, principles and real article routes", as
     const response = await page.goto(`/insights/${slug}`, { waitUntil: "load" });
     expect(response?.status()).toBe(200);
     await expect(page.locator("article h1")).toBeVisible();
-    await expect(page.locator("article")).toContainText("not yet been published to production");
+    await expect(page.locator("article header time")).toHaveAttribute("datetime", "2026-12-10T00:00:00.000Z");
+    await expect(page.locator("article")).toContainText("Published 10 December 2026");
     expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toContain(`/insights/${slug}`);
     await page.goto("/", { waitUntil: "load" });
   }
@@ -309,45 +310,47 @@ test("switching to reduced motion completes an in-progress stat", async ({ page,
 });
 
 
-test("editorial previews have no invented publication date and stay out of search", async ({ page }) => {
+test("published Insights articles carry real dates, covers and indexable metadata", async ({ page }) => {
   const slugs = ["make-google-sheets-http-gmail-automation", "self-hosted-rss-digest-gemma-ollama"];
   for (const slug of slugs) {
     await page.goto(`/insights/${slug}`, { waitUntil: "load" });
     const article = await page.locator(`script#schema-article-${slug}`).evaluate((el) => {
       const graph = JSON.parse(el.textContent || "{}")["@graph"] as Record<string, unknown>[];
-      return graph.find((entry) => entry["@type"] === "BlogPosting");
+      return graph.find((entry) => entry["@type"] === "BlogPosting") as
+        | { datePublished?: string; dateModified?: string; image?: string[] }
+        | undefined;
     });
-    expect(article).toBeDefined();
-    expect(article).not.toHaveProperty("datePublished");
-    expect(article).not.toHaveProperty("dateModified");
-    await expect(page.locator("article header").getByText("Editorial preview", { exact: true })).toBeVisible();
+    expect(article?.datePublished).toBe("2026-12-10T00:00:00.000Z");
+    expect(article?.dateModified).toBeTruthy();
+    expect(String(article?.image?.[0])).toMatch(new RegExp(`/assets/insights/[a-z0-9-]+\\.webp$`));
+    await expect(page.locator("article header").getByText("Editorial preview", { exact: true })).toHaveCount(0);
+    await expect(page.locator("article header time")).toHaveAttribute("datetime", "2026-12-10T00:00:00.000Z");
+    const cover = page.locator(`article img[alt]`).first();
+    // next/image serves local covers through the optimizer, so match either form.
+    await expect(cover).toHaveAttribute("src", /(%2Fassets%2Finsights%2F|\/assets\/insights\/)[a-z0-9-]+\.webp/);
     const robots = await page.locator('meta[name="robots"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("content") || ""));
-    expect(robots.some((value) => /noindex/i.test(value))).toBe(true);
-    expect(robots.some((value) => /(?:^|[,\s])index(?:$|[,\s])/i.test(value))).toBe(false);
+    expect(robots.some((value) => /noindex/i.test(value))).toBe(false);
   }
+
   const sitemap = await page.request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  for (const slug of slugs) expect(xml).not.toContain(slug);
+  for (const slug of slugs) expect(xml).toContain(slug);
   expect(xml).toContain("website-development-cost-pakistan");
 
   await page.goto("/insights", { waitUntil: "load" });
   for (const slug of slugs) {
     const card = page.locator("article").filter({ has: page.locator(`a[href="/insights/${slug}"]`) });
-    await expect(card).toContainText("Editorial preview");
+    await expect(card).toContainText("10 Dec 2026");
+    await expect(card.locator("img")).toHaveCount(1);
   }
   const collection = await page.locator("#schema-insights-collection").evaluate((el) => JSON.parse(el.textContent || "{}"));
-  for (const slug of slugs) expect(JSON.stringify(collection)).not.toContain(slug);
+  for (const slug of slugs) expect(JSON.stringify(collection)).toContain(slug);
 
-  await page.goto("/insights/website-development-cost-pakistan", { waitUntil: "load" });
-  const published = await page.locator("#schema-article-website-development-cost-pakistan").evaluate((el) => {
-    const graph = JSON.parse(el.textContent || "{}")["@graph"] as Record<string, unknown>[];
-    return graph.find((entry) => entry["@type"] === "BlogPosting");
-  });
-  expect(published?.datePublished).toBeTruthy();
-  const publishedRobots = await page.locator('meta[name="robots"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("content") || ""));
-  expect(publishedRobots.some((value) => /noindex/i.test(value))).toBe(false);
-  for (const slug of slugs) await expect(page.locator(`main a[href="/insights/${slug}"]`)).toContainText("Editorial preview");
+  await page.goto(`/insights/${slugs[0]}`, { waitUntil: "load" });
+  for (const slug of slugs.filter((value) => value !== slugs[0])) {
+    await expect(page.locator(`main a[href="/insights/${slug}"]`)).toContainText("10 Dec 2026");
+  }
 });
 
 test("missing Insights articles return a real 404 and noindex", async ({ page }) => {

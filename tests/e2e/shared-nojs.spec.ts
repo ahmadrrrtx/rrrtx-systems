@@ -20,16 +20,17 @@ test.describe("public rendering without JavaScript", () => {
     }
   });
 
-  test("preview articles render their review label and noindex in server HTML", async ({ page }) => {
+  test("published Insights articles render their real content, date and cover without JavaScript", async ({ page }) => {
     for (const slug of ["make-google-sheets-http-gmail-automation", "self-hosted-rss-digest-gemma-ollama"]) {
       const response = await page.goto(`/insights/${slug}`, { waitUntil: "load" });
       expect(response?.status(), slug).toBe(200);
       await expect(page.locator("article header h1"), slug).toBeVisible();
-      await expect(page.locator("article header").getByText("Editorial preview", { exact: true }), slug).toBeVisible();
-      await expect(page.locator('head meta[name="robots"]'), slug).toHaveAttribute("content", /noindex/i);
+      await expect(page.locator("article header time"), slug).toHaveAttribute("datetime", "2026-12-10T00:00:00.000Z");
+      await expect(page.locator('article img[alt]').first(), slug).toBeVisible();
+      await expect(page.locator('head meta[name="robots"]'), slug).not.toHaveAttribute("content", /noindex/i);
       const schema = await page.locator(`#schema-article-${slug}`).evaluate((node) => JSON.parse(node.textContent || "{}"));
       const article = schema["@graph"].find((entry: Record<string, unknown>) => entry["@type"] === "BlogPosting");
-      expect(article, slug).not.toHaveProperty("datePublished");
+      expect(article?.datePublished, slug).toBe("2026-12-10T00:00:00.000Z");
     }
   });
 

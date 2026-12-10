@@ -1,8 +1,8 @@
 /*
- * Run after a production build: P3_EXPECT_PREVIEW=1 node tests/integration/insights-proxy.mjs
- * For a default build with no editorial flag: P3_EXPECT_PREVIEW=0 node ...
+ * Run after a production build: node tests/integration/insights-proxy.mjs
  * This script forces its own disposable local SQLite DB and removes it on exit.
- * It never connects to or changes a deployed database.
+ * It never connects to or changes a deployed database. The two authored
+ * articles are published as of 10 December 2026, so no editorial flag is used.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -10,7 +10,6 @@ import path from "node:path";
 import http from "node:http";
 import assert from "node:assert/strict";
 
-const expectPreview = process.env.P3_EXPECT_PREVIEW === "1";
 const temp = fs.mkdtempSync(path.join(fs.existsSync("/dev/shm") ? "/dev/shm" : os.tmpdir(), "rrrtx-insights-proxy-"));
 const dbFile = path.join(temp, "test.db");
 process.env.TURSO_DATABASE_URL = `file:${dbFile}`;
@@ -18,8 +17,7 @@ delete process.env.TURSO_AUTH_TOKEN;
 delete process.env.ADMIN_EMAIL;
 delete process.env.ADMIN_PASSWORD;
 delete process.env.ADMIN_SESSION_SECRET;
-if (expectPreview) process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW = "1";
-else delete process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW;
+delete process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW;
 process.env.NODE_ENV = "production";
 
 const { createClient } = await import("@libsql/client");
@@ -72,16 +70,14 @@ const pathFor = (value) => `/insights/${encodeURIComponent(value)}`;
     }
 
     let row = await visit(slug);
-    assert.equal(row.status, expectPreview ? 200 : 404);
+    assert.equal(row.status, 200);
     assert.equal(row.headingVisible, true);
-    if (expectPreview) {
-      assert(row.robots.some((value) => /noindex/i.test(value)));
-      assert(!row.html.includes('"datePublished"'));
-    } else assertReadable404(row);
-    assert(!(await sitemap()).includes(slug));
-    console.log("static fallback", JSON.stringify({ preview: expectPreview, status: row.status, visible: row.headingVisible }));
+    assert(!row.robots.some((value) => /noindex/i.test(value)), "published article must be indexable");
+    assert(row.html.includes('"datePublished"'), "published article must expose a real date");
+    assert((await sitemap()).includes(slug), "published article must be in the sitemap");
+    console.log("published catalog article", JSON.stringify({ status: row.status, visible: row.headingVisible, inSitemap: true }));
 
-    // Deliberately collide with the static preview's negative ID. A published
+    // Deliberately collide with the catalog row's negative ID. A published
     // DB row must still own its date, metadata, page and sitemap entry.
     const past = 1767225600;
     await db.execute({
@@ -111,8 +107,9 @@ const pathFor = (value) => `/insights/${encodeURIComponent(value)}`;
     }
 
     await db.execute({ sql: "DELETE FROM posts WHERE slug=?", args: [slug] });
+    // After the DB row is gone the published catalog article must return again.
     row = await visit(slug);
-    assert.equal(row.status, expectPreview ? 200 : 404);
+    assert.equal(row.status, 200);
     assert.equal(row.headingVisible, true);
     for (const reserved of ["constructor", "toString", "__proto__"]) assertReadable404(await visit(reserved));
     await db.execute({

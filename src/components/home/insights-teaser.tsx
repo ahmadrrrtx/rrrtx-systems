@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { Container } from "@/components/site/container";
+import { Kicker } from "@/components/site/kicker";
 import { LinkUnderline } from "@/components/site/link-underline";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -48,7 +49,10 @@ export function InsightsTeaser({ posts }: { posts: InsightCard[] }) {
     <section aria-label="Insights" className="border-b border-line py-24">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading>Insights</SectionHeading>
+          <div>
+            <Kicker className="mb-3">05 — INSIGHTS</Kicker>
+            <SectionHeading>Insights</SectionHeading>
+          </div>
           <div className="flex items-center gap-3">
             <button
               type="button"

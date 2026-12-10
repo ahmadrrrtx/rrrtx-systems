@@ -11,30 +11,35 @@ const CAPABILITIES = [
   {
     name: "Storefronts",
     project: "Janjua Sports · Commerce",
+    windowLabel: "janjua.pk",
     chips: ["7 category storefronts", "COD-first checkout", "15K+ orders (brand-reported)"],
     href: "/work/janjua-sports-ecommerce",
   },
   {
     name: "Websites",
     project: "Love Bites · Concept demo",
+    windowLabel: "lovebites.pk",
     chips: ["3 branch pages", "56-item menu per city", "0 checkout buttons"],
     href: "/work/lovebites-restaurant-website",
   },
   {
     name: "AI agents",
     project: "Gemma RSS · Intelligence",
+    windowLabel: "gemma@vps",
     chips: ["25+ feeds / 6h", "$0 API cost", "$7/mo infra"],
     href: "/work/gemma-rss-intelligence-agent",
   },
   {
     name: "Automations",
     project: "Make · Workflow",
+    windowLabel: "make.scenario",
     chips: ["3-module scenario", "scheduled polling", "blueprint published"],
     href: "/work/make-automation-agent",
   },
   {
     name: "Dashboards",
     project: "RRRTX Desk · Owner digest",
+    windowLabel: "desk.digest",
     chips: ["daily owner digest", "revenue captured", "human handoff log"],
     href: "https://desk.rrrtx-systems.com",
   },
@@ -59,7 +64,7 @@ function CapabilityMock({ index }: { index: number }) {
           <div className="cap-product-copy">
             <span className="cap-mock-eyebrow">FEATURED PRODUCT</span>
             <strong>Cricket Bat · Eng</strong>
-            <span>— Rs 8,500</span>
+            <span className="cap-product-price">— Rs 8,500</span>
           </div>
         </div>
         <div className="cap-shop-bottom"><span className="cap-mock-badge">COD AVAILABLE</span><span className="cap-mock-action">Order on WhatsApp <span aria-hidden="true">→</span></span></div>
@@ -166,18 +171,24 @@ export function CapabilitiesStage() {
             <div className="capabilities-deck" data-cap-deck role="region" aria-label="Capability evidence cards" tabIndex={0}>
               {CAPABILITIES.map((item, index) => (
                 <article className="capability-card" data-cap-card data-cap-name={item.name} key={item.name} id={`capability-${index + 1}`} aria-labelledby={`capability-title-${index + 1}`}>
+                  <span className="cap-card-numeral" aria-hidden="true">{pad(index + 1)}</span>
                   <header className="cap-card-header">
                     <div className="cap-card-eyebrow"><span>FIELD NOTE / {pad(index + 1)}</span><span><i /> IN PRACTICE</span></div>
                     <h3 id={`capability-title-${index + 1}`}>{item.name}</h3>
                     <p>{item.project}</p>
                   </header>
-                  <CapabilityMock index={index} />
+                  <div className={`cap-window ${index === 2 ? "is-terminal" : ""}`}>
+                    <div className="cap-window-chrome" aria-hidden="true">
+                      <span className="cap-window-dots"><i /><i /><i /></span><span>{item.windowLabel}</span>
+                    </div>
+                    <CapabilityMock index={index} />
+                  </div>
                   <div className="cap-card-footer">
                     <ul className="cap-card-chips" aria-label={`${item.name} evidence`}>
                       {item.chips.map((chip) => <li key={chip}>{chip}</li>)}
                     </ul>
                     <Link className="cap-card-link" href={item.href}>
-                      {index === 4 ? "Explore RRRTX Desk" : "View the case study"}<span aria-hidden="true">↗</span>
+                      <span className="cap-link-label">{index === 4 ? "Explore RRRTX Desk" : "View the case study"}</span><span className="cap-link-arrow" aria-hidden="true">↗</span>
                     </Link>
                   </div>
                 </article>

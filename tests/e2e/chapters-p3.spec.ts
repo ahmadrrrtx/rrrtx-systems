@@ -16,6 +16,16 @@ async function chapterStart(page: Page) {
   });
 }
 
+async function expectCapabilityMode(page: Page) {
+  const section = page.locator(capabilitiesSelector);
+  if (page.viewportSize()!.width < 768) {
+    await expect(section).not.toHaveAttribute("data-capabilities-pinned", "true");
+    expect(await section.locator("[data-cap-deck]").evaluate((element) => getComputedStyle(element).scrollSnapType)).toMatch(/^x/);
+  } else {
+    await expect(section).toHaveAttribute("data-capabilities-pinned", "true", { timeout: 15_000 });
+  }
+}
+
 async function jump(page: Page, top: number) {
   await page.evaluate((y) => {
     document.documentElement.style.scrollBehavior = "auto";
@@ -68,7 +78,7 @@ for (const width of [390, 768, 810, 1024, 1440]) {
     for (const card of await cards.all()) {
       expect(await card.locator("a, button, input, select, textarea").count()).toBe(1);
       expect(await card.locator(".door-card-link").count()).toBe(1);
-      expect(await card.locator(".door-visual").evaluate((element) => element.getBoundingClientRect().height)).toBe(180);
+      expect(await card.locator(".door-visual").evaluate((element) => element.getBoundingClientRect().height)).toBe(200);
       // The actual title link stretches its click target over the whole card.
       // Check hit-testing instead of only the visible title's bounding box.
       await card.scrollIntoViewIfNeeded();
@@ -136,10 +146,12 @@ test("decision-card hover is a small lift and visual-band parallax", async ({ pa
   const motion = await card.evaluate((element) => ({
     cardY: new DOMMatrix(getComputedStyle(element).transform).m42,
     artY: new DOMMatrix(getComputedStyle(element.querySelector(".door-art")!).transform).m42,
+    arrowX: new DOMMatrix(getComputedStyle(element.querySelector(".door-action > span")!).transform).m41,
     border: getComputedStyle(element).borderTopColor,
   }));
   expect(motion.cardY).toBeCloseTo(-4, 0);
   expect(motion.artY).toBeCloseTo(-4, 0);
+  expect(motion.arrowX).toBeCloseTo(4, 0);
   expect(motion.border).toBe("rgb(16, 18, 16)");
 });
 
@@ -159,7 +171,7 @@ for (const width of [390, 768, 810, 1024, 1440]) {
     const hero = page.locator(heroSelector);
     const section = page.locator(capabilitiesSelector);
     await expect(hero).toHaveAttribute("data-hero-card", "ready");
-    await expect(section).toHaveAttribute("data-capabilities-pinned", "true", { timeout: 15_000 });
+    await expectCapabilityMode(page);
     await page.waitForTimeout(1_100); // approved CSS entrance completes
     const start = await chapterStart(page);
     const samples = [];
@@ -220,7 +232,7 @@ test("hero loading and the chapter handoff stay below the CLS budget", async ({ 
   });
   await page.goto("/", { waitUntil: "load" });
   await expect(page.locator(heroSelector)).toHaveAttribute("data-hero-card", "ready");
-  await expect(page.locator(capabilitiesSelector)).toHaveAttribute("data-capabilities-pinned", "true", { timeout: 15_000 });
+  await expectCapabilityMode(page);
   await page.waitForTimeout(2_500);
   const start = await chapterStart(page);
   const height = page.viewportSize()!.height;
@@ -243,7 +255,7 @@ test("scrolling the complete page in both directions remains under the CLS budge
   });
   await page.goto("/", { waitUntil: "load" });
   await expect(page.locator(heroSelector)).toBeVisible();
-  await expect(page.locator(capabilitiesSelector)).toHaveAttribute("data-capabilities-pinned", "true", { timeout: 15_000 });
+  await expectCapabilityMode(page);
   await page.waitForTimeout(2_500);
   await page.evaluate(async () => {
     document.documentElement.style.scrollBehavior = "auto";
@@ -270,7 +282,7 @@ for (const width of [390, 1440]) {
     // This scenario needs the hydrated sticky card; scrolling before hydration
     // intentionally leaves the hero in ordinary flow (tested separately).
     await expect(page.locator(heroSelector)).toHaveAttribute("data-hero-card", "ready");
-    await expect(page.locator(capabilitiesSelector)).toHaveAttribute("data-capabilities-pinned", "true", { timeout: 15_000 });
+    await expectCapabilityMode(page);
     await jump(page, (await chapterStart(page)) + (width >= 768 ? height : 100));
     await expect(page.locator(heroSelector)).toHaveAttribute("data-hero-covered", "true");
     const link = page.locator(`${heroSelector} a[href="/contact"]`);

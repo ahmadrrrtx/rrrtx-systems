@@ -179,28 +179,6 @@ function makeSpriteTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-function makeShadowTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 64;
-  const ctx = canvas.getContext("2d")!;
-  ctx.clearRect(0, 0, 256, 64);
-  ctx.save();
-  ctx.translate(128, 32);
-  ctx.scale(1, 0.22);
-  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 126);
-  grad.addColorStop(0, "rgba(16,18,16,0.35)");
-  grad.addColorStop(1, "rgba(16,18,16,0)");
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(0, 0, 126, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
 export function LiveScene({
   onLive,
   onDegrade,
@@ -338,8 +316,7 @@ export function LiveScene({
     }
 
     // ---- connectors: quadratic curves card → core, green-soft tubes
-    const tubeMat = new THREE.MeshBasicMaterial({ color: GREEN_SOFT });
-    const tubeGeos: THREE.BufferGeometry[] = [];
+    const tubeMaterials: THREE.MeshBasicMaterial[] = [];
     for (const def of CARDS) {
       const card = new THREE.Vector3(...def.pos);
       const start = card.clone().multiplyScalar(0.74);
@@ -349,8 +326,9 @@ export function LiveScene({
       mid.z -= 0.08;
       const curve = new THREE.QuadraticBezierCurve3(start, end, mid);
       const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.008, 6, false);
-      tubeGeos.push(tubeGeo);
-      root.add(new THREE.Mesh(tubeGeo, tubeMat));
+      const material = new THREE.MeshBasicMaterial({ color: GREEN_SOFT });
+      tubeMaterials.push(material);
+      root.add(new THREE.Mesh(tubeGeo, material));
     }
 
     // ---- pulse: r0.035 sphere riding A→core→B→core→C→core ≈7s
@@ -422,214 +400,265 @@ export function LiveScene({
     const points = new THREE.Points(particleGeo, particleMat);
     root.add(points);
 
-    // ---- contact shadow plane (no shadow maps — a textured plane)
-    const shadowTex = makeShadowTexture();
-    const shadowGeo = new THREE.PlaneGeometry(2.8, 0.55);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: shadowTex,
-      transparent: true,
-      depthWrite: false,
-    });
-    const shadow = new THREE.Mesh(shadowGeo, shadowMat);
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = -1.62;
-    root.add(shadow);
-
-    // ---- pointer: parallax on root + card hover tilt (≤3°)
+    // ---- independently controlled automatic motion and deliberate reactions
+    const stage = host.closest<HTMLElement>("[data-hero-stage]") ?? host;
+    const raycaster = new THREE.Raycaster();
+    const raycastTargets: THREE.Object3D[] = [core, ...cardMeshes];
     let pointerX = 0;
     let pointerY = 0;
     let pointerInside = false;
     let hovered = -1;
-    const raycaster = new THREE.Raycaster();
-    const onPointerMove = (event: PointerEvent) => {
-      const rect = host.getBoundingClientRect();
-      pointerX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerY = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
-      pointerInside = true;
-    };
-    const onPointerLeave = () => {
-      pointerInside = false;
-      hovered = -1;
-    };
-    host.addEventListener("pointermove", onPointerMove);
-    host.addEventListener("pointerleave", onPointerLeave);
-
-    // ---- pause gates: IO, tab visibility, and the covering chapter card
+    let markHovered = false;
     let inView = true;
     let covered = host.closest<HTMLElement>('section[aria-label="Introduction"]')?.dataset.heroCovered === "true";
-    let userPaused = host.closest<HTMLElement>("[data-hero-stage]")?.dataset.heroMotionPaused === "true";
+    let userPaused = stage.dataset.heroMotionPaused === "true";
+    let interactionHold = stage.dataset.heroInteractionHold === "true";
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let pageVisible = !document.hidden;
-    let running = false;
     let rafId = 0;
     let last = 0;
     let elapsed = 0;
+    let turnStarted: number | null = null;
+    let baseRotY = coreGroup.rotation.y;
+    let scrollKick = 0;
+    let previousScroll = window.scrollY;
+    let previousScrollTime = performance.now();
     let firstFrame = true;
     let liveFired = false;
     let degradeFired = false;
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        syncRun();
-      },
-      { rootMargin: "200px" },
-    );
-    io.observe(host);
-    const onVisibility = () => {
-      pageVisible = !document.hidden;
-      syncRun();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    // ---- EMA auto-degrade (outside React; measured per frame)
+    // EMA auto-degrade is measured only during automatic animation, never
+    // across an intentional pause or a background-tab interval.
     let ema = 16.7;
     let slow22 = 0;
     let slow26 = 0;
     let rimDropped = false;
-
+    const eligible = () => inView && pageVisible && !covered && !motionPreference.matches;
+    const automatic = () => eligible() && !userPaused && !interactionHold && turnStarted === null;
     const dispatchVerb = (verb: string) => {
       window.dispatchEvent(new CustomEvent<string>("hero:verb", { detail: verb }));
     };
 
+    const updateHits = () => {
+      let nextCard = -1;
+      let nextMark = false;
+      if (pointerInside && eligible()) {
+        _rayNdc.set(pointerX, pointerY);
+        camera.updateMatrixWorld();
+        scene.updateMatrixWorld(true);
+        raycaster.setFromCamera(_rayNdc, camera);
+        const hits = raycaster.intersectObjects(raycastTargets, false);
+        const hitMark = hits.some((hit) => hit.object === core);
+        // These two cards are rendered over the R regardless of depth.
+        const foregroundCard = hits.some((hit) => hit.object === cardMeshes[1] || hit.object === cardMeshes[2]);
+        nextMark = hitMark && !foregroundCard;
+        if (!nextMark) {
+          const cardHit = hits.find((hit) => cardMeshes.includes(hit.object as THREE.Mesh));
+          if (cardHit) nextCard = cardMeshes.indexOf(cardHit.object as THREE.Mesh);
+        }
+      }
+      if (nextCard !== hovered && nextCard >= 0) dispatchVerb(CARDS[nextCard].verb);
+      hovered = nextCard;
+      markHovered = nextMark;
+      stage.style.cursor = markHovered ? "pointer" : "";
+      coreGroup.scale.setScalar(markHovered ? 1.03 : 1);
+      greenMat.emissive.setHex(markHovered ? GREEN : 0x000000);
+      greenMat.emissiveIntensity = markHovered ? 0.25 : 0;
+      tubeMaterials.forEach((material, index) => material.color.setHex(markHovered || hovered === index ? GREEN : GREEN_SOFT));
+    };
+    const positionPointer = (x: number, y: number) => {
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      pointerX = Math.max(-1, Math.min(1, ((x - rect.left) / rect.width) * 2 - 1));
+      pointerY = Math.max(-1, Math.min(1, -(((y - rect.top) / rect.height) * 2 - 1)));
+      pointerInside = true;
+      updateHits();
+    };
+
     const tick = (now: number) => {
-      if (!running || disposed) return;
-      const frameMs = now - last;
+      rafId = 0;
+      if (disposed || !eligible()) return;
+      const frameMs = Math.max(1, now - last);
       last = now;
-      const delta = Math.min(0.05, Math.max(0.001, frameMs / 1000));
-      elapsed += delta;
+      const delta = Math.min(0.05, frameMs / 1000);
+      const moving = automatic();
+      if (moving) {
+        elapsed += delta;
+        ema += (frameMs - ema) * 0.05;
+        if (ema > 22) slow22++;
+        else slow22 = 0;
+        if (slow22 >= 60 && !rimDropped) {
+          rimDropped = true;
+          renderer.setPixelRatio(1);
+          rim.visible = false;
+        }
+        if (ema > 26) slow26++;
+        else slow26 = Math.max(0, slow26 - 1);
+        if (slow26 >= 60 && !degradeFired) {
+          degradeFired = true;
+          callbacks.current.onDegrade();
+          return;
+        }
 
-      // perf EMA
-      ema += (frameMs - ema) * 0.05;
-      if (ema > 22) slow22++;
-      else slow22 = 0;
-      if (slow22 >= 60 && !rimDropped) {
-        rimDropped = true;
-        renderer.setPixelRatio(1);
-        rim.visible = false;
-      }
-      if (ema > 26) slow26++;
-      else slow26 = Math.max(0, slow26 - 1);
-      if (slow26 >= 60 && !degradeFired) {
-        degradeFired = true;
-        callbacks.current.onDegrade();
-        return;
+        orbit.position.set(Math.cos(elapsed * 0.62) * 1.52, Math.sin(elapsed * 0.62) * 1.3, 0.4);
+        segT += delta / SEG_SECONDS;
+        while (segT >= 1) {
+          segT -= 1;
+          segIndex = (segIndex + 1) % route.length;
+          const verb = ROUTE_VERBS[segIndex];
+          if (verb) dispatchVerb(verb);
+        }
+        const from = route[segIndex];
+        const to = route[(segIndex + 1) % route.length];
+        const t = segT * segT * (3 - 2 * segT);
+        pulse.position.copy(_v1.copy(from).lerp(to, t));
+
+        const arr = particleGeo.attributes.position.array as Float32Array;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const ix = i * 3;
+          _v1.set(arr[ix], arr[ix + 1], arr[ix + 2]);
+          const len = _v1.length();
+          if (len < 0.55 || len > 3.6) { spawnParticle(i); continue; }
+          _v2.copy(_v1).multiplyScalar(-1 / len);
+          _v1.addScaledVector(_v2, 0.05 * delta);
+          arr[ix] = _v1.x;
+          arr[ix + 1] = _v1.y;
+          arr[ix + 2] = _v1.z;
+        }
+        particleGeo.attributes.position.needsUpdate = true;
+        scrollKick *= Math.exp(-delta * 4);
       }
 
-      // Keep the approved idle motion, with a damped, R-specific lean and
-      // small translation toward the pointer while it is over the stage.
-      const damp = 1 - Math.exp(-delta * 6);
+      // While held/paused, a pointer change paints one frame, rather than
+      // advancing the cloud, cards, orbit or route. A deliberate turn is its
+      // own bounded animation and never changes the persistent pause state.
+      const damp = moving ? 1 - Math.exp(-delta * 6) : 1;
       const coreX = pointerInside ? pointerX * 0.12 : 0;
       const coreY = pointerInside ? pointerY * 0.08 : 0;
       coreGroup.position.x += (coreX - coreGroup.position.x) * damp;
       coreGroup.position.y += (coreY - coreGroup.position.y) * damp;
-      const coreRotY = -0.18 + Math.sin(elapsed * 0.6) * 0.06 + (pointerInside ? pointerX * 0.14 : 0);
+      const targetRotY = -0.18 + Math.sin(elapsed * 0.6) * 0.06 + (pointerInside ? pointerX * 0.14 : 0) + scrollKick;
+      baseRotY += (targetRotY - baseRotY) * damp;
+      let turn = 0;
+      if (turnStarted !== null) {
+        const progress = Math.min(1, Math.max(0, (now - turnStarted) / 900));
+        turn = Math.PI * 2 * (progress * progress * (3 - 2 * progress));
+        if (progress === 1) { turnStarted = null; turn = 0; }
+      }
+      coreGroup.rotation.y = baseRotY + turn;
       const coreRotX = pointerInside ? -pointerY * 0.1 : 0;
-      coreGroup.rotation.y += (coreRotY - coreGroup.rotation.y) * damp;
       coreGroup.rotation.x += (coreRotX - coreGroup.rotation.x) * damp;
-      orbit.position.set(Math.cos(elapsed * 0.62) * 1.52, Math.sin(elapsed * 0.62) * 1.3, 0.4);
+      const targetRootY = pointerInside ? pointerX * 0.12 : 0;
+      const targetRootX = pointerInside ? -pointerY * 0.06 : 0;
+      root.rotation.y += (targetRootY - root.rotation.y) * damp;
+      root.rotation.x += (targetRootX - root.rotation.x) * damp;
 
-      // pulse along the route, arrivals dispatch hero:verb
-      segT += delta / SEG_SECONDS;
-      while (segT >= 1) {
-        segT -= 1;
-        segIndex = (segIndex + 1) % route.length;
-        const verb = ROUTE_VERBS[segIndex];
-        if (verb) dispatchVerb(verb);
-      }
-      const from = route[segIndex];
-      const to = route[(segIndex + 1) % route.length];
-      const t = segT * segT * (3 - 2 * segT); // smoothstep
-      pulse.position.copy(_v1.copy(from).lerp(to, t));
-
-      // particles drift toward the core, wrap at bounds
-      const arr = particleGeo.attributes.position.array as Float32Array;
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const ix = i * 3;
-        _v1.set(arr[ix], arr[ix + 1], arr[ix + 2]);
-        const len = _v1.length();
-        if (len < 0.55 || len > 3.6) {
-          spawnParticle(i);
-          continue;
-        }
-        _v2.copy(_v1).multiplyScalar(-1 / len);
-        _v1.addScaledVector(_v2, 0.05 * delta);
-        arr[ix] = _v1.x;
-        arr[ix + 1] = _v1.y;
-        arr[ix + 2] = _v1.z;
-      }
-      particleGeo.attributes.position.needsUpdate = true;
-
-      // Root parallax and card hover tilt remain independent of the R.
-      const targetRotY = pointerInside ? pointerX * 0.12 : 0;
-      const targetRotX = pointerInside ? -pointerY * 0.06 : 0;
-      root.rotation.y += (targetRotY - root.rotation.y) * damp;
-      root.rotation.x += (targetRotX - root.rotation.x) * damp;
-
-      if (pointerInside) {
-        _rayNdc.set(pointerX, pointerY);
-        raycaster.setFromCamera(_rayNdc, camera);
-        const hits = raycaster.intersectObjects(cardMeshes, false);
-        hovered =
-          hits.length > 0
-            ? cardMeshes.indexOf(hits[0].object as THREE.Mesh)
-            : -1;
-      } else {
-        hovered = -1;
-      }
-      const tilt = (Math.PI / 180) * 3; // 3°
+      const tilt = (Math.PI / 180) * 3;
       for (let i = 0; i < cardMeshes.length; i++) {
         const mesh = cardMeshes[i];
-        const phase = elapsed * (0.82 + i * 0.08) + i * 2.1;
-        mesh.position.y = CARDS[i].pos[1] + Math.sin(phase) * 0.06;
-        mesh.position.x = CARDS[i].pos[0] + Math.cos(phase) * 0.018;
-        mesh.rotation.z = Math.sin(phase * 0.8) * 0.012;
+        if (moving) {
+          const phase = elapsed * (0.82 + i * 0.08) + i * 2.1;
+          mesh.position.y = CARDS[i].pos[1] + Math.sin(phase) * 0.06;
+          mesh.position.x = CARDS[i].pos[0] + Math.cos(phase) * 0.018;
+          mesh.rotation.z = Math.sin(phase * 0.8) * 0.012;
+        }
         const targetX = hovered === i ? -pointerY * tilt : 0;
-        const targetY =
-          cardBaseRotY[i] + (hovered === i ? pointerX * tilt : 0);
+        const targetY = cardBaseRotY[i] + (hovered === i ? pointerX * tilt : 0);
         mesh.rotation.x += (targetX - mesh.rotation.x) * damp;
         mesh.rotation.y += (targetY - mesh.rotation.y) * damp;
       }
-
       renderer.render(scene, camera);
-
       if (firstFrame) {
         firstFrame = false;
-        if (!liveFired) {
-          liveFired = true;
-          callbacks.current.onLive();
-        }
-        if (!firstArrivalDone) {
-          firstArrivalDone = true;
-          dispatchVerb(ROUTE_VERBS[0]); // "answer" — pulse rests on card A
-        }
+        if (!liveFired) { liveFired = true; callbacks.current.onLive(); }
       }
-
-      if (running && !disposed) rafId = requestAnimationFrame(tick);
+      if (moving && !firstArrivalDone) {
+        firstArrivalDone = true;
+        dispatchVerb(ROUTE_VERBS[0]);
+      }
+      if (automatic() || turnStarted !== null) rafId = requestAnimationFrame(tick);
     };
-
-    const syncRun = () => {
-      const should = inView && pageVisible && !covered && !userPaused && !motionPreference.matches;
-      if (should && !running) {
-        running = true;
+    const requestFrame = () => {
+      if (!rafId && !disposed && eligible()) {
         last = performance.now();
         rafId = requestAnimationFrame(tick);
-      } else if (!should && running) {
-        running = false;
-        cancelAnimationFrame(rafId);
       }
     };
-    const onCovered = (event: Event) => {
-      covered = Boolean((event as CustomEvent<boolean>).detail);
+    const syncRun = () => {
+      if (!eligible()) {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        return;
+      }
+      if (!automatic() && turnStarted === null && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      // A single paint keeps pointer feedback and a paused first frame usable.
+      requestFrame();
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!eligible() || event.pointerType === "touch") return;
+      if (event.target instanceof Element && event.target.closest("button")) {
+        pointerInside = false;
+        updateHits();
+      } else {
+        positionPointer(event.clientX, event.clientY);
+      }
+      requestFrame();
+    };
+    const onPointerLeave = () => {
+      pointerInside = false;
+      updateHits();
+      requestFrame();
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!eligible() || (event.target instanceof Element && event.target.closest("button"))) return;
+      positionPointer(event.clientX, event.clientY);
+      if (markHovered) window.dispatchEvent(new Event("hero:request-activation"));
+      requestFrame();
+    };
+    const onScroll = () => {
+      const now = performance.now();
+      const current = window.scrollY;
+      if (automatic()) {
+        const velocity = (current - previousScroll) / Math.max(16, now - previousScrollTime);
+        scrollKick = Math.max(-0.12, Math.min(0.12, velocity * 0.04));
+        requestFrame();
+      }
+      previousScroll = current;
+      previousScrollTime = now;
+    };
+    const onVisibility = () => { pageVisible = !document.hidden; syncRun(); };
+    const onCovered = (event: Event) => { covered = Boolean((event as CustomEvent<boolean>).detail); syncRun(); };
+    const onUserPause = (event: Event) => { userPaused = Boolean((event as CustomEvent<boolean>).detail); syncRun(); };
+    const onHold = (event: Event) => { interactionHold = Boolean((event as CustomEvent<boolean>).detail); syncRun(); };
+    const onActivate = () => { if (eligible()) { turnStarted = performance.now(); syncRun(); } };
+    const onCancel = () => { turnStarted = null; syncRun(); };
+    const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncRun(); }, { rootMargin: "200px" });
+    io.observe(host);
+    // Reduced motion temporarily removes the live layer from layout. If the
+    // preference flips back quickly, a queued non-intersecting entry can be
+    // delivered after it is visible again; re-observe to get fresh geometry.
+    const onMotionPreference = () => {
+      if (!motionPreference.matches) {
+        io.unobserve(host);
+        io.takeRecords();
+        io.observe(host);
+      }
       syncRun();
     };
-    const onUserPause = (event: Event) => {
-      userPaused = Boolean((event as CustomEvent<boolean>).detail);
-      syncRun();
-    };
+    stage.addEventListener("pointermove", onPointerMove);
+    stage.addEventListener("pointerleave", onPointerLeave);
+    stage.addEventListener("click", onClick);
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("hero:covered", onCovered);
     window.addEventListener("hero:motion-pause", onUserPause);
-    motionPreference.addEventListener("change", syncRun);
+    window.addEventListener("hero:interaction-hold", onHold);
+    window.addEventListener("hero:activate", onActivate);
+    window.addEventListener("hero:cancel-activation", onCancel);
+    document.addEventListener("visibilitychange", onVisibility);
+    motionPreference.addEventListener("change", onMotionPreference);
     syncRun();
 
     // ---- resize (CSS box is fixed-aspect; keep drawing buffer in sync)
@@ -667,16 +696,21 @@ export function LiveScene({
 
     return () => {
       disposed = true;
-      running = false;
       cancelAnimationFrame(rafId);
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("hero:covered", onCovered);
       window.removeEventListener("hero:motion-pause", onUserPause);
-      motionPreference.removeEventListener("change", syncRun);
-      host.removeEventListener("pointermove", onPointerMove);
-      host.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("hero:interaction-hold", onHold);
+      window.removeEventListener("hero:activate", onActivate);
+      window.removeEventListener("hero:cancel-activation", onCancel);
+      window.removeEventListener("scroll", onScroll);
+      motionPreference.removeEventListener("change", onMotionPreference);
+      stage.removeEventListener("pointermove", onPointerMove);
+      stage.removeEventListener("pointerleave", onPointerLeave);
+      stage.removeEventListener("click", onClick);
+      stage.style.cursor = "";
       cleanupExtra?.();
 
       scene.traverse((object) => {
@@ -700,7 +734,6 @@ export function LiveScene({
       });
       for (const texture of cardTextures) texture.dispose();
       sprite.dispose();
-      shadowTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);

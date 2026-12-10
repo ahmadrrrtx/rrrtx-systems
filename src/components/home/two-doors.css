@@ -13,7 +13,7 @@
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #bec4bc;
+  border: 1px solid rgb(16 18 16 / 0.12);
   border-radius: 10px;
   background: var(--color-paper);
   color: var(--color-ink);
@@ -26,7 +26,7 @@
 .door-card-link::before { position: absolute; inset: 0; z-index: 2; border-radius: inherit; content: ""; }
 .door-card-link:focus { outline: none; }
 .door-card:focus-within { outline: 3px solid var(--color-green); outline-offset: 4px; }
-.door-visual { position: relative; display: grid; height: 180px; flex: none; place-items: center; overflow: hidden; border-bottom: 1px solid #d6ddd5; padding: 16px 26px; }
+.door-visual { position: relative; display: grid; height: 200px; flex: none; place-items: center; overflow: hidden; border-bottom: 1px solid rgb(16 18 16 / 0.12); padding: 16px 26px; }
 .door-visual-desk { background: #e8f1eb; }
 .door-visual-custom { background: #eeefea; }
 .door-visual::before { position: absolute; inset: 0; background-image: radial-gradient(#9eaca1 0.8px, transparent 0.9px); background-size: 19px 19px; opacity: .38; content: ""; }
@@ -36,6 +36,12 @@
 .door-art-topline i { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--color-green); }
 .desk-thread { display: grid; justify-items: start; gap: 8px; margin-top: 13px; }
 .desk-bubble { max-width: 94%; border: 1px solid #bac7bc; border-radius: 6px 6px 6px 1px; background: var(--color-paper); padding: 8px 10px; color: var(--color-ink); font-family: var(--font-mono); font-size: 10px; font-weight: 600; line-height: 1.3; }
+.desk-exchange { display: grid; width: 100%; justify-items: end; }
+.desk-exchange > * { grid-area: 1 / 1; }
+/* No JS (or reduced motion) always exposes the final reply. The existing
+   one-shot Reveal observer supplies the intersection signal when available. */
+.desk-typing { display: none; gap: 4px; align-items: center; min-height: 30px; }
+.desk-typing i { width: 5px; height: 5px; border-radius: 50%; background: #53675a; }
 .desk-reply { justify-self: end; border-color: var(--color-green); border-radius: 6px 6px 1px 6px; background: var(--color-green); color: white; }
 .desk-response { justify-self: end; border: 1px solid #bfd1c4; border-radius: 999px; background: #e2f0ea; padding: 3px 7px; color: #315846; font-family: var(--font-mono); font-size: 9px; font-weight: 600; }
 .custom-workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
@@ -61,7 +67,7 @@
 .door-title > span { color: var(--color-green); font-size: 20px; font-weight: 500; }
 .door-description { max-width: 48ch; margin-top: 16px; color: #37413a; font-size: 16px; line-height: 1.65; }
 .door-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 25px; margin-bottom: 30px; }
-.door-chips li { border: 1px solid #d3d9d2; border-radius: 999px; padding: 6px 9px; color: #3d4b40; font-family: var(--font-mono); font-size: 10px; line-height: 1.2; }
+.door-chips li { border: 1px solid rgb(16 18 16 / 0.12); border-radius: 999px; padding: 6px 9px; color: #3d4b40; font-family: var(--font-mono); font-size: 10px; line-height: 1.2; }
 .door-action { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; border-top: 1px solid var(--color-line); padding-top: 21px; color: var(--color-green); font-size: 14px; font-weight: 700; }
 .door-action > span { font-size: 19px; transition: transform 240ms var(--ease-brand); }
 .doors-bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-top: 32px; }
@@ -82,3 +88,18 @@
 @media (prefers-reduced-motion: reduce) {
   .door-card, .door-art, .door-action > span { transition: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk-art.desk-once-ready.reveal-in:not(.desk-once-done) .desk-typing {
+    display: flex;
+    animation: desk-typing-window 1.2s steps(1, end) forwards;
+  }
+  .desk-art.desk-once-ready.reveal-in:not(.desk-once-done) .desk-typing i { animation: desk-typing-dot .8s ease-in-out 1; }
+  .desk-art.desk-once-ready.reveal-in:not(.desk-once-done) .desk-typing i:nth-child(2) { animation-delay: .12s; }
+  .desk-art.desk-once-ready.reveal-in:not(.desk-once-done) .desk-typing i:nth-child(3) { animation-delay: .24s; }
+  .desk-art.desk-once-ready.reveal-in:not(.desk-once-done) .desk-reply,
+  .desk-art.desk-once-ready.reveal-in:not(.desk-once-done) .desk-response { animation: desk-reply-in 1.2s steps(1, end) forwards; }
+}
+@keyframes desk-typing-window { from { visibility: visible; } to { visibility: hidden; } }
+@keyframes desk-typing-dot { 0%, 100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(-4px); opacity: 1; } }
+@keyframes desk-reply-in { from { visibility: hidden; } to { visibility: visible; } }

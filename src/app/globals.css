@@ -430,8 +430,11 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
 .hero-fade-1 {
   animation-delay: 250ms;
 }
+/* The subheading is the measured LCP candidate. Keep its fade-up entrance,
+   but let its final paint land earlier without altering the headline reveal. */
 .hero-fade-2 {
-  animation-delay: 330ms;
+  animation-delay: 80ms;
+  animation-duration: 250ms;
 }
 .hero-fade-3 {
   animation-delay: 410ms;
@@ -448,6 +451,8 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
 .chip-dot {
   animation: chip-pulse 2.4s ease-in-out infinite;
 }
+.hero-scope:has([data-hero-motion-paused="true"]) .chip-dot,
+.hero-scope:has([data-hero-stage].is-save-data) .chip-dot { animation-play-state: paused; }
 
 /* Verb sync target (scene dispatches hero:verb in P2). */
 [data-verb] {
@@ -503,6 +508,36 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   background-size: 24px 24px;
   -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 44%, #000 34%, transparent 78%);
   mask-image: radial-gradient(ellipse 92% 84% at 50% 44%, #000 34%, transparent 78%);
+}
+
+/* The approved mark's outline sits behind the stage, not over its copy.
+   One transform composes both axes of pointer parallax and scroll parallax. */
+.hero-outline-mark {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(700px, 125%);
+  height: auto;
+  color: var(--color-ink);
+  opacity: .03;
+  pointer-events: none;
+  transform: translate3d(calc(-50% + var(--hero-outline-x, 0px)), calc(-50% + var(--hero-outline-y, 0px) + var(--hero-outline-scroll, 0px)), 0);
+}
+
+/* The same flat green-soft contact ellipse serves both the still and WebGL.
+   The obsolete baked shadow is clipped from the two approved poster assets. */
+.hero-contact-ellipse {
+  position: absolute;
+  left: 30.5%;
+  bottom: 13%;
+  width: 39%;
+  height: 6%;
+  border-radius: 50%;
+  background: var(--color-green-soft);
+  pointer-events: none;
+}
+.hero-poster > [data-live-system-poster], .hero-fallback-base {
+  clip-path: inset(0 0 12% 0);
 }
 
 /* 2 · Poster-path ambient: 8 CSS dots, transform-only drift, paused
@@ -567,43 +602,69 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   50% { transform: translate3d(1px, 3px, 0); }
 }
 @keyframes hero-orbit-spin { to { transform: rotate(360deg); } }
-[data-hero-stage].is-motion-idle .hero-fallback-layer,
-[data-hero-stage].is-motion-idle .hero-fallback-orbit-dot,
-[data-hero-stage][data-hero-motion-paused="true"] .hero-fallback-layer,
-[data-hero-stage][data-hero-motion-paused="true"] .hero-fallback-orbit-dot,
-[data-hero-stage][data-hero-motion-paused="true"] .hero-ambient-dots i { animation-play-state: paused; }
-.hero-motion-toggle {
+/* Until the observer mounts, and if it fails, the fallback stays still.
+   Hold only automatic loops; a deliberate mark turn may still play. */
+[data-hero-stage]:not([data-hero-ambient-ready]) :is(.hero-fallback-left, .hero-fallback-right-top, .hero-fallback-right-bottom, .hero-fallback-orbit-dot, .hero-ambient-dots i),
+[data-hero-stage]:is(.is-motion-idle, [data-hero-motion-paused="true"], [data-hero-interaction-hold="true"], [data-hero-activating="true"]) :is(.hero-fallback-left, .hero-fallback-right-top, .hero-fallback-right-bottom, .hero-fallback-orbit-dot, .hero-ambient-dots i) {
+  animation-play-state: paused;
+}
+[data-hero-stage][data-hero-activating="true"] .hero-fallback-base {
+  animation: hero-mark-turn 900ms cubic-bezier(.45, 0, .2, 1) both;
+}
+@keyframes hero-mark-turn {
+  from { transform: perspective(900px) rotateY(0deg); }
+  to { transform: perspective(900px) rotateY(360deg); }
+}
+
+/* A small visual label within a generous hit target. It remains in the tab
+   order while transparent; focused, paused and touch states are discoverable. */
+.hero-motion-toggle, .hero-mark-keyboard {
   position: absolute;
-  right: 6px;
   bottom: 6px;
   z-index: 3;
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border: 1px solid #aeb9ae;
-  border-radius: 50%;
-  background: rgb(250 249 247 / .9);
-  color: #264437;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #37453d;
+  font: 700 10px/1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: .08em;
   cursor: pointer;
 }
-.hero-motion-toggle[hidden] { display: none; }
-.hero-motion-toggle:hover { border-color: var(--color-ink); }
-.hero-motion-toggle:focus-visible { outline: 3px solid var(--color-green); outline-offset: 3px; }
-/* Keep the pause control clear of the fixed assistant on touch screens. */
+.hero-motion-toggle { right: 6px; opacity: 0; transition: opacity 150ms ease; }
+[data-hero-stage]:hover .hero-motion-toggle,
+[data-hero-stage]:focus-within .hero-motion-toggle,
+[data-hero-stage][data-hero-motion-paused="true"] .hero-motion-toggle { opacity: 1; }
+.hero-motion-toggle[hidden], .hero-mark-keyboard[hidden] { display: none; }
+.hero-motion-toggle:focus-visible, .hero-mark-keyboard:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: -3px;
+  opacity: 1;
+  background: var(--color-paper);
+}
+/* The nonvisual equivalent of clicking the 3D mark is shown on keyboard focus. */
+.hero-mark-keyboard { left: 6px; opacity: 0; pointer-events: none; }
+.hero-mark-keyboard:focus-visible { pointer-events: auto; }
+/* The fixed assistant can cover the bottom-right of a mobile stage. Preserve
+   the proven clear hit target, and never hide the control on a touch screen. */
 @media (max-width: 767px), (pointer: coarse) {
-  .hero-motion-toggle { right: auto; left: 6px; }
+  .hero-motion-toggle { right: auto; left: 6px; opacity: 1; }
+  .hero-mark-keyboard { right: auto; bottom: 54px; left: 6px; }
 }
 
-/* Save-data uses the same quiet, static poster path: no particles. */
-[data-hero-stage].is-save-data .hero-ambient-dots {
-  display: none;
-}
-
-/* Reduced motion: the 8-dot drift never runs; grid + depth arcs stay
-   (they are static). */
+/* Save-data and reduced motion use the static approved poster, without
+   particles, enhancement or parallax, even if a preference changes live. */
+[data-hero-stage].is-save-data .hero-ambient-dots,
+[data-hero-stage].is-save-data .hero-fallback-layers,
+[data-hero-stage].is-save-data .hero-scene-layer,
+[data-hero-stage].is-save-data .hero-motion-toggle,
+[data-hero-stage].is-save-data .hero-mark-keyboard { display: none; }
+[data-hero-stage].is-save-data .hero-poster { opacity: 1 !important; animation: none !important; }
+[data-hero-stage].is-save-data .hero-poster.is-layered > [data-live-system-poster] { visibility: visible; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-ambient-dots, .hero-fallback-layers, .hero-scene-layer, .hero-motion-toggle { display: none; }
+  .hero-ambient-dots, .hero-fallback-layers, .hero-scene-layer, .hero-motion-toggle, .hero-mark-keyboard { display: none; }
   .hero-poster { opacity: 1 !important; }
   .hero-poster.is-layered > [data-live-system-poster] { visibility: visible; }
+  .hero-outline-mark { transform: translate3d(-50%, -50%, 0); }
 }

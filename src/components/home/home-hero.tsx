@@ -138,6 +138,11 @@ export function HomeHero() {
               DOM order (text → stage → proof) keeps the mobile order. */}
           <div className="relative md:col-start-2 md:row-span-2 md:row-start-1 md:mt-8 md:self-start lg:mt-0">
             <DepthArcs />
+            {/* The same approved mark, outlined only. The stage composes its
+                bounded pointer and scroll offsets after the critical paint. */}
+            <svg className="hero-outline-mark" data-hero-outline viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
+              <path d="M4 8 L10.57 15.16 L28.73 15.35 L29.89 17.87 L27.57 20 L32.6 25.03 L37.24 19.61 L36.85 13.03 L32.02 8.39 Z M14.05 17.67 L35.11 39.15 L43.81 39.15 L22.74 17.67 Z M11.92 21.16 L12.12 40.51 L22.55 31.8 Z" stroke="currentColor" strokeWidth=".12" />
+            </svg>
             <HeroStage poster={<LiveSystemPoster />} />
           </div>
 

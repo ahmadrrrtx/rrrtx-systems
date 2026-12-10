@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { loadMotion } from "./gsap-loader";
 import { usePrefersReducedMotion } from "./use-media";
 
 type Props = {
@@ -10,10 +9,16 @@ type Props = {
   prefix?: string;
   suffix?: string;
   label: string;
+  /** Display thousands compactly while preserving the full accessible value. */
+  compact?: boolean;
   /** Always-visible caveat, e.g. "(brand-reported)" (plan M6). */
   caveat?: string;
   className?: string;
 };
+
+const formatNumber = (number: number, compact: boolean) => compact && number >= 1000
+  ? `${Math.floor(number / 1000)}K`
+  : String(Math.round(number));
 
 /**
  * Animated stat counter (plan M6): counts up when it enters the viewport,
@@ -28,6 +33,7 @@ export function StatCounter({
   prefix = "",
   suffix = "",
   label,
+  compact = false,
   caveat,
   className,
 }: Props) {
@@ -39,51 +45,28 @@ export function StatCounter({
     if (!el || reduced) return;
 
     let cancelled = false;
-    let tween: { kill: () => void } | undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          observer.disconnect();
-          loadMotion()
-            .then((motion) => {
-              if (cancelled) return;
-              const counter = { n: 0 };
-              el.textContent = "0";
-              tween = motion.gsap.to(counter, {
-                n: value,
-                duration: 1.4,
-                ease: "power1.out",
-                onUpdate: () => {
-                  el.textContent = String(Math.round(counter.n));
-                },
-                onComplete: () => {
-                  el.textContent = String(value);
-                },
-              });
-            })
-            .catch(() => {
-              el.textContent = String(value);
-            });
-        }
-      },
-      { threshold: 0.4 },
-    );
+    let stop: (() => void) | undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void import("./stat-counter-motion").then((module) => {
+        if (!cancelled) stop = module.animateStat(el, value, (n) => formatNumber(n, compact));
+      }).catch(() => {});
+    }, { threshold: 0.4 });
     observer.observe(el);
     return () => {
       cancelled = true;
       observer.disconnect();
-      tween?.kill();
+      stop?.();
+      el.textContent = formatNumber(value, compact);
     };
-  }, [value, reduced]);
+  }, [value, compact, reduced]);
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="font-mono text-h1 leading-none tracking-tight text-ink">
-        <span aria-hidden="true">{prefix}</span>
-        <span ref={numberRef}>{value}</span>
-        <span aria-hidden="true">{suffix}</span>
+        <span className="sr-only">{prefix}{value.toLocaleString("en-US")}{suffix === "/mo" ? " per month" : suffix}</span>
+        <span aria-hidden="true">{prefix}<span ref={numberRef}>{formatNumber(value, compact)}</span>{suffix}</span>
       </div>
       <p className="text-small text-ink-2">
         {label}

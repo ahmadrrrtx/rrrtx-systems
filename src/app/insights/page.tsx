@@ -8,6 +8,7 @@ import { Reveal } from "@/components/site/reveal";
 import { SmartImage } from "@/components/SmartImage";
 import { JsonLd } from "@/components/JsonLd";
 import { getPublicPosts } from "@/lib/queries";
+import { isLocalEditorialPreview } from "@/lib/polish-insight-posts";
 import { createMetadata, absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +63,7 @@ export default async function InsightsPage({
     url: absoluteUrl("/insights"),
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: posts.map((post, index) => ({
+      itemListElement: posts.filter((post) => !isLocalEditorialPreview(post)).map((post, index) => ({
         "@type": "ListItem",
         position: index + 1,
         url: absoluteUrl(`/insights/${post.slug}`),
@@ -151,8 +152,8 @@ export default async function InsightsPage({
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {visiblePosts.map((post, index) => {
                   const tagList = tagsFor(post.tags);
-                  const published =
-                    post.publishedAt || post.createdAt || new Date();
+                  const published = isLocalEditorialPreview(post)
+                    ? null : post.publishedAt || post.createdAt || new Date();
                   return (
                     <Reveal
                       key={post.id}
@@ -187,13 +188,17 @@ export default async function InsightsPage({
                         </Link>
                         <div className="flex flex-1 flex-col p-6">
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-label text-ink-2">
-                            <time dateTime={published.toISOString()}>
-                              {published.toLocaleDateString("en-GB", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                              })}
-                            </time>
+                            {published ? (
+                              <time dateTime={published.toISOString()}>
+                                {published.toLocaleDateString("en-GB", {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </time>
+                            ) : (
+                              <span>Editorial preview</span>
+                            )}
                             <span>{readingTime(post.content)} min</span>
                           </div>
                           {tagList.length > 0 ? (

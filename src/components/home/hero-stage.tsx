@@ -22,47 +22,10 @@ import { usePrefersReducedMotion } from "@/components/motion/use-media";
  * dynamic import of the hero-live module (home-path guards).
  */
 
-/** Poster-path ambient: 8 transform-only dots; paused offscreen via IO,
- *  faded when the scene goes live, hidden under reduced-motion (CSS). */
+/** Poster-path dots stay still until their post-paint observer is ready. */
 function AmbientDots({ dimmed }: { dimmed: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let inView = true;
-    let covered = el.closest<HTMLElement>('[aria-label="Introduction"]')?.dataset.heroCovered === "true";
-    let pageVisible = !document.hidden;
-    const stage = el.closest<HTMLElement>("[data-hero-stage]");
-    const sync = () => {
-      const idle = !inView || covered || !pageVisible;
-      el.classList.toggle("is-paused", idle);
-      stage?.classList.toggle("is-motion-idle", idle);
-    };
-    const io = new IntersectionObserver(
-      ([entry]) => { inView = entry.isIntersecting; sync(); },
-      { rootMargin: "120px" },
-    );
-    const onCovered = (event: Event) => { covered = Boolean((event as CustomEvent<boolean>).detail); sync(); };
-    const onVisibility = () => { pageVisible = !document.hidden; sync(); };
-    window.addEventListener("hero:covered", onCovered);
-    document.addEventListener("visibilitychange", onVisibility);
-    io.observe(el);
-    sync();
-    return () => {
-      io.disconnect();
-      window.removeEventListener("hero:covered", onCovered);
-      document.removeEventListener("visibilitychange", onVisibility);
-      stage?.classList.remove("is-motion-idle");
-    };
-  }, []);
-
   return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className={`hero-ambient-dots ${dimmed ? "opacity-0" : "opacity-100"}`}
-    >
+    <div aria-hidden="true" className={`hero-ambient-dots ${dimmed ? "opacity-0" : "opacity-100"}`}>
       <i /><i /><i /><i /><i /><i /><i /><i />
     </div>
   );
@@ -87,6 +50,7 @@ export function HeroStage({ poster }: { poster: React.ReactNode }) {
   const [posterStatic, setPosterStatic] = useState(false);
   const [layered, setLayered] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [connectionEpoch, setConnectionEpoch] = useState(0);
   const reduced = usePrefersReducedMotion();
 
   // A real control lets people pause the new automatic motion. It is hidden
@@ -94,18 +58,51 @@ export function HeroStage({ poster }: { poster: React.ReactNode }) {
   useEffect(() => {
     const root = rootRef.current;
     const button = root?.querySelector<HTMLButtonElement>("[data-hero-motion-toggle]");
-    if (!button) return;
+    if (!root || !button) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const sync = () => { button.hidden = reduced.matches || Boolean(conn?.saveData); };
+    const conn = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+    const sync = () => {
+      const saving = Boolean(conn?.saveData);
+      button.hidden = reduced.matches || saving;
+      root.classList.toggle("is-save-data", saving);
+    };
+    const onConnectionChange = () => {
+      sync();
+      // Unmount any live renderer before re-evaluating the network gate.
+      setScene(null);
+      setLive(false);
+      setLayered(false);
+      setConnectionEpoch((epoch) => epoch + 1);
+    };
     sync();
     reduced.addEventListener("change", sync);
-    return () => reduced.removeEventListener("change", sync);
+    conn?.addEventListener?.("change", onConnectionChange);
+    return () => {
+      reduced.removeEventListener("change", sync);
+      conn?.removeEventListener?.("change", onConnectionChange);
+    };
   }, []);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("hero:motion-pause", { detail: paused }));
   }, [paused]);
+
+  // Noncritical pointer, touch and outline work stays out of the first-paint
+  // bundle. The poster and pause control remain useful if this import fails.
+  useEffect(() => {
+    const root = rootRef.current;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!root || reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches || conn?.saveData) return;
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    void waitForHeroPaint()
+      .then(() => cancelled ? null : import("@/components/hero-live/hero-interactions"))
+      .then((mod) => {
+        if (!cancelled && mod) cleanup = mod.mountHeroInteractions(root);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; cleanup?.(); };
+  }, [reduced, connectionEpoch]);
 
   // §E loader gates — kill switch checked FIRST; boot only when every gate
   // passes: viewport ≥768, pointer fine, !RM, !saveData, IO 200px, hero paint, idle.
@@ -192,7 +189,7 @@ export function HeroStage({ poster }: { poster: React.ReactNode }) {
       if (idleId) win.cancelIdleCallback?.(idleId);
       if (timerId) win.clearTimeout(timerId);
     };
-  }, [reduced]);
+  }, [reduced, connectionEpoch]);
 
   const goLive = () => {
     setPosterStatic(true);
@@ -213,6 +210,7 @@ export function HeroStage({ poster }: { poster: React.ReactNode }) {
       className="relative h-[240px] w-full overflow-hidden md:h-auto md:aspect-[4/3]"
     >
       <AmbientDots dimmed={live} />
+      <div className="hero-contact-ellipse" aria-hidden="true" />
       {/* Inline styles, not utilities: unlayered .hero-poster CSS outranks
           Tailwind's layered animate-none/opacity-0 (§L crossfade). */}
       <div
@@ -244,16 +242,24 @@ export function HeroStage({ poster }: { poster: React.ReactNode }) {
       ) : null}
       <button
         type="button"
+        className="hero-mark-keyboard"
+        data-hero-mark-control
+        hidden={!(live || layered) || reduced}
+        aria-label="Animate the hero mark"
+        onClick={() => window.dispatchEvent(new Event("hero:request-activation"))}
+      >
+        ANIMATE MARK
+      </button>
+      <button
+        type="button"
         className="hero-motion-toggle"
         data-hero-motion-toggle
         hidden
+        aria-pressed={paused}
         aria-label={paused ? "Resume hero animation" : "Pause hero animation"}
-        title={paused ? "Resume hero animation" : "Pause hero animation"}
         onClick={() => setPaused((value) => !value)}
       >
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
-          {paused ? <path d="M6 3.5 16 10 6 16.5Z" /> : <path d="M5 4h3v12H5zM12 4h3v12h-3z" />}
-        </svg>
+        {paused ? "PLAY" : "PAUSE"}
       </button>
     </div>
   );
@@ -264,21 +270,27 @@ export function HeroEffects() {
   const [cueHidden, setCueHidden] = useState(false);
 
   useEffect(() => {
+    const timers = new Map<HTMLElement, number>();
     const onScroll = () => setCueHidden(true);
     const onVerb = (event: Event) => {
       const verb = (event as CustomEvent<string>).detail;
       const target = document.querySelector<HTMLElement>(`[data-verb="${verb}"]`);
       if (!target) return;
+      window.clearTimeout(timers.get(target));
       target.classList.remove("verb-hot");
       void target.offsetWidth; // restart the sweep
       target.classList.add("verb-hot");
-      window.setTimeout(() => target.classList.remove("verb-hot"), 400);
+      timers.set(target, window.setTimeout(() => {
+        target.classList.remove("verb-hot");
+        timers.delete(target);
+      }, 400));
     };
     window.addEventListener("scroll", onScroll, { once: true, passive: true });
     window.addEventListener("hero:verb", onVerb);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("hero:verb", onVerb);
+      timers.forEach((timer, target) => { window.clearTimeout(timer); target.classList.remove("verb-hot"); });
     };
   }, []);
 

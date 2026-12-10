@@ -25,7 +25,12 @@ export function useIsDesktop(): boolean {
   return useMediaQuery("(min-width: 1024px)");
 }
 
-/** Stack only where the entire active card and its controls can fit. */
+/** The homepage work gallery uses native snap in short desktop viewports. */
+export function useCanPinHomeWork(): boolean {
+  return useMediaQuery("(min-width: 1024px) and (min-height: 760px)");
+}
+
+/** Pin only tablet/desktop layouts where the whole active card can fit. */
 export function useCanStackCapabilities(): boolean {
-  return useMediaQuery("(min-width: 768px) and (min-height: 420px), (min-width: 320px) and (max-width: 767px) and (min-height: 640px)");
+  return useMediaQuery("(min-width: 768px) and (min-height: 420px)");
 }

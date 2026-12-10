@@ -4,31 +4,29 @@ import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
 import { PROCESS_STAGES as STAGES } from "@/lib/process-stages";
 
-/**
- * Locked principle statements — verbatim existing/locked copy only:
- * footer line (plan §e.2), "Full ownership, no templates." (metadata
- * description), and the don't-do list (plan §e.2).
- */
+/** Homepage-only principles; the exclusions remain under the two doors. */
 const PRINCIPLES = [
   {
-    title: "Humans own the outcome",
-    body: "We engineer with AI tools. Humans own the architecture, the review, and the outcome.",
+    title: "Own everything",
+    body: "You own the code, the domain, the data, and the decisions — not a rented black box.",
   },
   {
-    title: "Full ownership",
-    body: "Full ownership, no templates.",
+    title: "Smallest responsible build",
+    body: "Start with the smallest useful system that is secure, maintainable, and ready to grow.",
   },
   {
-    title: "Don't do",
-    body: "Template resells · logo-only projects · ad-spend management · crypto builds.",
+    title: "Evidence over opinion",
+    body: "Use real constraints, working prototypes, and measured results to guide the next decision.",
+  },
+  {
+    title: "Ship, then measure",
+    body: "Launch with a clear purpose, observe what happens, and improve from what we learn.",
   },
 ] as const;
 
-
 /**
  * 5 · PRINCIPLES + PROCESS (plan §3 / M10): dense two-column grid with
- * staggered card reveals. Principles are locked/existing statements; the
- * process rail folds the four stages of /process.
+ * staggered card reveals. The process rail folds the four stages of /process.
  */
 export function PrinciplesProcess() {
   return (
@@ -38,6 +36,7 @@ export function PrinciplesProcess() {
     >
       <Container>
         <Reveal>
+          <Kicker className="mb-4">04 — PRINCIPLES &amp; PROCESS</Kicker>
           <SectionHeading className="max-w-[20ch]">
             From Problem to Production
           </SectionHeading>

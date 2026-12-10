@@ -11,6 +11,7 @@ import { Reveal } from "@/components/site/reveal";
 import { SmartImage } from "@/components/SmartImage";
 import { JsonLd } from "@/components/JsonLd";
 import { getPostBySlug, getPublicPosts } from "@/lib/queries";
+import { isLocalEditorialPreview } from "@/lib/polish-insight-posts";
 import { createMetadata, absoluteUrl } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-config";
 
@@ -62,6 +63,7 @@ export async function generateMetadata({
     path: `/insights/${slug}`,
     image: post.coverImageUrl,
     type: "article",
+    noIndex: isLocalEditorialPreview(post),
   });
 }
 
@@ -93,8 +95,9 @@ export default async function InsightPostPage({
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
     .map(({ post: candidate }) => candidate);
-  const published = post.publishedAt || post.createdAt || new Date();
-  const updated = post.updatedAt || published;
+  const preview = isLocalEditorialPreview(post);
+  const published = preview ? null : post.publishedAt || post.createdAt || new Date();
+  const updated = preview ? null : post.updatedAt || published;
   const articleUrl = absoluteUrl(`/insights/${slug}`);
   const toc = post.content
     .split("\n")
@@ -113,8 +116,8 @@ export default async function InsightPostPage({
         image: post.coverImageUrl
           ? [absoluteUrl(post.coverImageUrl)]
           : [`${SITE_URL}/brand/og-default.png`],
-        datePublished: published.toISOString(),
-        dateModified: updated.toISOString(),
+        ...(published ? { datePublished: published.toISOString() } : {}),
+        ...(updated ? { dateModified: updated.toISOString() } : {}),
         mainEntityOfPage: articleUrl,
         author: {
           "@type": "Organization",
@@ -162,13 +165,17 @@ export default async function InsightPostPage({
               </Link>
               <header className="mt-10 max-w-[64ch]">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-label text-ink-2">
-                  <time dateTime={published.toISOString()}>
-                    {published.toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </time>
+                  {published ? (
+                    <time dateTime={published.toISOString()}>
+                      {published.toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </time>
+                  ) : (
+                    <span>Editorial preview</span>
+                  )}
                   <span>{readingTime(post.content)} min read</span>
                   <span>RRRTX Engineering</span>
                 </div>
@@ -353,14 +360,16 @@ export default async function InsightPostPage({
                       className="group rounded-lg border border-line bg-paper-2 p-6 transition-colors duration-200 hover:border-green"
                     >
                       <span className="font-mono text-label text-ink-2">
-                        {(item.publishedAt || item.createdAt || new Date()).toLocaleDateString(
-                          "en-GB",
-                          {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          },
-                        )}
+                        {isLocalEditorialPreview(item)
+                          ? "Editorial preview"
+                          : (item.publishedAt || item.createdAt || new Date()).toLocaleDateString(
+                              "en-GB",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )}
                       </span>
                       <span className="mt-2 block text-body font-bold text-ink group-hover:text-green">
                         {item.title}

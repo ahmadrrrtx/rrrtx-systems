@@ -31,7 +31,13 @@ describe("P3 decision cards and scroll system", () => {
     expect(css).toContain(".door-card-link::before { position: absolute; inset: 0;");
     expect(css).toContain(".door-card:hover .door-art");
     expect(css).toContain("prefers-reduced-motion");
-    expect(css).toContain("height: 180px");
+    expect(css).toMatch(/\.door-visual\s*\{[^}]*height:\s*200px/);
+    expect(css).toMatch(/\.door-card\s*\{[^}]*border:\s*1px solid rgb\(16 18 16 \/ 0\.12\)/);
+    expect(css).toContain("desk-typing-window 1.2s");
+    expect(css).toContain("desk-reply-in 1.2s");
+    expect(css).not.toMatch(/desk-typing[^\n]*infinite/);
+    expect(read("src/components/home/two-doors.tsx")).toContain('<Reveal className="door-art desk-art">');
+    expect(read("src/components/home/work-enhancement.ts")).toContain("guardDeskTyping");
   });
 
   it("removes the older R artwork and hero exit fade without removing the new scene", () => {

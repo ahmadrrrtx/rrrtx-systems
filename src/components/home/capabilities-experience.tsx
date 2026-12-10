@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type UIEvent } from "react";
 import { scrollToY } from "@/components/motion/lenis-registry";
 import { useGsapEffect } from "@/components/motion/use-gsap-effect";
 import { useCanStackCapabilities, usePrefersReducedMotion } from "@/components/motion/use-media";
@@ -8,21 +8,29 @@ import { useCanStackCapabilities, usePrefersReducedMotion } from "@/components/m
 const COUNT = 5;
 const pad = (n: number) => String(n).padStart(2, "0");
 const clampStep = (n: number) => Math.min(COUNT - 1, Math.max(0, n));
+const carouselStep = (deck: HTMLElement) => {
+  const maximum = deck.scrollWidth - deck.clientWidth;
+  return maximum > 0 ? Math.round(deck.scrollLeft / maximum * (COUNT - 1)) : 0;
+};
+
+type Enhancement = typeof import("./capabilities-enhancement");
+type CapabilityTimeline = ReturnType<Enhancement["createCapabilityTimeline"]>;
 
 /**
- * The five complete cards are server children. One section-level pin controls
- * the incoming card, while an ordinary CSS-sticky wrapper holds the finished
- * chapter for the next section's handoff. No nested pins or wheel interception.
- * If motion cannot initialize, the cards remain a complete vertical list.
+ * The five complete cards are server children. One section-level desktop pin
+ * controls the overlapping transitions; phones use native horizontal snap.
+ * There are no nested pins or touch interception, and failure leaves evidence
+ * reachable as a static list or native carousel.
  */
 export function CapabilitiesExperience({ children }: { children: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<import("gsap/ScrollTrigger").ScrollTrigger | null>(null);
   const activeRef = useRef(0);
+  const scrollFrame = useRef(0);
   const canStack = useCanStackCapabilities();
   const reduced = usePrefersReducedMotion();
 
-  const updateActive = (section: HTMLElement, index: number, force = false) => {
+  const updateActive = useCallback((section: HTMLElement, index: number, force = false) => {
     const next = clampStep(index);
     if (!force && next === activeRef.current) return;
     const changed = next !== activeRef.current;
@@ -67,7 +75,28 @@ export function CapabilitiesExperience({ children }: { children: ReactNode }) {
     if (live && (changed || force)) {
       live.textContent = `${cards[next]?.dataset.capName ?? "Capability"}, ${pad(next + 1)} of ${pad(COUNT)}`;
     }
-  };
+  }, []);
+
+  // Reset responsive state and cancel any pending carousel frame on teardown.
+  useEffect(() => {
+    const small = window.matchMedia("(max-width: 767px)");
+    const reset = () => {
+      if (scrollFrame.current) window.cancelAnimationFrame(scrollFrame.current);
+      scrollFrame.current = 0;
+      const section = sectionRef.current;
+      const deck = section?.querySelector<HTMLElement>("[data-cap-deck]");
+      if (section) updateActive(section, !reduced && small.matches && deck ? carouselStep(deck) : 0, true);
+    };
+    // A native swipe or focus can happen before hydration; synchronize the
+    // controls with the actual scroll position rather than assuming slide 1.
+    reset();
+    small.addEventListener("change", reset);
+    return () => {
+      small.removeEventListener("change", reset);
+      if (scrollFrame.current) window.cancelAnimationFrame(scrollFrame.current);
+      scrollFrame.current = 0;
+    };
+  }, [reduced, updateActive]);
 
   useGsapEffect(canStack && !reduced, (motion) => {
     const section = sectionRef.current;
@@ -77,70 +106,60 @@ export function CapabilitiesExperience({ children }: { children: ReactNode }) {
     const cards = Array.from(deck.querySelectorAll<HTMLElement>("[data-cap-card]"));
     if (cards.length !== COUNT) return;
     let alive = true;
-    let observer: IntersectionObserver | null = null;
-    let sizeObserver: ResizeObserver | null = null;
     let trigger: import("gsap/ScrollTrigger").ScrollTrigger | null = null;
+    let timeline: CapabilityTimeline | null = null;
+    let createTimeline: Enhancement["createCapabilityTimeline"] | null = null;
+    let watchLayout: Enhancement["watchCapabilityLayout"] | null = null;
+    let focusGuard: ReturnType<Enhancement["guardCapabilityFocus"]> | undefined;
+    let releaseLayout: (() => void) | undefined;
+    let releaseActivation: (() => void) | undefined;
     let enhanced = false;
 
     const paint = (progress: number) => {
-      const scaled = Math.max(0, Math.min(1, progress)) * COUNT;
-      const step = Math.min(COUNT - 1, Math.floor(scaled));
-      // Hold the current card, then bring the NEXT opaque card up over it.
-      // The same mapping runs backwards on upward scroll, with no snapping.
-      const fraction = step === COUNT - 1 ? 0 : scaled - step;
-      const raw = Math.max(0, Math.min(1, (fraction - 0.45) / 0.45));
-      const eased = raw * raw * (3 - 2 * raw);
-      cards.forEach((card, index) => {
-        const y = index <= step ? 0 : index === step + 1 ? (1 - eased) * 100 : 100;
-        card.style.transform = `translate3d(0, ${y.toFixed(3)}%, 0)`;
-      });
-      updateActive(section, step + (step < COUNT - 1 && raw >= 0.5 ? 1 : 0));
-    };
-
-    const measureHandoff = () => {
-      // The pin spacer is taller than the viewport. Its parent becomes sticky
-      // only when its bottom reaches the viewport; no CSS bottom inset is set.
-      const top = Math.min(0, window.innerHeight - handoff.offsetHeight);
-      handoff.style.setProperty("--cap-handoff-top", `${top}px`);
+      const step = timeline?.seek(progress);
+      if (step !== undefined) updateActive(section, step);
     };
 
     const clearPin = () => {
+      const restoreFocus = focusGuard?.capture();
       triggerRef.current = null;
-      sizeObserver?.disconnect();
-      sizeObserver = null;
-      window.removeEventListener("resize", measureHandoff);
+      releaseLayout?.();
+      releaseLayout = undefined;
       handoff.dataset.capabilitiesHandoff = "";
       handoff.style.removeProperty("--cap-handoff-top");
       // Delayed setup runs outside gsap.context, so explicitly kill its pin.
       trigger?.kill();
       trigger = null;
+      timeline?.dispose();
+      timeline = null;
       delete section.dataset.capabilitiesPinned;
       cards.forEach((card) => {
         card.style.removeProperty("transform");
         card.style.removeProperty("opacity");
         card.style.removeProperty("z-index");
       });
-      updateActive(section, 0, true);
+      updateActive(section, window.innerWidth < 768 ? carouselStep(deck) : 0, true);
       enhanced = false;
+      restoreFocus?.();
     };
 
     const startPin = () => {
-      if (!alive || enhanced) return;
+      if (!alive || enhanced || !createTimeline || !watchLayout) return;
       // The enhancement is installed only while the whole chapter is below
       // view; late loading must not collapse a list someone is reading.
       section.dataset.capabilitiesPinned = "true";
       enhanced = true;
       cards.forEach((card, index) => { card.style.zIndex = String(index + 1); });
-      paint(0);
-      updateActive(section, 0, true);
-      // Text zoom, font changes or unusually small windows must never trap
-      // evidence outside the pinned viewport or clip a card's proof link.
-      if (section.offsetHeight > window.innerHeight + 2 ||
-          cards.some((card) => card.scrollHeight > card.clientHeight + 2)) {
-        clearPin();
-        return;
-      }
       try {
+        timeline = createTimeline(section, cards, motion);
+        paint(0);
+        updateActive(section, 0, true);
+        // Text zoom or unusually short windows must not clip proof links.
+        if (section.offsetHeight > window.innerHeight + 2 ||
+            cards.some((card) => card.scrollHeight > card.clientHeight + 2)) {
+          clearPin();
+          return;
+        }
         trigger = motion.ScrollTrigger.create({
           id: "capabilities-stage",
           trigger: section,
@@ -157,11 +176,8 @@ export function CapabilitiesExperience({ children }: { children: ReactNode }) {
         });
         triggerRef.current = trigger;
         paint(trigger.progress);
-        measureHandoff();
         handoff.dataset.capabilitiesHandoff = "ready";
-        sizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measureHandoff);
-        sizeObserver?.observe(handoff);
-        window.addEventListener("resize", measureHandoff, { passive: true });
+        releaseLayout = watchLayout(section, handoff, cards, clearPin);
       } catch (error) {
         clearPin();
         console.error("capabilities pin failed to initialize:", error);
@@ -172,47 +188,23 @@ export function CapabilitiesExperience({ children }: { children: ReactNode }) {
       });
     };
 
-    if (section.getBoundingClientRect().top >= window.innerHeight) {
-      startPin();
-    } else if ("IntersectionObserver" in window) {
-      observer = new IntersectionObserver(() => {
-        if (section.getBoundingClientRect().top >= window.innerHeight) {
-          observer?.disconnect();
-          observer = null;
-          startPin();
-        }
-      });
-      observer.observe(section);
-    }
-    const retryAfterResize = () => {
-      if (!enhanced && section.getBoundingClientRect().top >= window.innerHeight) startPin();
-    };
-    window.addEventListener("resize", retryAfterResize, { passive: true });
-
-    // Shift-Tab from the following chapter can focus a link behind it. Bring
-    // the currently selected evidence back into view rather than hiding focus.
-    const onFocus = (event: FocusEvent) => {
-      if (!trigger || !(event.target instanceof HTMLElement)) return;
-      const doors = handoff.nextElementSibling;
-      if (!(doors instanceof HTMLElement)) return;
-      const focused = event.target.getBoundingClientRect();
-      const cover = doors.getBoundingClientRect();
-      const card = event.target.closest<HTMLElement>("[data-cap-card]");
-      const deckBox = deck.getBoundingClientRect();
-      const clipped = Boolean(card && (focused.top < deckBox.top || focused.bottom > deckBox.bottom));
-      const covered = focused.bottom > cover.top && focused.top < cover.bottom;
-      if (!clipped && !covered) return;
-      const span = trigger.end - trigger.start;
-      scrollToY(trigger.start + ((activeRef.current + 0.25) / COUNT) * span, true);
-    };
-    section.addEventListener("focusin", onFocus);
+    // Keep the P2 timeline out of the initial route bundle. A failed optional
+    // module leaves the complete server-rendered static list untouched.
+    void import("./capabilities-enhancement").then((module) => {
+      if (!alive) return;
+      createTimeline = module.createCapabilityTimeline;
+      watchLayout = module.watchCapabilityLayout;
+      focusGuard = module.guardCapabilityFocus(section, deck, handoff, () => trigger
+        ? trigger.start + ((activeRef.current + 0.25) / COUNT) * (trigger.end - trigger.start)
+        : null);
+      releaseActivation = module.activateCapabilityWhenSafe(section, startPin);
+    }).catch(() => {});
 
     return () => {
       alive = false;
-      observer?.disconnect();
-      window.removeEventListener("resize", retryAfterResize);
-      section.removeEventListener("focusin", onFocus);
+      releaseActivation?.();
       if (enhanced) clearPin();
+      focusGuard?.dispose();
     };
   });
 
@@ -228,6 +220,11 @@ export function CapabilitiesExperience({ children }: { children: ReactNode }) {
     }
     const card = section.querySelectorAll<HTMLElement>("[data-cap-card]")[next];
     if (!card) return;
+    if (!reduced && window.innerWidth < 768) {
+      const deck = section.querySelector<HTMLElement>("[data-cap-deck]");
+      if (deck) deck.scrollTo({ left: (deck.scrollWidth - deck.clientWidth) * next / (COUNT - 1), behavior: "smooth" });
+      return;
+    }
     card.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
     updateActive(section, next);
   };
@@ -242,14 +239,33 @@ export function CapabilitiesExperience({ children }: { children: ReactNode }) {
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
-    if (!target.hasAttribute("data-cap-deck") || !triggerRef.current) return;
+    const mobile = !reduced && window.innerWidth < 768;
+    if (!target.hasAttribute("data-cap-deck") || (!triggerRef.current && !mobile)) return;
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
     goTo(activeRef.current + (event.key === "ArrowRight" ? 1 : -1));
   };
 
+  const onFocus = (event: FocusEvent<HTMLElement>) => {
+    if (!reduced && window.innerWidth < 768 && event.target.closest("[data-cap-card]")) {
+      event.target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+  };
+
+  const onScroll = (event: UIEvent<HTMLElement>) => {
+    const deck = event.target;
+    const section = sectionRef.current;
+    if (!(deck instanceof HTMLElement) || !deck.hasAttribute("data-cap-deck") || !section || reduced ||
+        window.innerWidth >= 768 || scrollFrame.current) return;
+    // Read native scroll at most once per frame; do not intercept touch.
+    scrollFrame.current = window.requestAnimationFrame(() => {
+      scrollFrame.current = 0;
+      updateActive(section, carouselStep(deck));
+    });
+  };
+
   return (
-    <section ref={sectionRef} aria-label="What we build" className="capabilities-section" onClick={onClick} onKeyDown={onKeyDown}>
+    <section ref={sectionRef} aria-label="What we build" className="capabilities-section" onClick={onClick} onKeyDown={onKeyDown} onFocusCapture={onFocus} onScrollCapture={onScroll}>
       {children}
     </section>
   );

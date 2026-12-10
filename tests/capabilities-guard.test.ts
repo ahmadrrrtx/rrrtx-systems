@@ -42,6 +42,7 @@ describe("chapter ScrollTrigger ownership", () => {
 describe("capabilities evidence contract", () => {
   const stage = read("src/components/home/capabilities-stage.tsx");
   const interaction = read("src/components/home/capabilities-experience.tsx");
+  const enhancement = read("src/components/home/capabilities-enhancement.ts");
   const css = read("src/components/home/capabilities.css");
 
   it("preserves the five exact sets of evidence and their proof destinations", () => {
@@ -61,10 +62,29 @@ describe("capabilities evidence contract", () => {
     expect(interaction).toContain('id: "capabilities-stage"');
     expect(interaction).toContain("window.innerHeight * 3");
     expect(interaction).toContain("card.inert = inactive");
-    expect(interaction).toContain("(1 - eased) * 100");
+    // Owner-approved replacement of the old literal full-height roll guard:
+    // verify the new bounded transition, temporal overlap and single driver.
+    expect(enhancement).toContain("const OVERLAP = 0.4");
+    expect(enhancement).toContain("start + duration * (1 - OVERLAP)");
+    expect(enhancement).toContain("y: -24, opacity: 0, scale: 0.98");
+    expect(enhancement).toContain("y: 24, opacity: 0, scale: 0.98");
+    expect(enhancement).toContain("timeline.time(scaled, false)");
+    expect(enhancement).not.toContain("scrollTrigger:");
     expect(interaction).toContain('handoff.dataset.capabilitiesHandoff = "ready"');
     expect(css).toContain("overflow: clip");
     expect(css).not.toContain("scroll-snap-type: x mandatory");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+  });
+
+  it("adds accessible illustrative chrome and a native phone carousel", () => {
+    for (const label of ["janjua.pk", "lovebites.pk", "gemma@vps", "make.scenario", "desk.digest"]) expect(stage).toContain(label);
+    expect(stage).toContain('className="cap-window-chrome" aria-hidden="true"');
+    expect(stage).toContain('className="cap-card-numeral" aria-hidden="true"');
+    expect(css).toContain("scroll-snap-type: x proximity");
+    expect(css).toContain("scroll-snap-align: start");
+    expect(read("src/components/motion/use-media.ts")).toContain('useMediaQuery("(min-width: 768px) and (min-height: 420px)")');
+    expect(interaction).toContain("onScrollCapture={onScroll}");
+    expect(interaction).toContain("window.requestAnimationFrame");
+    expect(interaction).toContain("window.cancelAnimationFrame");
   });
 });

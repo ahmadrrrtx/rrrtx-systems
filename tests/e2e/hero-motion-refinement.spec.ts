@@ -60,10 +60,15 @@ test("the live R follows the pointer while its cards float and dot orbits; pause
 
   const before = await snapshot();
   expect(before.cards).toHaveLength(3);
-  await page.waitForTimeout(450);
-  const after = await snapshot();
-  expect(Math.hypot(after.orbit[0] - before.orbit[0], after.orbit[1] - before.orbit[1])).toBeGreaterThan(0.05);
-  for (let i = 0; i < 3; i += 1) expect(Math.abs(after.cards[i] - before.cards[i])).toBeGreaterThan(0.0001);
+  // Software WebGL can produce fewer frames in a fixed 450ms window. Keep
+  // the original movement thresholds, but wait for actual frame progress.
+  await expect.poll(async () => {
+    const after = await snapshot();
+    return Math.hypot(after.orbit[0] - before.orbit[0], after.orbit[1] - before.orbit[1]);
+  }, { timeout: 8_000 }).toBeGreaterThan(0.05);
+  for (let i = 0; i < 3; i += 1) {
+    await expect.poll(async () => Math.abs((await snapshot()).cards[i] - before.cards[i]), { timeout: 8_000 }).toBeGreaterThan(0.0001);
+  }
 
   const box = (await stage.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
@@ -73,16 +78,47 @@ test("the live R follows the pointer while its cards float and dot orbits; pause
   await page.waitForTimeout(200);
   const right = await snapshot();
   expect(right.coreX).toBeGreaterThan(left.coreX + 0.04);
+  await expect(stage).toHaveAttribute("data-hero-interaction-hold", "true");
+  const hovering = await snapshot();
+  await page.waitForTimeout(250);
+  const held = await snapshot();
+  expect(held.orbit).toEqual(hovering.orbit);
+  expect(held.cards).toEqual(hovering.cards);
 
-  await stage.getByRole("button", { name: "Pause hero animation" }).click();
+  const pause = stage.getByRole("button", { name: "Pause hero animation" });
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await pause.click();
+  await expect(stage).toHaveAttribute("data-hero-motion-paused", "true");
+  await expect(stage.getByRole("button", { name: "Resume hero animation" })).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(0, 0); // leaving a temporary hold must not undo a manual pause
+  await page.evaluate(() => {
+    const stage = document.querySelector<HTMLElement>("[data-hero-stage]")!;
+    stage.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 72, pointerType: "touch", bubbles: true }));
+    window.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 72, pointerType: "touch" }));
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new CustomEvent("hero:covered", { detail: true }));
+    Reflect.deleteProperty(document, "hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new CustomEvent("hero:covered", { detail: false }));
+  });
   await expect(stage).toHaveAttribute("data-hero-motion-paused", "true");
   await page.waitForTimeout(100);
   const paused = await snapshot();
   await page.waitForTimeout(250);
   await expect(stage.locator("canvas")).toHaveCount(1);
   expect(await snapshot()).toEqual(paused);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(stage.locator("[data-hero-motion-toggle]")).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(stage.getByRole("button", { name: "Resume hero animation" })).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(150);
+  expect((await snapshot()).orbit).toEqual(paused.orbit);
   await stage.getByRole("button", { name: "Resume hero animation" }).click();
   await expect(stage).not.toHaveAttribute("data-hero-motion-paused", "true");
+  await expect(stage.getByRole("button", { name: "Pause hero animation" })).toHaveAttribute("aria-pressed", "false");
+  // Hover itself is a separate temporary hold, so leave before expecting auto motion.
+  await page.mouse.move(0, 0);
   await expect.poll(async () => (await snapshot()).orbit[0]).not.toBe(paused.orbit[0]);
   await expect(stage.locator("canvas")).toHaveCount(1);
 
@@ -151,6 +187,16 @@ for (const [width, height] of [[320, 640], [375, 667], [390, 844]] as const) {
     expect(point.unobstructed).toBe(true);
     await page.touchscreen.tap(point.x, point.y);
     await expect(stage).toHaveAttribute("data-hero-motion-paused", "true");
+    const mark = stage.getByRole("button", { name: "Animate the hero mark" });
+    await stage.getByRole("button", { name: "Resume hero animation" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(mark).toBeFocused();
+    const markUnobstructed = await mark.evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return hit === button || button.contains(hit);
+    });
+    expect(markUnobstructed).toBe(true);
     await assistant.tap();
     await expect(page.getByRole("button", { name: "Close RRRTX assistant" })).toBeVisible();
   });

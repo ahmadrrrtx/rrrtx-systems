@@ -21,6 +21,7 @@ export function StatsSection() {
             <StatCounter
               value={15000}
               suffix="+"
+              compact
               label="orders"
               caveat="(brand-reported)"
             />

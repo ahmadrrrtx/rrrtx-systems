@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
-import { shareTokenExists } from "@/lib/route-existence";
+import { insightPostExists, shareTokenExists } from "@/lib/route-existence";
 
 /**
  * Proxied dynamic routes (trimmed in P6 — plan §b):
@@ -9,10 +9,11 @@ import { shareTokenExists } from "@/lib/route-existence";
  * - `/dashboard/*` stays admin-only.
  * - `/sign/:token` (Agreement & Invoice Studio) is private and gets a real
  *   404 before streaming begins when the token does not exist.
- * - All other legacy existence checks (/services, /blog, /locations, /verify,
- *   partner portal) are gone: those URLs now301 through `redirects()` in
- *   next.config.ts before this proxy runs, and `/work/[slug]` is statically
- *   generated with `dynamicParams = false`, which already produces a real404.
+ * - `/insights/:slug` checks DB publication precedence and the static catalog
+ *   before streaming. A definitive miss uses the same readable 404 rewrite.
+ * - Other legacy existence checks (/services, /blog, /locations, /verify,
+ *   partner portal) remain removed: those URLs redirect before this proxy,
+ *   and `/work/[slug]` uses `dynamicParams = false` for real 404s.
  *
  * A `null` result means "could not determine" — for example during a database
  * outage — and is treated as "let the request through" so availability is
@@ -69,10 +70,27 @@ export async function proxy(request: NextRequest) {
     return privateResponse();
   }
 
+  // ── Insights: reject definitively missing/draft/future rows before SSR. ──
+  if (pathname.startsWith("/insights/")) {
+    // Keep non-navigation methods on the existing route path.
+    if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.next();
+    let slug: string;
+    try {
+      // Next's dynamic segment value is URI-encoded after route matching.
+      // Mirror that representation so escaped or non-ASCII DB slugs are not
+      // falsely classified as missing by the precheck.
+      slug = encodeURIComponent(decodeURIComponent(segmentAfter(pathname, "/insights/")));
+    } catch {
+      return NextResponse.next();
+    }
+    if (slug && (await insightPostExists(slug)) === false) return notFound(request);
+    return NextResponse.next();
+  }
+
   // ── Private signing links ───────────────────────────────────────────────
   return (await checkSignToken(request)) ?? NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/sign/:token"],
+  matcher: ["/dashboard/:path*", "/sign/:token", "/insights/:slug"],
 };

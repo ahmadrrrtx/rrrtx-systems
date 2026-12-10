@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
+import { Reveal } from "@/components/site/reveal";
 import "./two-doors.css";
 
 const DOORS = [
@@ -29,14 +30,17 @@ function DoorVisual({ kind }: { kind: "desk" | "custom" }) {
   if (kind === "desk") {
     return (
       <div className="door-visual door-visual-desk" aria-hidden="true">
-        <div className="door-art desk-art">
+        <Reveal className="door-art desk-art">
           <div className="door-art-topline"><span>DESK / LIVE THREAD</span><span><i /> CONNECTED</span></div>
           <div className="desk-thread">
             <span className="desk-bubble desk-customer">AC not cooling — Business Bay</span>
-            <span className="desk-bubble desk-reply">Booked · Tue 10:00 ✓</span>
+            <span className="desk-exchange">
+              <span className="desk-bubble desk-typing"><i /><i /><i /></span>
+              <span className="desk-bubble desk-reply">Booked · Tue 10:00 ✓</span>
+            </span>
             <span className="desk-response">reply in 8s · EN·AR·HI·UR</span>
           </div>
-        </div>
+        </Reveal>
       </div>
     );
   }

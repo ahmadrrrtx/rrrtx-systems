@@ -9,10 +9,10 @@ import { HomeHero } from "@/components/home/home-hero";
 import { InsightsTeaser, type InsightCard } from "@/components/home/insights-teaser";
 import { PrinciplesProcess } from "@/components/home/principles-process";
 import { CapabilitiesStage } from "@/components/home/capabilities-stage";
-import { SelectedWork } from "@/components/home/selected-work";
+import { HomeSelectedWork as SelectedWork } from "@/components/home/selected-work-home";
 import { StatsSection } from "@/components/home/stats";
 import { TwoDoors } from "@/components/home/two-doors";
-import { getHomeWork } from "@/components/home/work-items";
+import { getHomepageOutcomeWork } from "@/components/home/work-items";
 
 export const revalidate = 300;
 
@@ -54,7 +54,7 @@ function parseTags(raw: string | null): string[] {
  */
 export default async function HomePage() {
   const posts = await getPublicPosts();
-  const work = getHomeWork();
+  const work = getHomepageOutcomeWork();
   const insights: InsightCard[] = posts.slice(0, 4).map((post) => ({
     slug: post.slug,
     title: post.title,

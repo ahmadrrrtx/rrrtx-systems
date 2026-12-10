@@ -11,6 +11,7 @@
  */
 
 import type { DbPost } from "./queries";
+import { polishInsightPosts } from "./polish-insight-posts";
 
 export const POST_CATALOG_PUBLISHED_AT = new Date("2026-10-05T09:00:00Z");
 
@@ -92,12 +93,20 @@ Four questions: *Who owns the code and domain? What happens after launch? What e
     createdAt: POST_CATALOG_PUBLISHED_AT,
     updatedAt: POST_CATALOG_PUBLISHED_AT,
   },
+  // Never publish the undated editorial drafts by accident. Local review opts
+  // in explicitly; actual publication needs a verified date and route review.
+  ...(process.env.RRRTX_LOCAL_EDITORIAL_PREVIEW === "1" ? polishInsightPosts : []),
 ];
 
 /** Static posts keyed by slug. */
 export const postCatalog: Record<string, DbPost> = Object.fromEntries(
   staticPosts.map((post) => [post.slug, post])
 );
+
+/** Resolve only catalog-owned keys, never properties inherited from Object. */
+export function staticPostBySlug(slug: string): DbPost | null {
+  return Object.hasOwn(postCatalog, slug) ? postCatalog[slug] : null;
+}
 
 /** Static posts shaped as database rows. */
 export function catalogPostRows(): DbPost[] {
@@ -107,4 +116,12 @@ export function catalogPostRows(): DbPost[] {
 /** Static posts with no database counterpart. */
 export function supplementalPostRows(existingSlugs: Set<string>): DbPost[] {
   return staticPosts.filter((post) => !existingSlugs.has(post.slug));
+}
+
+/** DB rows require an approved, non-future publication date. */
+export function isPublishedDbPost(
+  post: Pick<DbPost, "status" | "publishedAt">,
+  now = new Date(),
+): boolean {
+  return post.status === "published" && post.publishedAt !== null && post.publishedAt <= now;
 }

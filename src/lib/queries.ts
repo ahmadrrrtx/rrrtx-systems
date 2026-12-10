@@ -3,7 +3,7 @@ import { db } from "./db";
 import { projects, pricingTiers, contentPages, posts, siteSettings } from "./schema";
 import { eq, asc, desc } from "drizzle-orm";
 import { catalogProjectRows, supplementalProjectRows } from "./project-data";
-import { catalogPostRows, supplementalPostRows, postCatalog } from "./post-data";
+import { catalogPostRows, supplementalPostRows, staticPostBySlug, isPublishedDbPost } from "./post-data";
 
 /**
  * Safe, server-side data fetchers for the PUBLIC site.
@@ -97,7 +97,7 @@ export async function getPublicPosts(): Promise<DbPost[]> {
   try {
     const allRows = await db.select().from(posts).orderBy(desc(posts.publishedAt));
     const now = new Date();
-    const published = allRows.filter((row) => row.status === "published" && row.publishedAt && row.publishedAt <= now);
+    const published = allRows.filter((row) => isPublishedDbPost(row, now));
     const existingSlugs = new Set(allRows.map((row) => row.slug));
     return [...published, ...supplementalPostRows(existingSlugs)].sort(
       (a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0)
@@ -119,13 +119,13 @@ export const getPostBySlug = cache(async function getPostBySlug(slug: string): P
       .where(eq(posts.slug, slug))
       .limit(1);
     if (rows[0]) {
-      if (rows[0].status !== "published" || !rows[0].publishedAt || rows[0].publishedAt > new Date()) return null;
+      if (!isPublishedDbPost(rows[0])) return null;
       return rows[0];
     }
-    return postCatalog[slug] || null;
+    return staticPostBySlug(slug);
   } catch (error) {
     console.error("getPostBySlug error:", error);
-    return postCatalog[slug] || null;
+    return staticPostBySlug(slug);
   }
 });
 

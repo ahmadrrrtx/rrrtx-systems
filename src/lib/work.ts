@@ -21,6 +21,10 @@ export type WorkLink = { href: string; label: string };
 
 export type WorkSummary = {
   slug: string;
+  /** Two portrait detail crops that stack behind the card hero. */
+  detailShots: [string, string];
+  /** Live evidence link for the index row (never invented — from project-data). */
+  primaryLink?: WorkLink;
   label: string;
   title: string;
   clientName: string;
@@ -45,6 +49,13 @@ function toSummary(project: ReturnType<typeof catalogProjectRows>[number]): Work
   const meta = getProjectMeta(project.slug);
   return {
     slug: project.slug,
+    // Falls back to the project's own hero twice rather than borrowing another
+    // project's screenshot: the same image, cropped twice, is still honest.
+    detailShots: meta?.detailShots ?? [
+      project.imageUrl ?? "",
+      project.imageUrl ?? "",
+    ],
+    primaryLink: meta?.primaryLink,
     label: WORK_LABELS[project.slug] ?? "Case study",
     title: project.title,
     clientName: project.clientName ?? "",

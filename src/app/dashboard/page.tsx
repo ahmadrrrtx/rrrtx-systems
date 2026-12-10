@@ -122,7 +122,7 @@ export default function DashboardPage() {
           </div>
 
           {loading ? (
-<div className="space-y-2 p-4" aria-busy="true" aria-label="Loading leads">
+<div className="space-y-2 p-4" role="status" aria-busy="true" aria-label="Loading leads">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-4 border-b border-slate-800/40 py-3 last:border-0">
                   <div className="skeleton h-8 w-8 shrink-0 rounded-full" />

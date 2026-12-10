@@ -27,6 +27,31 @@ describe("Work pages (P3)", () => {
     expect(WORK_LABELS["make-automation-agent"]).toBe("Client work"); // owner correction
   });
 
+  it("gives every case study two detail prints and never borrows another project's", () => {
+    const items = getWorkIndex();
+    for (const item of items) {
+      expect(item.detailShots, item.slug).toHaveLength(2);
+      for (const shot of item.detailShots) {
+        expect(shot, item.slug).toMatch(/^\/assets\/work-/);
+        // a detail print of project A must never point at project B's asset
+        const owner = shot.replace(/^\/assets\/work-/, "").split("-")[0];
+        const self = item.slug.split("-")[0];
+        const aliases: Record<string, string> = { janjua: "janjua", lovebites: "lovebites", gemma: "gemma", make: "make" };
+        expect(owner, `${item.slug} -> ${shot}`).toBe(aliases[self] ?? self);
+      }
+    }
+  });
+
+  it("surfaces only real evidence links in the index rows", () => {
+    const items = getWorkIndex();
+    const withLinks = items.filter((item) => item.primaryLink);
+    expect(withLinks.length).toBe(items.length);
+    for (const item of withLinks) {
+      expect(item.primaryLink!.href, item.slug).toMatch(/^https:\/\//);
+      expect(item.primaryLink!.label.length, item.slug).toBeGreaterThan(2);
+    }
+  });
+
   it("renders only typed catalog copy — titles and facts come from project-data", () => {
     const items = getWorkIndex();
     expect(items).toHaveLength(4);
@@ -44,7 +69,8 @@ describe("Work pages (P3)", () => {
     const files = [
       ...walk(path.join(__dirname, "../src/app/work")),
       path.join(__dirname, "../src/lib/work.ts"),
-      path.join(__dirname, "../src/components/work/work-index-list.tsx"),
+      path.join(__dirname, "../src/components/work/work-gallery.tsx"),
+      path.join(__dirname, "../src/components/work/work-index.tsx"),
       path.join(__dirname, "../src/components/home/work-items.ts"),
     ];
     for (const file of files) {

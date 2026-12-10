@@ -1,0 +1,615 @@
+/*
+ * /work — the project grid and the closing index.
+ *
+ * Design contract (approved preview, round 7):
+ *   • paper card, ink media well, green neon only at the edges
+ *   • three stacked prints that fan out on hover — transform only
+ *   • ink caption strip under the photo, so no copy ever sits on a screenshot
+ *   • ink tag pills that light up one at a time
+ *   • everything above is hover-only; at rest the page is quiet paper
+ *   • prefers-reduced-motion: no fan, no lift, no scan, no pill motion
+ */
+
+/* ───────────────────────── grid section ───────────────────────── */
+
+.work-grid-section {
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-paper);
+  padding-block: 72px 84px;
+}
+
+.work-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.work-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.work-head-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b6f6b;
+}
+
+.work-projects {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 26px;
+}
+@media (min-width: 880px) {
+  .work-projects { grid-template-columns: 1fr 1fr; }
+}
+
+/* ───────────────────────── the card ───────────────────────── */
+
+.work-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-paper);
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 420ms var(--ease-brand),
+    border-color 420ms var(--ease-brand),
+    box-shadow 420ms var(--ease-brand);
+}
+.work-card:hover,
+.work-card:focus-within {
+  transform: translateY(-4px);
+  border-color: #cfccc6;
+  box-shadow:
+    0 26px 50px -34px rgb(16 18 16 / 0.42),
+    0 3px 10px -6px rgb(16 18 16 / 0.12),
+    0 0 0 1px rgb(11 122 85 / 0.1);
+}
+
+/* ink media well: the screenshot sits on ink like a matted print */
+.work-media {
+  position: relative;
+  background: #141814;
+  border-bottom: 1px solid #0d100d;
+  transition: background 500ms var(--ease-brand);
+}
+.work-media-inner {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: radial-gradient(120% 100% at 50% 0%, #252b25 0%, #191e19 55%, #141814 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  transition: background 500ms var(--ease-brand);
+}
+
+.work-stack { position: absolute; inset: 0; overflow: hidden; }
+
+.work-shot {
+  position: absolute;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0d100d;
+  transition:
+    transform 560ms var(--ease-brand),
+    box-shadow 560ms var(--ease-brand),
+    border-color 560ms var(--ease-brand);
+}
+/* the two detail prints: paper-edged, tucked behind the hero print */
+.work-shot-back,
+.work-shot-mid {
+  width: 31%;
+  aspect-ratio: 3 / 4;
+  background-size: cover;
+  background-position: center;
+  border: 5px solid var(--color-paper);
+  box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.8);
+  opacity: 0.9;
+}
+.work-shot-back {
+  left: 4%;
+  top: 11%;
+  transform: translate(-13%, 3%) rotate(-3.5deg) scale(0.94);
+  z-index: 1;
+}
+.work-shot-mid {
+  left: 7%;
+  top: 8%;
+  transform: translate(-9%, 0) rotate(-1.6deg);
+  z-index: 2;
+  transition-delay: 50ms;
+}
+.work-shot-front {
+  inset: 0;
+  border: 0 solid var(--color-paper);
+  border-radius: 0;
+  z-index: 3;
+  transition:
+    transform 600ms var(--ease-brand),
+    box-shadow 600ms var(--ease-brand),
+    border-width 400ms var(--ease-brand),
+    border-radius 600ms var(--ease-brand);
+}
+.work-shot-front img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* green foil + one-pass scan — pointer driven, never on content text */
+.work-foil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 520ms var(--ease-brand);
+  background:
+    radial-gradient(
+      300px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(52 211 153 / 0.26),
+      transparent 64%
+    ),
+    radial-gradient(
+      200px circle at calc(var(--mx, 50%) + 14%) calc(var(--my, 50%) - 10%),
+      rgb(226 240 234 / 0.14),
+      transparent 68%
+    ),
+    conic-gradient(
+      from var(--ang, 0deg) at var(--mx, 50%) var(--my, 50%),
+      rgb(52 211 153 / 0.13),
+      transparent 22%,
+      rgb(226 240 234 / 0.12) 40%,
+      transparent 64%,
+      rgb(52 211 153 / 0.13)
+    );
+}
+.work-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgb(226 240 234 / 0.34) 50%,
+    transparent 58%
+  );
+  background-size: 280% 100%;
+  background-position: 130% 0;
+}
+/* hairline neon on the top and bottom edge of the ink well */
+.work-neon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(52 211 153 / 0.85) 42%,
+    rgb(226 240 234 / 0.95) 50%,
+    rgb(52 211 153 / 0.85) 58%,
+    transparent
+  );
+  transition: opacity 520ms var(--ease-brand);
+}
+.work-neon-top { top: 0; }
+.work-neon-bottom {
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgb(52 211 153 / 0.55) 50%, transparent);
+}
+.work-ripple {
+  position: absolute;
+  z-index: 9;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 1px solid var(--color-green-dark);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.4);
+}
+.work-ripple-go { animation: work-ripple 640ms var(--ease-brand) 1 both; }
+@keyframes work-ripple {
+  0% { opacity: 0.8; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(7); }
+}
+
+/* ink caption strip — the label lives here, never on the screenshot */
+.work-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 11px;
+  background: #101410;
+  border-top: 1px solid rgb(226 240 234 / 0.07);
+}
+.work-cap-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(250 249 247 / 0.78);
+  transition: color 340ms var(--ease-brand), text-shadow 340ms var(--ease-brand);
+}
+.work-cap-num {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  /* 4.6:1 on the #101410 strip — the number must be readable, not decorative */
+  color: rgb(250 249 247 / 0.62);
+  font-weight: 600;
+  transition: color 340ms var(--ease-brand);
+}
+
+/* card body — paper world, quiet */
+.work-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px 24px;
+}
+.work-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  color: var(--color-ink);
+}
+.work-facts {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  color: #5d615d;
+}
+
+/* ink pills, lighting one at a time */
+.work-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: auto 0 0;
+  padding: 14px 0 0;
+  list-style: none;
+}
+.work-tag {
+  border: 1px solid #151915;
+  border-radius: 999px;
+  background: #151915;
+  padding: 3px 9px;
+  color: rgb(250 249 247 / 0.74);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 2px 5px -3px rgb(16 18 16 / 0.5);
+  transition:
+    background 280ms var(--ease-brand),
+    color 280ms var(--ease-brand),
+    border-color 280ms var(--ease-brand),
+    box-shadow 280ms var(--ease-brand),
+    transform 280ms var(--ease-brand),
+    text-shadow 280ms var(--ease-brand);
+}
+.work-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 14px;
+  color: var(--color-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  position: relative;
+  transition: color 320ms var(--ease-brand);
+}
+.work-cta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 1px;
+  background: var(--color-green);
+  transition: width 420ms var(--ease-brand), box-shadow 420ms var(--ease-brand);
+}
+.work-cta svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 420ms var(--ease-brand);
+}
+/* the click target covers the whole card, so there is one link, not four */
+.work-card-link::before {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  content: "";
+}
+.work-card:focus-within { outline: 3px solid var(--color-green); outline-offset: 4px; }
+
+/* ───────────────────────── hover states ───────────────────────── */
+
+@media (hover: hover) {
+  .work-card:hover .work-media-inner,
+  .work-card:focus-within .work-media-inner {
+    background: radial-gradient(120% 100% at 50% 0%, #2b3630 0%, #1b211c 55%, #131714 100%);
+  }
+  .work-card:hover .work-foil,
+  .work-card:focus-within .work-foil { opacity: 1; }
+  .work-card:hover .work-neon,
+  .work-card:focus-within .work-neon { opacity: 1; }
+  .work-card:hover .work-cap-label,
+  .work-card:focus-within .work-cap-label {
+    color: var(--color-green-dark);
+    text-shadow: 0 0 12px rgb(52 211 153 / 0.6), 0 0 3px rgb(52 211 153 / 0.45);
+  }
+  .work-card:hover .work-cap-num,
+  .work-card:focus-within .work-cap-num { color: rgb(226 240 234 / 0.85); }
+  .work-card:hover .work-tags .work-tag,
+  .work-card:focus-within .work-tags .work-tag {
+    background: #1a1f1a;
+    border-color: #1f261f;
+    color: rgb(250 249 247 / 0.84);
+  }
+  /* .work-card .work-tag:hover is deliberately as specific as the row rule
+     above and comes later, so one pill's own glow always wins */
+  .work-card .work-tag:hover,
+  .work-tag:hover {
+    transform: translateY(-1px);
+    background: #0d2318;
+    border-color: rgb(52 211 153 / 0.55);
+    color: #eafff6;
+    text-shadow: 0 0 10px rgb(52 211 153 / 0.55), 0 0 2px rgb(52 211 153 / 0.8);
+    box-shadow:
+      0 0 0 1px rgb(52 211 153 / 0.35),
+      0 0 16px -2px rgb(52 211 153 / 0.45),
+      0 4px 10px -6px rgb(11 122 85 / 0.6);
+  }
+  .work-card:hover .work-cta,
+  .work-card:focus-within .work-cta { color: var(--color-green-deep); }
+  .work-card:hover .work-cta::after,
+  .work-card:focus-within .work-cta::after {
+    width: 100%;
+    box-shadow: 0 0 8px rgb(11 122 85 / 0.5);
+  }
+  .work-card:hover .work-cta svg,
+  .work-card:focus-within .work-cta svg { transform: translateX(4px); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-card:hover .work-shot-front,
+  .work-card:focus-within .work-shot-front {
+    transform: translate(-3%, 1.5%) scale(0.9);
+    border-width: 4px;
+    border-radius: 8px;
+    box-shadow: 0 22px 44px -22px rgb(0 0 0 / 0.85);
+  }
+  .work-card:hover .work-shot-mid,
+  .work-card:focus-within .work-shot-mid {
+    transform: translate(46%, -7%) rotate(-6deg) scale(1);
+    z-index: 5;
+    opacity: 1;
+    box-shadow:
+      0 26px 44px -18px rgb(0 0 0 / 0.85),
+      0 0 0 1px rgb(226 240 234 / 0.14);
+  }
+  .work-card:hover .work-shot-back,
+  .work-card:focus-within .work-shot-back {
+    transform: translate(12%, -12%) rotate(-11deg) scale(0.97);
+    z-index: 4;
+    opacity: 1;
+    box-shadow:
+      0 22px 40px -18px rgb(0 0 0 / 0.8),
+      0 0 0 1px rgb(226 240 234 / 0.1);
+  }
+  .work-card:hover .work-scan,
+  .work-card:focus-within .work-scan {
+    animation: work-scan 1100ms var(--ease-brand) 1 both;
+  }
+}
+
+@keyframes work-scan {
+  0% { opacity: 0; background-position: 130% 0; }
+  26% { opacity: 0.85; }
+  100% { opacity: 0; background-position: -30% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card,
+  .work-shot,
+  .work-media,
+  .work-media-inner,
+  .work-scan,
+  .work-ripple { transition: none; animation: none; }
+  .work-card:hover,
+  .work-card:focus-within { transform: none; }
+  .work-card .work-tag:hover { transform: none; }
+}
+
+/* ───────────────────────── the closing index ───────────────────────── */
+
+.work-index {
+  background: var(--color-paper);
+  padding-block: 72px 96px;
+}
+.work-index .work-head { margin-bottom: 18px; }
+/* 4.6:1 on paper — matches the section's other mono metadata */
+.work-index .work-head-count { color: #5d615d; }
+
+.work-rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-line);
+}
+.work-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 118px 30px 1fr 92px 92px 18px;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 4px;
+  border-bottom: 1px solid var(--color-line);
+  color: inherit;
+  transition: background 320ms var(--ease-brand);
+}
+.work-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: linear-gradient(180deg, var(--color-green), var(--color-green-dark));
+  box-shadow: 0 0 12px rgb(52 211 153 / 0.5);
+  transition: width 320ms var(--ease-brand);
+}
+.work-row:hover,
+.work-row:has(.work-row-hit:focus-visible) { background: var(--color-paper-2); }
+.work-row:hover::before,
+.work-row:has(.work-row-hit:focus-visible)::before { width: 2px; }
+.work-row-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-green);
+}
+.work-row-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #a3a7a3;
+}
+.work-row-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  transition: color 320ms var(--ease-brand);
+}
+.work-row:hover .work-row-title { color: var(--color-green-deep); }
+.work-row-facts {
+  margin: 3px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: #5d615d;
+}
+.work-row-thumb {
+  width: 92px;
+  height: 60px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-ink);
+  transition: border-color 320ms var(--ease-brand), box-shadow 320ms var(--ease-brand);
+}
+.work-row:hover .work-row-thumb {
+  border-color: rgb(11 122 85 / 0.4);
+  box-shadow: 0 0 0 1px rgb(11 122 85 / 0.12), 0 6px 14px -8px rgb(16 18 16 / 0.4);
+}
+.work-row-thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  opacity: 0.92;
+  transition: transform 520ms var(--ease-brand), opacity 320ms var(--ease-brand);
+}
+.work-row:hover .work-row-thumb img { transform: scale(1.06); opacity: 1; }
+/* the live evidence link sits above the stretched case-study hit area */
+.work-row-live {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  color: #5d615d;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 300ms var(--ease-brand);
+}
+.work-row-live svg { width: 11px; height: 11px; }
+.work-row-live:hover,
+.work-row-live:focus-visible { color: var(--color-green); outline: none; }
+.work-row-live:focus-visible { outline: 2px solid var(--color-green); outline-offset: 3px; }
+.work-row-arrow {
+  display: flex;
+  color: #b3b7b3;
+  transition: color 320ms var(--ease-brand);
+}
+.work-row-arrow svg { width: 16px; height: 16px; transition: transform 320ms var(--ease-brand); }
+.work-row:hover .work-row-arrow { color: var(--color-green); }
+.work-row:hover .work-row-arrow svg { transform: translateX(4px); }
+.work-row-hit { position: absolute; inset: 0; z-index: 1; text-decoration: none; }
+.work-row-hit span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.work-row-hit:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: 4px; }
+
+@media (max-width: 860px) {
+  .work-row {
+    grid-template-columns: 1fr 92px;
+    grid-template-areas: "label label" "main thumb";
+    gap: 8px 16px;
+    padding: 18px 2px;
+    align-items: start;
+  }
+  .work-row-label { grid-area: label; }
+  .work-row-thumb { grid-area: thumb; width: 92px; height: 58px; align-self: start; }
+  .work-row-main { grid-area: main; }
+  .work-row-num,
+  .work-row-arrow,
+  .work-row-live { display: none; }
+  .work-row-title { font-size: 16.5px; line-height: 1.28; }
+  .work-row-facts {
+    margin-top: 6px;
+    font-size: 10.5px;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

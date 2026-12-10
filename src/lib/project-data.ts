@@ -36,6 +36,14 @@ export type ProjectMeta = {
   tags: string[];
   /** External evidence links rendered on the case study page. */
   links?: ProjectLink[];
+  /**
+   * Two portrait detail crops that stack behind the card hero on `/work`
+   * (358×478 webp, generated from the real product screenshots — never a
+   * second project's image). Order: back print first, mid print second.
+   */
+  detailShots?: [string, string];
+  /** The one live evidence link surfaced in the `/work` index row. */
+  primaryLink?: ProjectLink;
 };;
 
 type StaticProject = Omit<DbProject, "id" | "createdAt"> & { meta: ProjectMeta };
@@ -70,6 +78,8 @@ const staticProjects: StaticProject[] = [
         "A full-stack Next.js storefront for a Sialkot sports brand — seven category stores, COD-first checkout, per-product WhatsApp ordering and a wholesale lane, built and owned end-to-end.",
       tags: ["Next.js", "Custom Cart", "COD Checkout", "WhatsApp Ordering", "Wholesale Lane"],
       links: [{ href: "https://janjua-sports.vercel.app/", label: "Visit the storefront" }],
+      detailShots: ["/assets/work-janjua-categories.webp", "/assets/work-janjua-catalog.webp"],
+      primaryLink: { href: "https://janjua-sports.vercel.app/", label: "Live site" },
     },
   },
   {
@@ -94,6 +104,8 @@ const staticProjects: StaticProject[] = [
         "A live concept demo proving restaurant sites can carry a real personality — poster-wall identity, a 56-item menu priced per city, verbatim reviews and branch pages. Zero carts, by design.",
       tags: ["Next.js", "Brand Experience", "Menu as Content", "Multi-Branch", "Local Discovery"],
       links: [{ href: "https://lovebites-nine.vercel.app/", label: "View the demo" }],
+      detailShots: ["/assets/work-lovebites-chiniot.webp", "/assets/work-lovebites-sargodha.webp"],
+      primaryLink: { href: "https://lovebites-nine.vercel.app/", label: "Live demo" },
     },
   },
   {
@@ -116,6 +128,11 @@ const staticProjects: StaticProject[] = [
       excerpt:
         "A self-hosted Python agent that reads 25+ developer feeds every six hours, uses Gemma 4 E4B (128K context, via Ollama) to separate signal from noise, and posts clean Slack digests — $0 in API costs.",
       tags: ["Python", "Gemma 4", "Ollama", "Slack Digests", "Open Source"],
+      detailShots: ["/assets/work-gemma-repo.webp", "/assets/work-gemma-commits.webp"],
+      primaryLink: {
+        href: "https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor",
+        label: "Repo",
+      },
       links: [
         {
           href: "https://github.com/ahmadrrrtx/Gemma-4-RSS-Intelligence-Monitor",
@@ -145,6 +162,11 @@ const staticProjects: StaticProject[] = [
       excerpt:
         "A compact Make.com automation agent — Google Form responses watched in Sheets, processed through an HTTP API call, delivered by Gmail. Publicly demoed on LinkedIn; the scenario blueprint is published for reuse.",
       tags: ["Make.com", "Google Sheets", "HTTP API", "Gmail", "Blueprints"],
+      detailShots: ["/assets/work-make-scenario.webp", "/assets/work-make-deliver.webp"],
+      primaryLink: {
+        href: "https://drive.google.com/drive/folders/13xzS_Tvys9mkjags0zsacJMAmpgrub_C?usp=sharing",
+        label: "Blueprint",
+      },
       links: [
         {
           href: "https://www.instagram.com/out_of_mind_323/",

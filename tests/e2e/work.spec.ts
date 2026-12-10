@@ -24,35 +24,64 @@ const CASES: { slug: string; title: string; label: string }[] = [
   },
 ];
 
-test.describe("Work index", () => {
-  test("renders the locked heading, gallery, and index list", async ({ page }) => {
+test.describe("Work page", () => {
+  test("renders the heading, meta row, grid and closing index", async ({ page }) => {
     const response = await page.goto("/work", { waitUntil: "load" });
     expect(response?.status()).toBe(200);
     await page.waitForTimeout(800);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "Portfolio & Case Studies",
     );
-    await expect(page.getByRole("region", { name: /Case study gallery/ })).toBeVisible();
-    await expect(page.getByRole("region", { name: /Case study index/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Selected work" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Index" })).toBeVisible();
+    // one card per case study, each linking to its case page
+    await expect(page.locator(".work-card")).toHaveCount(CASES.length);
     for (const item of CASES) {
       await expect(
-        page.locator(`a[href="/work/${item.slug}"]`).first(),
+        page.locator(`.work-card a[href="/work/${item.slug}"]`),
         item.slug,
-      ).toBeVisible();
+      ).toHaveCount(1);
     }
   });
 
-  test("keeps the keyboard carousel (arrow keys move the counter)", async ({ page }) => {
+  test("every card carries three prints and the real stack tags", async ({ page }) => {
     await page.goto("/work", { waitUntil: "load" });
     await page.waitForTimeout(800);
-    const region = page.getByRole("region", { name: /Case study gallery/ });
-    await region.focus();
-    const counter = page.getByRole("status", { name: "Slide counter" });
-    await expect(counter).toHaveText("01 / 04");
-    await page.keyboard.press("ArrowRight");
-    await expect(counter).toHaveText("02 / 04");
-    await page.keyboard.press("ArrowLeft");
-    await expect(counter).toHaveText("01 / 04");
+    const card = page.locator(".work-card").first();
+    await expect(card.locator(".work-shot")).toHaveCount(3);
+    await expect(card.locator(".work-shot-front img")).toHaveAttribute(
+      "src",
+      /\/assets\/work-.+\.webp$/,
+    );
+    await expect(card.locator(".work-tag").first()).toBeVisible();
+    // the label lives in the ink caption strip, not on the screenshot
+    await expect(card.locator(".work-cap-label")).toHaveText(CASES[0].label);
+  });
+
+  test("index rows expose the live evidence link separately from the case study", async ({
+    page,
+  }) => {
+    await page.goto("/work", { waitUntil: "load" });
+    await page.waitForTimeout(800);
+    const row = page.locator(".work-row").first();
+    const live = row.locator(".work-row-live");
+    await expect(live).toHaveAttribute("href", /^https:\/\//);
+    await expect(live).toHaveAttribute("target", "_blank");
+    // and the case study link is still its own target
+    await expect(row.locator(".work-row-hit")).toHaveAttribute(
+      "href",
+      `/work/${CASES[0].slug}`,
+    );
+  });
+
+  test("reduced motion keeps everything visible and unstacked", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/work", { waitUntil: "load" });
+    await page.waitForTimeout(400);
+    expect(await page.locator(".pin-spacer").count()).toBe(0);
+    await expect(page.locator(".work-card").first()).toBeVisible();
+    const front = page.locator(".work-card").first().locator(".work-shot-front");
+    await expect(front).toHaveCSS("transform", "none");
   });
 
   test("has no axe violations", async ({ page }, testInfo) => {
@@ -66,14 +95,6 @@ test.describe("Work index", () => {
     expect(
       results.violations.map((v) => `${v.id}:${v.nodes.length}`),
     ).toEqual([]);
-  });
-
-  test("does not pin on reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/work", { waitUntil: "load" });
-    await page.waitForTimeout(400);
-    expect(await page.locator(".pin-spacer").count()).toBe(0);
-    await expect(page.getByRole("region", { name: /Case study gallery/ })).toBeVisible();
   });
 });
 

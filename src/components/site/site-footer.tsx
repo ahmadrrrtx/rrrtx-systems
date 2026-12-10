@@ -1,4 +1,4 @@
-import { WHATSAPP_DISPLAY, whatsappLink, CONTACT_EMAIL, WHATSAPP_TEL } from "@/lib/site-config";
+import { WHATSAPP_DISPLAY, whatsappLink, CONTACT_EMAIL } from "@/lib/site-config";
 import Link from "next/link";
 import { Container } from "./container";
 import { Logo } from "./logo";
@@ -222,10 +222,6 @@ export function SiteFooter() {
                 className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[9px] border border-line-ink text-paper/85 transition-colors duration-200 hover:border-green hover:bg-green-dark/10 hover:text-green-dark"
               >
                 <LinkedInIcon />
-              </a>
-              {/* Unused contact channel stays available for the tel: link build. */}
-              <a href={`tel:+${WHATSAPP_TEL.replace(/\D/g, "")}`} className="sr-only">
-                Call RRRTX Systems at {WHATSAPP_DISPLAY}
               </a>
             </div>
           </div>

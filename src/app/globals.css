@@ -285,6 +285,51 @@
   .nav-dock-item[data-dock-active="true"] { text-shadow: none; }
 }
 
+/* ── footer closing wordmark ───────────────────────────────────────────────
+   Two stacked copies of the same lockup: a pale base, and a green twin masked
+   by a radial gradient pinned to the pointer. --mx/--my are written by the
+   FooterWordmark component on pointermove, so the light follows the cursor
+   without touching layout or triggering a React render. */
+.footer-wordmark {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  line-height: 0;
+}
+.footer-wordmark-lockup {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.footer-wordmark-lockup.base {
+  color: var(--color-paper);
+  opacity: 0.085;
+}
+.footer-wordmark-lockup.glow {
+  position: absolute;
+  inset: 0;
+  color: var(--color-green-dark);
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(
+    190px 190px at var(--mx) var(--my),
+    #000 0%,
+    rgb(0 0 0 / 0.5) 38%,
+    transparent 68%
+  );
+  mask-image: radial-gradient(
+    190px 190px at var(--mx) var(--my),
+    #000 0%,
+    rgb(0 0 0 / 0.5) 38%,
+    transparent 68%
+  );
+  transition: opacity 450ms var(--ease-brand);
+  filter: drop-shadow(0 0 10px rgb(52 211 153 / 0.32));
+}
+.footer-wordmark:hover .footer-wordmark-lockup.glow { opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) {
+  .footer-wordmark-lockup.glow { transition: none; }
+}
+
 /* neutral loading skeleton (legacy loading states until pages rewrite) */
 .skeleton {
   border-radius: var(--radius-md);

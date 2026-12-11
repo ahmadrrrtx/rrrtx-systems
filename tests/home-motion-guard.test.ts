@@ -68,7 +68,7 @@ describe("homepage locked structure (plan §3)", () => {
   it("renders the nine sections in the locked order", () => {
     const order = [
       "<HomeHero />",
-      "<CapabilitiesStage />",
+      "<BuildStage />",
       "<TwoDoors />",
       "<SelectedWork",
       "<PrinciplesProcess />",
@@ -113,16 +113,18 @@ describe("homepage locked structure (plan §3)", () => {
     expect(stats).toContain("(brand-reported)");
   });
 
-  it("keeps the locked capability words (plan M4)", () => {
-    const stage = read("src/components/home/capabilities-stage.tsx");
+  it("keeps the four locked disciplines (round 10 rebuild)", () => {
+    const stage = read("src/components/home/build-stage.tsx");
     for (const word of [
-      "Storefronts",
-      "Websites",
-      "AI agents",
-      "Automations",
-      "Dashboards",
+      "Storefronts & Websites",
+      "AI Agents & Automations",
+      "Dashboards & Chatbots",
+      "Full-Stack Systems",
     ]) {
-      expect(stage).toContain(`"${word}"`);
+      expect(stage).toContain(word);
     }
+    // The panel is server-rendered: the island must not own the copy.
+    expect(stage).not.toContain('"use client"');
+    expect(stage).toContain("<BuildTabs tabs={TABS} />");
   });
 });

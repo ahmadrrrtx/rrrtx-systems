@@ -39,6 +39,17 @@ import { cn } from "@/lib/utils";
  *   screen-reader order stays linear — no duplicate tab stops on the same links.
  * - `prefers-reduced-motion`: no tilt, no inertia; cards sit flat in a plain
  *   scroll-snap row.
+ *
+ * Self-advance (the "arrive and it moves" behaviour)
+ * - An IntersectionObserver starts a slow single pass when the shelf is more
+ *   than half on screen, and stops it the moment the shelf leaves view.
+ * - One pass only: it walks 1 → n and hands control back. Nothing keeps moving
+ *   under a reader who has settled.
+ * - Any interaction (drag, key, click, arrow) cancels it for good, and a
+ *   visible pause control cancels it too (WCAG 2.2.2 — content that starts
+ *   moving on its own must offer a way to stop it).
+ * - While it is running the counter is `aria-live="off"`: announcing a new
+ *   card every few seconds would talk over a screen-reader user.
  */
 export type ShelfProps = {
   count: number;
@@ -49,12 +60,22 @@ export type ShelfProps = {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+/** Dwell time per card in the self-advance pass. Longer than the 620ms
+ *  transition, so a card is settled and readable before the next move. */
+const PASS_MS = 4200;
+
 export function WorkShelf({ count, children, className }: ShelfProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const [index, setIndex] = useState(0);
   const [flat, setFlat] = useState(false);
+  const [auto, setAuto] = useState(false);
   const dragRef = useRef<{ x: number; at: number; moved: boolean } | null>(null);
+  // Once the reader takes over, the shelf never moves on its own again.
+  const takenOver = useRef(false);
+  const autoTimer = useRef<number | null>(null);
+  const indexRef = useRef(0);
+  const frameEl = useRef<HTMLDivElement | null>(null);
 
   // Reduced motion: lay the shelf out flat and skip every transform below.
   useEffect(() => {
@@ -97,8 +118,76 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
   );
 
   useEffect(() => {
+    indexRef.current = index;
     applyTransforms(index);
   }, [applyTransforms, index, count]);
+
+  /** Stop the self-advance for good — used by every interaction path. */
+  const stopAuto = useCallback(() => {
+    takenOver.current = true;
+    if (autoTimer.current !== null) {
+      window.clearTimeout(autoTimer.current);
+      autoTimer.current = null;
+    }
+    setAuto(false);
+  }, []);
+
+  /**
+   * Self-advance: one slow pass when the shelf arrives, then hands control back.
+   *
+   * PASS_MS is longer than a card's 620ms transition plus reading time, so each
+   * card settles before the next one moves, and the pass stops on the last card
+   * instead of looping forever. It is cleared on exit from view, on any
+   * interaction, and on unmount.
+   */
+  useEffect(() => {
+    const frame = frameEl.current;
+    if (!frame || flat || count < 2) return;
+
+    const stopTimer = () => {
+      if (autoTimer.current !== null) {
+        window.clearInterval(autoTimer.current);
+        autoTimer.current = null;
+      }
+      setAuto(false);
+    };
+
+    const step = () => {
+      const next = indexRef.current + 1;
+      if (next > count - 1) {
+        stopTimer();
+        return;
+      }
+      indexRef.current = next;
+      setIndex(next);
+      if (next === count - 1) stopTimer();
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const arrived = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+        if (arrived && autoTimer.current === null && !takenOver.current) {
+          setAuto(true);
+          autoTimer.current = window.setInterval(step, PASS_MS);
+        } else if (!entry.isIntersecting && autoTimer.current !== null) {
+          // Out of view: pause, but do not spend the "taken over" flag, so
+          // scrolling back resumes the pass where it stopped.
+          stopTimer();
+        }
+      },
+      { threshold: [0, 0.5] },
+    );
+    observer.observe(frame);
+
+    return () => {
+      observer.disconnect();
+      if (autoTimer.current !== null) window.clearInterval(autoTimer.current);
+      autoTimer.current = null;
+    };
+    // Deliberately not re-run on `index`: the pass owns its own cursor via
+    // indexRef, so restarting on every step would reset the interval.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flat, count]);
 
   /**
    * Flat mode (reduced motion): every card is present, readable and reachable.
@@ -134,7 +223,11 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
     if (position >= 0 && position !== index) {
       event.preventDefault();
       event.stopPropagation();
+      stopAuto();
       setIndex(position);
+    } else if (position === index) {
+      // Tapping the presented card counts as taking over too.
+      stopAuto();
     }
   };
 
@@ -166,6 +259,7 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
     const speed = Math.abs(dx) / elapsed; // px per ms
     if (Math.abs(dx) < 30) return;
     drag.moved = true;
+    stopAuto();
     // Inertia: a fast flick can skip more than one card.
     const carry = speed > 0.9 ? 2 : 1;
     const step = dx < 0 ? carry : -carry;
@@ -181,17 +275,33 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
     };
     if (!(event.key in map)) return;
     event.preventDefault();
+    stopAuto();
     setIndex(clamp(map[event.key], 0, count - 1));
   };
 
-  const go = (next: number) => setIndex(clamp(next, 0, count - 1));
+  const go = (next: number) => {
+    stopAuto();
+    setIndex(clamp(next, 0, count - 1));
+  };
 
   return (
-    <div className="work-shelf" data-flat={flat ? "true" : "false"}>
+    <div className="work-shelf" data-flat={flat ? "true" : "false"} data-auto={auto ? "true" : "false"}>
       <div className="work-shelf-controls">
-        <span className="work-shelf-counter" role="status" aria-live="polite" aria-label="Slide counter">
+        <span
+          className="work-shelf-counter"
+          role="status"
+          aria-live={auto ? "off" : "polite"}
+          aria-label="Slide counter"
+        >
           {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
+        {auto ? (
+          <button type="button" className="work-shelf-pause" onClick={stopAuto} aria-label="Pause the case study reel">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6v12M15 6v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        ) : null}
         <button
           type="button"
           aria-label="Previous case study"
@@ -217,7 +327,10 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
       </div>
 
       <div
-        ref={frameRef}
+        ref={(node) => {
+          frameRef.current = node;
+          frameEl.current = node;
+        }}
         className="work-shelf-frame"
         role="group"
         aria-label="Case studies — drag, use the arrow keys, or the buttons to move"

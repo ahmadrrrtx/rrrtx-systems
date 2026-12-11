@@ -24,9 +24,11 @@ describe("P3 decision cards and scroll system", () => {
 
   it("uses static visual bands, whole-card focus/hover and 120px chapter rhythm", () => {
     const css = read("src/components/home/two-doors.css");
-    const capabilities = read("src/components/home/capabilities.css");
+    // The rebuilt "what we build" chapter keeps the same 120px rhythm, now
+    // expressed as a vertical padding on its own stylesheet.
     expect(css).toContain("padding-block: 120px");
-    expect(capabilities).toContain("padding-block: 120px");
+    const build = read("src/components/home/build-tabs.css");
+    expect(build).toMatch(/\.capabilities-section\s*\{[^}]*padding:\s*4\.5rem 0 5rem/);
     expect(css).toContain(".door-card:focus-within");
     expect(css).toContain(".door-card-link::before { position: absolute; inset: 0;");
     expect(css).toContain(".door-card:hover .door-art");

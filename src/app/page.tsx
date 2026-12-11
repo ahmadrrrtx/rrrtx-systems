@@ -8,7 +8,7 @@ import { FounderSection } from "@/components/home/founder";
 import { HomeHero } from "@/components/home/home-hero";
 import { InsightsTeaser, type InsightCard } from "@/components/home/insights-teaser";
 import { PrinciplesProcess } from "@/components/home/principles-process";
-import { CapabilitiesStage } from "@/components/home/capabilities-stage";
+import { BuildStage } from "@/components/home/build-stage";
 import { HomeSelectedWork as SelectedWork } from "@/components/home/selected-work-home";
 import { StatsSection } from "@/components/home/stats";
 import { TwoDoors } from "@/components/home/two-doors";
@@ -73,7 +73,7 @@ export default async function HomePage() {
         <div className="home-opening">
           <HomeHero />
           <div className="capabilities-handoff" data-capabilities-handoff>
-            <CapabilitiesStage />
+            <BuildStage />
           </div>
           <TwoDoors />
         </div>

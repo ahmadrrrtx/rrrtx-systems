@@ -40,7 +40,6 @@ test("home renders the locked hero and nine sections", async ({ page }) => {
   await expect(
     page.getByLabel(/^Proof:/),
   ).toBeVisible();
-  await expect(page.getByText(/^\d{2} \/ 05$/).first()).toBeVisible();
   await expect(page.getByText(/^\d{2} \/ 04$/).first()).toBeVisible();
 });
 
@@ -56,7 +55,7 @@ test("home has zero axe violations", async ({ page }) => {
   ).toEqual([]);
 });
 
-test("desktop motion: CSS entrance lines land and the capabilities stage pins", async ({
+test("desktop motion: CSS entrance lines land and the capabilities panel rotates", async ({
   page,
   isMobile,
 }) => {
@@ -78,15 +77,36 @@ test("desktop motion: CSS entrance lines land and the capabilities stage pins", 
     "Systems that answer, book, and sell.",
   );
 
-  // The capabilities pin (ScrollTrigger) wraps its section in a pin-spacer.
-  await page.waitForSelector(".pin-spacer", { timeout: 10_000 });
+  // "What we build" is a tabbed panel now — it does not pin the page at all.
+  // The homepage still carries one pin (the work chapter), and this section
+  // must not add a second.
+  await expect(page.locator('section[aria-label="What we build"] .pin-spacer')).toHaveCount(0);
+  await expect(page.locator('section[aria-label="What we build"]')).not.toHaveAttribute(
+    "data-capabilities-pinned",
+    "true",
+  );
 
-  // Scroll into the pinned steps: the aria-live counter advances.
-  const counter = page.getByText(/^\d{2} \/ 05$/).first();
-  await expect(counter).toHaveText("01 / 05");
-  await page.mouse.wheel(0, 1400);
-  await page.waitForTimeout(900);
-  await expect(counter).not.toHaveText("01 / 05");
+  // Its counter starts at 01 / 04 and advances on its own clock.
+  const build = page.locator('section[aria-label="What we build"]');
+  const counter = build.locator(".bt-counter");
+  // Hydration is what starts the clock; wait for it rather than assuming.
+  await expect(build.locator(".build-panel")).toHaveAttribute("data-build-ready", "true", {
+    timeout: 20_000,
+  });
+  // The clock may already have advanced while earlier assertions ran, so the
+  // contract is "it moves by itself", not "it is still on the first card".
+  expect(await counter.innerText()).toMatch(/^0\d \/ 04$/);
+  const seen = new Set<string>();
+  await expect
+    .poll(
+      async () => {
+        seen.add(await counter.innerText());
+        return seen.size;
+      },
+      { timeout: 20_000 },
+    )
+    .toBeGreaterThan(1);
+  await expect(build.locator(".bt-pause")).toHaveCount(1);
 });
 
 test("reduced motion: no pins, no hidden reveals, all capability cards visible", async ({
@@ -104,13 +124,15 @@ test("reduced motion: no pins, no hidden reveals, all capability cards visible",
   expect(await page.locator(".hero-line").count()).toBe(3);
   await expect(page.locator(".hero-line").first()).toBeVisible();
 
-  const cards = page.locator('section[aria-label="What we build"] [data-cap-card]');
-  await expect(cards).toHaveCount(5);
-  for (const card of await cards.all()) {
-    await expect(card).toBeVisible();
-    await expect(card.locator("a")).toBeVisible();
-  }
-  await expect(cards.first().locator("h3")).toHaveText("Storefronts");
+  // "What we build" is a tabbed panel: under reduced motion it must present one
+  // complete, readable panel and never start its own rotation.
+  const build = page.locator('section[aria-label="What we build"]');
+  const panel = build.locator('.bt-pane[data-active="true"]');
+  await expect(panel).toHaveCount(1);
+  await expect(panel.locator(".bt-title")).toBeVisible();
+  await expect(panel.locator(".bt-link")).toBeVisible();
+  await expect(panel.locator(".bt-chips li")).toHaveCount(3);
+  await expect(build.locator(".build-panel")).toHaveAttribute("data-build-ready", "false");
 
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(

@@ -163,6 +163,17 @@ test("desktop shelf projects cards on an arc, with keyboard and drag control", a
   await jumpToSection(page, "work");
   await expect(cards).toHaveCount(4);
 
+  // Arriving starts a single self-advance pass; taking over with the arrows
+  // stops it for good, which makes the rest of this test deterministic.
+  const shelfPanel = page.locator("#work .work-shelf");
+  await expect
+    .poll(() => shelfPanel.getAttribute("data-auto"), { timeout: 20_000 })
+    .toBe("true");
+  await expect(page.locator("#work .work-shelf-pause")).toHaveCount(1);
+  // The pause control is always enabled (the arrows are not, at either end).
+  await page.locator("#work .work-shelf-pause").click();
+  await expect.poll(() => shelfPanel.getAttribute("data-auto")).toBe("false");
+
   // Exactly one card is active, and it is the only one carrying a transform.
   await expect(page.locator('#work .work-shelf-track > li[data-active="true"]')).toHaveCount(1, {
     timeout: 20_000,
@@ -241,6 +252,33 @@ test("shelf flattens under reduced motion: every card readable and reachable", a
     as.filter((a) => (a as HTMLElement).offsetParent !== null).length,
   );
   expect(reachable).toBe(4);
+});
+
+test("shelf advances itself on arrival, then hands control to the reader", async ({ page, isMobile }) => {
+  test.skip(isMobile, "one desktop pass");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/", { waitUntil: "load" });
+  const shelf = page.locator("#work .work-shelf");
+  const counter = page.locator("#work .work-shelf-counter");
+
+  await jumpToSection(page, "work");
+  // It starts on its own, and says so.
+  await expect.poll(() => shelf.getAttribute("data-auto"), { timeout: 20_000 }).toBe("true");
+  await expect(counter).toHaveText("01 / 04");
+  // A visible stop control exists while it moves (WCAG 2.2.2).
+  await expect(page.locator("#work .work-shelf-pause")).toHaveCount(1);
+
+  // It walks forward without being touched.
+  await expect.poll(() => counter.innerText(), { timeout: 15_000 }).not.toBe("01 / 04");
+
+  // Taking over ends the pass permanently.
+  await page.locator("#work .work-shelf-pause").click();
+  await expect.poll(() => shelf.getAttribute("data-auto")).toBe("false");
+  const settled = await counter.innerText();
+  await page.waitForTimeout(5_500);
+  await expect(counter).toHaveText(settled);
+  // And the stop control is gone: nothing is moving any more.
+  await expect(page.locator("#work .work-shelf-pause")).toHaveCount(0);
 });
 
 test("shelf renders a usable deck with client JavaScript disabled", async ({ browser, isMobile }) => {

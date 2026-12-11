@@ -55,7 +55,7 @@
 /* ── frame ──────────────────────────────────────────────────────────────── */
 .work-shelf-frame {
   position: relative;
-  padding: 1.5rem 0 1.25rem;
+  padding: 0.6rem 0 0.4rem;
   /* The arc needs room to swing without clipping the outer cards. */
   overflow: hidden;
   cursor: grab;
@@ -78,7 +78,7 @@
   --shelf-gap: 280px;
   position: relative;
   display: block;
-  height: clamp(430px, 44vw, 500px);
+  height: clamp(410px, 41vw, 470px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -324,5 +324,174 @@
 
 .work-shelf .work-card img {
     transition: none;
+  }
+}
+
+/* ── arrival: the shelf scrolls itself once, then hands over ─────────────── */
+/* The pause control only exists while the pass is running, so it is styled
+   like the arrows and never adds a permanent third button. */
+.work-shelf-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-green);
+  border-radius: 0.375rem;
+  background: var(--color-green-soft);
+  color: var(--color-green-deep);
+  transition: background-color 200ms var(--ease-brand), border-color 200ms var(--ease-brand);
+}
+
+.work-shelf-pause svg {
+  width: 14px;
+  height: 14px;
+}
+
+.work-shelf-pause:hover {
+  background: var(--color-green);
+  border-color: var(--color-green);
+  color: var(--color-paper);
+}
+
+/* ── the stage: a matte ink panel the deck sits inside ───────────────────── */
+/* The section heading stays on paper; only the deck gets its own room.
+   Layering matters: the glow is a positioned pseudo *in front of* the panel's
+   own background (a negative z-index would be painted behind it and vanish),
+   so the deck and controls are lifted above it explicitly. */
+.work-shelf {
+  position: relative;
+  isolation: isolate;
+  padding: 1rem 0.9rem 0.8rem;
+  border: 1px solid rgb(16 18 16 / 0.18);
+  border-radius: 1.1rem;
+  /* Ink, with the violet only as a faint light in the lower corner — never a
+     violet fill or a purple field. */
+  background:
+    radial-gradient(80% 60% at 22% 108%, rgb(74 52 128 / 0.3) 0%, rgb(40 30 66 / 0.16) 46%, transparent 74%),
+    linear-gradient(177deg, #17161f 0%, #141320 52%, #0f0e16 100%);
+  box-shadow:
+    0 1px 0 rgb(250 249 247 / 0.06) inset,
+    0 26px 60px -36px rgb(16 18 16 / 0.6);
+}
+
+/* The green: one soft bloom behind the presented card, keyed to the deck
+   centre. It is the only glow in the section, and the reason the prints read
+   as lit objects rather than pale rectangles on a dark field. */
+.work-shelf::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 46%;
+  left: 50%;
+  width: min(40rem, 80%);
+  height: min(20rem, 88%);
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(closest-side, rgb(16 185 129 / 1) 0%, rgb(11 122 85 / 0.72) 38%, rgb(11 122 85 / 0.3) 64%, transparent 86%),
+    radial-gradient(closest-side, rgb(52 211 153 / 0.6) 0%, transparent 76%);
+  filter: blur(20px);
+  pointer-events: none;
+  animation: shelf-bloom 9s ease-in-out infinite alternate;
+}
+
+/* Everything real sits above the light. */
+.work-shelf-controls,
+.work-shelf-frame,
+.work-shelf-rail {
+  position: relative;
+  z-index: 1;
+}
+
+.work-shelf::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  /* A hairline rim so the panel has an edge on paper. */
+  box-shadow: 0 0 0 1px rgb(11 122 85 / 0.16) inset;
+  pointer-events: none;
+}
+
+.work-shelf[data-auto="false"]::before {
+  animation-play-state: paused;
+}
+
+@keyframes shelf-bloom {
+  from { opacity: 0.68; transform: translate(-50%, -50%) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* On the ink wash the controls invert: paper-coloured hairlines and text. */
+.work-shelf-controls {
+  padding: 0 0.35rem 0.1rem;
+}
+
+.work-shelf .work-shelf-counter {
+  color: rgb(250 249 247 / 0.82);
+}
+
+.work-shelf .work-shelf-arrow {
+  border-color: rgb(250 249 247 / 0.24);
+  background: rgb(250 249 247 / 0.06);
+  color: var(--color-paper);
+}
+
+.work-shelf .work-shelf-arrow:hover:not(:disabled) {
+  border-color: var(--color-green-dark);
+  background: rgb(52 211 153 / 0.14);
+}
+
+.work-shelf .work-shelf-arrow:disabled {
+  color: rgb(250 249 247 / 0.3);
+}
+
+.work-shelf .work-shelf-tick {
+  background: rgb(250 249 247 / 0.22);
+}
+
+.work-shelf .work-shelf-tick[data-on="true"] {
+  background: var(--color-green-dark);
+}
+
+/* On ink the paper cards need their edge to separate from the wash, and the
+   presented card carries the green: a soft bloom off its own edge rather than a
+   flat wall of light behind the deck (which the card simply hides). */
+.work-shelf .work-card {
+  box-shadow:
+    0 1px 0 rgb(250 249 247 / 0.5) inset,
+    0 18px 40px -22px rgb(0 0 0 / 0.8),
+    0 0 0 1px rgb(11 122 85 / 0.16);
+}
+
+.work-shelf li[data-active="true"] .work-card {
+  box-shadow:
+    0 1px 0 rgb(250 249 247 / 0.55) inset,
+    0 0 0 1px rgb(52 211 153 / 0.34),
+    0 26px 60px -28px rgb(0 0 0 / 0.85),
+    0 0 44px -6px rgb(16 185 129 / 0.45),
+    0 0 110px -20px rgb(11 122 85 / 0.75);
+}
+
+/* Neighbours sit in the same light, dimmer — the deck reads as one lit object. */
+.work-shelf li:not([data-active="true"]) .work-card {
+  box-shadow:
+    0 1px 0 rgb(250 249 247 / 0.35) inset,
+    0 0 0 1px rgb(11 122 85 / 0.2),
+    0 18px 40px -26px rgb(0 0 0 / 0.8),
+    0 0 40px -14px rgb(11 122 85 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-shelf::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .work-shelf::after {
+    filter: blur(26px);
+    height: 56%;
   }
 }

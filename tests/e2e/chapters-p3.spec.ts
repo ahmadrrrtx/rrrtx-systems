@@ -16,14 +16,17 @@ async function chapterStart(page: Page) {
   });
 }
 
+/**
+ * "What we build" is a tabbed panel now, not a pinned card stack. At every width
+ * the chapter must present one panel and a tablist — and never pin the page.
+ */
 async function expectCapabilityMode(page: Page) {
   const section = page.locator(capabilitiesSelector);
-  if (page.viewportSize()!.width < 768) {
-    await expect(section).not.toHaveAttribute("data-capabilities-pinned", "true");
-    expect(await section.locator("[data-cap-deck]").evaluate((element) => getComputedStyle(element).scrollSnapType)).toMatch(/^x/);
-  } else {
-    await expect(section).toHaveAttribute("data-capabilities-pinned", "true", { timeout: 15_000 });
-  }
+  await expect(section).toHaveCount(1);
+  await expect(section).not.toHaveAttribute("data-capabilities-pinned", "true");
+  await expect(section.locator('[role="tab"]')).toHaveCount(4, { timeout: 20_000 });
+  await expect(section.locator('.bt-pane[data-active="true"]')).toHaveCount(1);
+  expect(await section.locator(".bt-stage").evaluate((el) => getComputedStyle(el).position)).not.toBe("fixed");
 }
 
 async function jump(page: Page, top: number) {
@@ -190,7 +193,10 @@ for (const width of [390, 768, 810, 1024, 1440]) {
     }
     expect(samples[0].capTop).toBeGreaterThan(samples[1].capTop);
     expect(samples[1].capTop).toBeGreaterThan(samples[2].capTop);
-    await jump(page, start + (width >= 768 ? height * 0.2 : 0));
+    // The chapter is a single screen tall now (it used to be a three-screen
+    // pin), so "covered" is true only while the chapter fills the viewport.
+    // Land just past its top edge rather than a fifth of a screen in.
+    await jump(page, start + 8);
     await expect(hero).toHaveAttribute("data-hero-covered", "true");
     await jump(page, start - height * 0.5);
     await expect(hero).toHaveAttribute("data-hero-covered", "false");
@@ -283,7 +289,10 @@ for (const width of [390, 1440]) {
     // intentionally leaves the hero in ordinary flow (tested separately).
     await expect(page.locator(heroSelector)).toHaveAttribute("data-hero-card", "ready");
     await expectCapabilityMode(page);
-    await jump(page, (await chapterStart(page)) + (width >= 768 ? height : 100));
+    // The chapter is one screen tall, so land just past its top edge: far
+    // enough for the chapter to cover the hero, not so far that it has scrolled
+    // past. (It was a three-screen pin when this scenario was written.)
+    await jump(page, (await chapterStart(page)) + 8);
     await expect(page.locator(heroSelector)).toHaveAttribute("data-hero-covered", "true");
     const link = page.locator(`${heroSelector} a[href="/contact"]`);
     await link.focus();

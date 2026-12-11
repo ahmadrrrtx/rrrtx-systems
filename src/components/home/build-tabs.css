@@ -1,0 +1,868 @@
+/* "What we build" — tabbed panel + case deck.
+   Paper, ink, one green. The panel is a sheet; the active tab is a notch cut
+   into its top edge, so the strip and the panel read as one object rather than
+   a row of buttons above a box. */
+
+.capabilities-section {
+  /* The hero card is sticky behind this chapter, so the chapter needs its own
+     opaque sheet — otherwise the hero headline reads through the section. */
+  position: relative;
+  z-index: 2;
+  padding: 4.5rem 0 5rem;
+  background: var(--color-paper);
+}
+
+.build-intro {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.build-heading {
+  font-size: clamp(2.6rem, 6vw, 4.25rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.build-heading > span {
+  color: var(--color-green);
+}
+
+.build-lede {
+  max-width: 46ch;
+  color: var(--color-ink-2);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* ── panel ──────────────────────────────────────────────────────────────── */
+.build-panel {
+  position: relative;
+}
+
+/* ── tab strip ──────────────────────────────────────────────────────────── */
+.bt-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0;
+  /* The strip owns the top rule; each tab draws its own bottom border, and the
+     active one erases it with the panel's paper. */
+  border-top: 1px solid var(--color-line);
+  border-left: 1px solid var(--color-line);
+  border-right: 1px solid var(--color-line);
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--color-paper-2);
+}
+
+.bt-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 1.05rem 0.9rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  border-right: 1px solid var(--color-line);
+  background: transparent;
+  color: #4c544d;
+  text-align: left;
+  cursor: pointer;
+  transition: color 200ms var(--ease-brand), background-color 200ms var(--ease-brand);
+}
+
+.bt-tab:last-child {
+  border-right: 0;
+  flex-grow: 1.0001;
+}
+
+/* The stage sits directly under the strip; the notch erases the 1px seam. */
+.bt-stage {
+  margin-top: -1px;
+}
+
+.bt-tab:hover {
+  color: var(--color-ink);
+  background: rgb(16 18 16 / 0.03);
+}
+
+.bt-tab:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: -3px;
+}
+
+.bt-tab-n {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #626a63;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-tab-label {
+  font-size: clamp(0.8rem, 1.05vw, 0.95rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+/* The notch: the active tab takes the panel's paper, loses its own bottom
+   border and drops 1px onto the panel so there is no seam between them. */
+.bt-tab[data-active="true"] {
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border-bottom-color: transparent;
+  z-index: 2;
+}
+
+.bt-tab[data-active="true"] .bt-tab-n {
+  color: var(--color-green);
+}
+
+.bt-tab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  background: var(--color-paper);
+}
+
+/* ── progress: 2px green fill under the active tab ──────────────────────── */
+.bt-tab-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+}
+
+.bt-tab-progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: var(--color-green);
+}
+
+.bt-tab-progress > span[data-on="true"] {
+  animation: bt-fill 6000ms linear forwards;
+}
+
+@keyframes bt-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ── stage ──────────────────────────────────────────────────────────────── */
+.bt-stage {
+  position: relative;
+  border: 1px solid var(--color-line);
+  border-top: 0;
+  border-radius: 0 0 0.75rem 0.75rem;
+  background: var(--color-paper);
+  padding: 0 1.5rem 1rem;
+}
+
+.bt-rail {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 0 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #5a625b;
+}
+
+.bt-rail > :last-child {
+  text-align: right;
+}
+
+/* ── panes ──────────────────────────────────────────────────────────────── */
+.bt-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2.5rem;
+  align-items: center;
+  padding: 2.25rem 0 1.75rem;
+}
+
+/* No-JS + no active tab: only the first pane is shown by the CSS default. */
+.bt-pane:not([data-active="true"]) {
+  display: none;
+}
+
+.bt-pane[data-active="true"] {
+  animation: bt-pane-in 420ms var(--ease-brand) both;
+}
+
+@keyframes bt-pane-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.bt-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #4c544d;
+}
+
+/* ── the headline sets itself ───────────────────────────────────────────── */
+/* Font effect: each line rises into place and the variable weight axis settles
+   from heavier to its resting weight. Two properties only (transform, weight),
+   so it composites cheaply and reads as type being set rather than a slide. */
+.bt-title {
+  margin-top: 0.7rem;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.bt-title-line {
+  display: block;
+}
+
+.bt-pane[data-active="true"] .bt-title[data-set="true"] .bt-title-line {
+  animation: bt-set 620ms var(--ease-brand) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes bt-set {
+  from {
+    opacity: 0;
+    transform: translateY(0.42em);
+    font-variation-settings: "wght" 800;
+    filter: blur(0.4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    font-variation-settings: "wght" 750;
+    filter: none;
+  }
+}
+
+.bt-note {
+  margin-top: 0.9rem;
+  max-width: 40ch;
+  color: var(--color-ink-2);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.bt-mode {
+  margin-top: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  color: var(--color-green-deep);
+}
+
+.bt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.7rem;
+}
+
+.bt-chips li {
+  padding: 0.32rem 0.55rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.3rem;
+  background: var(--color-paper-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #414a42;
+}
+
+.bt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+.bt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.375rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 180ms var(--ease-brand), box-shadow 220ms var(--ease-brand);
+}
+
+.bt-link:hover,
+.bt-link:focus-visible {
+  background: var(--color-green-deep);
+  box-shadow: 0 0 0 1px var(--color-green), 0 6px 18px -8px rgb(11 122 85 / 0.7);
+}
+
+.bt-secondary {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.375rem;
+  color: var(--color-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
+}
+
+.bt-secondary:hover,
+.bt-secondary:focus-visible {
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+
+/* ── the deck ───────────────────────────────────────────────────────────── */
+/* Two cards, absolutely placed. The back card peeks up and right of the front
+   one and is rotated a couple of degrees — a stack, not a carousel. */
+.bt-deck {
+  position: relative;
+  min-height: clamp(17rem, 26vw, 21rem);
+  /* Room on the top-right for the back card to show. */
+  padding: 1.35rem 1.35rem 0 0;
+  isolation: isolate;
+}
+
+.bt-card {
+  position: absolute;
+  inset: 1.35rem 1.35rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 0.7rem 0.8rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.65rem;
+  background: var(--color-paper);
+  box-shadow: 0 16px 34px -24px rgb(16 18 16 / 0.5);
+  transition:
+    transform 520ms var(--ease-brand),
+    opacity 420ms var(--ease-brand),
+    box-shadow 420ms var(--ease-brand);
+}
+
+.bt-card[data-front="true"] {
+  z-index: 2;
+  transform: none;
+}
+
+.bt-card[data-front="false"] {
+  z-index: 1;
+  /* Peeking out behind, up and to the right, slightly turned — and it is the
+     thing you click to promote it, so it stays a real target. */
+  transform: translate(1.35rem, -1.35rem) rotate(2.4deg);
+  opacity: 0.95;
+  cursor: pointer;
+}
+
+.bt-deck:hover .bt-card[data-front="false"] {
+  transform: translate(1.6rem, -1.6rem) rotate(3deg);
+}
+
+.bt-window {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  background: linear-gradient(160deg, #252b25 0%, #191e19 55%, #141814 100%);
+  padding: 0.28rem;
+}
+
+.bt-window-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1rem 0.1rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: rgb(250 249 247 / 0.55);
+}
+
+.bt-dots-3 {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.bt-dots-3 i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(250 249 247 / 0.3);
+}
+
+.bt-card-caption {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: #4c544d;
+}
+
+/* The rotated stamp, like a rubber mark on the sheet. */
+.bt-stamp {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 2.6rem;
+  padding: 0.25rem 0.5rem;
+  border: 1.5px solid var(--color-green);
+  border-radius: 0.2rem;
+  background: rgb(250 249 247 / 0.92);
+  color: var(--color-green-deep);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  transform: rotate(-6deg);
+}
+
+.bt-swap-peek {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-green-deep);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
+}
+
+.bt-swap-peek:hover,
+.bt-swap-peek:focus-visible {
+  border-color: var(--color-green);
+  background: var(--color-green-soft);
+}
+
+.bt-card-link,
+.bt-swap {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-green-deep);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.bt-card-link:hover,
+.bt-swap:hover,
+.bt-card-link:focus-visible,
+.bt-swap:focus-visible {
+  color: var(--color-ink);
+}
+
+/* ── mocks (pure HTML/SVG) ──────────────────────────────────────────────── */
+.bt-mock {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  height: 100%;
+  border-radius: 0.25rem;
+  background: var(--color-paper);
+  padding: 0.55rem 0.6rem;
+  font-size: 9px;
+  overflow: hidden;
+}
+
+.bt-mock-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: #4c544d;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 0.35rem;
+}
+
+.bt-mock-top b {
+  color: var(--color-ink);
+}
+
+.bt-mock-top b span {
+  font-weight: 400;
+  color: #5f6760;
+}
+
+.bt-mock-eyebrow,
+.bt-mock .bt-price {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: #5f6760;
+}
+
+.bt-shop {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.6rem 0;
+}
+
+.bt-bat {
+  width: 26px;
+  height: 42px;
+  flex: none;
+}
+
+.bt-shop strong {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: -0.01em;
+}
+
+.bt-price {
+  color: var(--color-green-deep);
+}
+
+.bt-grid {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0.15rem 0 0.3rem;
+  min-height: 3.2rem;
+}
+
+.bt-grid span {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  padding: 0.25rem 0.2rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  letter-spacing: 0.04em;
+  color: #4c544d;
+}
+
+.bt-grid span i {
+  flex: 1 1 auto;
+  border-radius: 0.1rem;
+  background: linear-gradient(150deg, var(--color-paper-2), var(--color-green-soft));
+}
+
+.bt-mock-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  color: #4d564e;
+}
+
+.bt-badge {
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.15rem;
+  background: var(--color-green-soft);
+  color: var(--color-green-deep);
+  font-size: 7px;
+  font-weight: 500;
+}
+
+.bt-menu-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  color: #5f6760;
+}
+
+.bt-menu-tabs span {
+  padding: 0.18rem 0.35rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.15rem;
+}
+
+.bt-menu-tabs span[data-on="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.bt-menu-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.bt-menu-row span {
+  color: #5f6760;
+  font-family: var(--font-mono);
+  font-size: 7px;
+}
+
+.bt-menu-row i {
+  height: 1px;
+  background: var(--color-line);
+  border-bottom: 1px dotted var(--color-line);
+}
+
+.bt-mock-term {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 1.5;
+  background: #141814;
+  color: rgb(250 249 247 / 0.88);
+}
+
+.bt-term-line span {
+  color: var(--color-green-dark);
+}
+
+.bt-term-line.bt-dim {
+  color: rgb(250 249 247 / 0.5);
+}
+
+.bt-mock-flow {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding-top: 0.6rem;
+}
+
+.bt-flow-node {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.45rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+}
+
+.bt-flow-node span {
+  color: #5f6760;
+  font-size: 7px;
+}
+
+.bt-flow-node[data-on="true"] {
+  border-color: var(--color-green);
+  background: var(--color-green-soft);
+  color: var(--color-green-deep);
+}
+
+.bt-flow-note {
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  color: #5f6760;
+}
+
+.bt-desk-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.34rem 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 8.5px;
+}
+
+.bt-desk-row span {
+  color: #4c544d;
+}
+
+.bt-desk-row b {
+  font-size: 10px;
+  letter-spacing: -0.01em;
+}
+
+/* ── foot ───────────────────────────────────────────────────────────────── */
+.bt-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.bt-dots {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.bt-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-line);
+  transition: background-color 240ms var(--ease-brand);
+}
+
+.bt-dots span[data-on="true"] {
+  background: var(--color-green);
+}
+
+.bt-counter {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #4c544d;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: #4c544d;
+  transition: border-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
+}
+
+.bt-pause svg {
+  width: 11px;
+  height: 11px;
+}
+
+.bt-pause:hover,
+.bt-pause:focus-visible {
+  border-color: var(--color-green);
+  color: var(--color-green-deep);
+}
+
+/* ── responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .bt-pane {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .bt-deck {
+    min-height: clamp(18rem, 62vw, 22rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .bt-strip {
+    padding: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bt-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bt-tab {
+    flex: 0 0 auto;
+    padding: 0.85rem 0.7rem 0.8rem;
+  }
+
+  /* On phones the number is the visual tab and the name is the accessible one:
+     the label is clipped rather than removed, so every tab keeps its name. */
+  .bt-tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bt-tab[data-active="true"] .bt-tab-label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    font-size: 0.78rem;
+  }
+
+  .bt-tab-n {
+    font-size: 11px;
+  }
+
+  .bt-stage {
+    padding: 0 0.9rem 0.9rem;
+  }
+
+  .bt-card[data-front="false"] {
+    transform: translate(0.8rem, -0.7rem) rotate(1.8deg) scale(0.98);
+  }
+}
+
+/* ── reduced motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .bt-pane[data-active="true"],
+  .bt-pane[data-active="true"] .bt-title[data-set="true"] .bt-title-line {
+    animation: none;
+  }
+
+  .bt-tab-progress > span[data-on="true"] {
+    animation: none;
+    transform: scaleX(1);
+    opacity: 0.35;
+  }
+
+  .bt-card {
+    transition: none;
+  }
+}

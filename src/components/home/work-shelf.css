@@ -1,0 +1,328 @@
+/* Selected work — 3D parallax shelf.
+   Cards are projected along a hemisphere by WorkShelf; everything here is the
+   visual contract for that projection plus the flat fallback. */
+
+.work-shelf {
+  margin-top: 2rem;
+}
+
+/* ── controls ───────────────────────────────────────────────────────────── */
+.work-shelf-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.work-shelf-counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-shelf-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.375rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  transition: border-color 200ms var(--ease-brand), background-color 200ms var(--ease-brand);
+}
+
+.work-shelf-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.work-shelf-arrow:hover:not(:disabled) {
+  border-color: var(--color-green);
+  background: var(--color-green-soft);
+}
+
+.work-shelf-arrow:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ── frame ──────────────────────────────────────────────────────────────── */
+.work-shelf-frame {
+  position: relative;
+  padding: 1.5rem 0 1.25rem;
+  /* The arc needs room to swing without clipping the outer cards. */
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  perspective: 1500px;
+}
+
+.work-shelf-frame:active {
+  cursor: grabbing;
+}
+
+.work-shelf-frame:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 4px;
+}
+
+/* ── track + cards ──────────────────────────────────────────────────────── */
+.work-shelf-track {
+  --card-w: clamp(290px, 36vw, 500px);
+  --shelf-gap: 280px;
+  position: relative;
+  display: block;
+  height: clamp(430px, 44vw, 500px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ease-brand);
+}
+
+.work-shelf-track > li {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  transform-origin: center center;
+  transition:
+    transform 620ms var(--ease-brand),
+    opacity 620ms var(--ease-brand),
+    filter 620ms var(--ease-brand);
+  will-change: transform, opacity;
+}
+
+/* No-JS resting deck: slide 1 is presented with its neighbours swung back, so
+   the section renders correctly before a single byte of client JS runs. The
+   component overrides these with inline transforms once it mounts. */
+.work-shelf-track > li:nth-child(1) { z-index: 100; }
+.work-shelf-track > li:nth-child(2) {
+  z-index: 90;
+  opacity: 0.66;
+  transform: translateX(calc(var(--card-w) * 0.44)) translateZ(-150px) rotateY(-18deg) scale(0.94);
+}
+.work-shelf-track > li:nth-child(3) {
+  z-index: 80;
+  opacity: 0.32;
+  transform: translateX(calc(var(--card-w) * 0.88)) translateZ(-300px) rotateY(-36deg) scale(0.88);
+}
+.work-shelf-track > li:nth-child(n + 4) {
+  z-index: 70;
+  opacity: 0;
+  transform: translateX(calc(var(--card-w) * 1.32)) translateZ(-450px) rotateY(-54deg) scale(0.82);
+}
+
+/* The house card: paper sheet, hairline, ink print well. */
+.work-shelf .work-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  overflow: hidden;
+  gap: 0.45rem;
+  padding: 0.75rem 0.75rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.625rem;
+  background: var(--color-paper);
+  box-shadow: 0 1px 2px rgb(16 18 16 / 0.05), 0 12px 28px -18px rgb(16 18 16 / 0.28);
+}
+
+/* Quiet the meta so the print leads. */
+.work-shelf .work-card > div:first-of-type,
+.work-shelf .work-card > div:nth-of-type(2) {
+  opacity: 0.85;
+}
+
+/* A card off the arc shows its print only — its copy would otherwise ghost
+   through the deck and read as a rendering fault. */
+.work-shelf li:not([data-active="true"]) .work-card > :not(div.relative) {
+  opacity: 0;
+  transition: opacity 380ms var(--ease-brand);
+}
+
+.work-shelf li[data-active="true"] .work-card > * {
+  transition: opacity 520ms var(--ease-brand) 80ms;
+}
+
+/* The print well: deep ink, matted, with the parallax layer inside. */
+.work-shelf .work-card > div.relative {
+  order: -1;
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: linear-gradient(160deg, #252b25 0%, #191e19 55%, #141814 100%);
+  /* Matting: the photo sits inset from the well's edge like a mounted print. */
+  padding: 0.5rem;
+}
+
+/* Headline, facts and link each get a hard line budget so the card is stable
+   at every width instead of changing height with copy length. */
+.work-shelf .work-card h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.22;
+}
+
+.work-shelf .work-card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.work-shelf .work-card a {
+  margin-top: auto;
+}
+
+.work-shelf .work-card img {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.125rem;
+  object-fit: cover;
+  /* Layer that counter-moves for the parallax. */
+  transition: transform 700ms var(--ease-brand);
+  transform: scale(1.06);
+}
+
+/* Active card: the print lifts and the frame catches light at the edge. */
+.work-shelf li[data-active="true"] .work-card {
+  border-color: rgb(11 122 85 / 0.35);
+  box-shadow:
+    0 1px 2px rgb(16 18 16 / 0.06),
+    0 22px 46px -24px rgb(16 18 16 / 0.42),
+    0 0 0 1px rgb(52 211 153 / 0.16);
+}
+
+.work-shelf li[data-active="true"] .work-card img {
+  transform: scale(1.1) translateX(var(--print-shift, 0px));
+}
+
+/* ── rail ───────────────────────────────────────────────────────────────── */
+.work-shelf-rail {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  justify-content: center;
+  padding-bottom: 0.25rem;
+}
+
+.work-shelf-tick {
+  height: 2px;
+  width: 26px;
+  background: var(--color-line);
+  transition: background-color 300ms var(--ease-brand);
+}
+
+.work-shelf-tick[data-on="true"] {
+  background: var(--color-green);
+}
+
+/* ── flat fallback: no motion, no 3D, plain snap row ────────────────────── */
+.work-shelf[data-flat="true"] .work-shelf-frame {
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  cursor: default;
+  scroll-snap-type: x proximity;
+}
+
+.work-shelf[data-flat="true"] .work-shelf-track {
+  display: flex;
+  height: auto;
+  gap: 1.5rem;
+  width: max-content;
+  padding: 0 1.5rem;
+  transform: none !important;
+}
+
+.work-shelf[data-flat="true"] .work-shelf-track > li:nth-child(n),
+.work-shelf[data-flat="true"] .work-shelf-track > li {
+  position: relative;
+  left: auto;
+  width: min(85vw, 460px);
+  margin-left: 0;
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  scroll-snap-align: start;
+  pointer-events: auto !important;
+}
+
+.work-shelf[data-flat="true"] .work-shelf-track > li[inert] {
+  /* Nothing is unreachable when the shelf is a plain row. */
+  pointer-events: auto;
+}
+
+/* In flat mode every card is a full card: copy visible, nothing dimmed. */
+.work-shelf[data-flat="true"] .work-shelf-track > li .work-card > :not(div.relative) {
+  opacity: 1;
+}
+
+.work-shelf[data-flat="true"] .work-card img {
+  transform: none;
+}
+
+@media (max-width: 860px) {
+  .work-shelf-track {
+    height: clamp(400px, 108vw, 460px);
+  }
+
+  .work-shelf-track > li {
+    width: min(78vw, 380px);
+    margin-left: calc(min(78vw, 380px) / -2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-shelf-track,
+  .work-shelf-track > li,
+  /* Headline, facts and link each get a hard line budget so the card is stable
+   at every width instead of changing height with copy length. */
+.work-shelf .work-card h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.22;
+}
+
+.work-shelf .work-card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.work-shelf .work-card a {
+  margin-top: auto;
+}
+
+.work-shelf .work-card img {
+    transition: none;
+  }
+}

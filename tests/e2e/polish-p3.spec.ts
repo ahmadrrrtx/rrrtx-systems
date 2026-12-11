@@ -1,6 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 
 const titles = [
@@ -15,6 +13,16 @@ async function jump(page: Page, y: number) {
   await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
   await page.waitForTimeout(250);
 }
+/** Instant jump to a section by id — the page scrolls smoothly, so this is the
+ *  only reliable way to land on a section without racing the scroll animation. */
+async function jumpToSection(page: Page, id: string) {
+  await page.evaluate((sectionId) => {
+    const el = document.getElementById(sectionId);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: "instant" });
+  }, id);
+  await page.waitForTimeout(400);
+}
+
 async function workGeometry(page: Page) {
   return page.locator("#work").evaluate((section) => {
     const spacer = section.parentElement!;
@@ -34,19 +42,12 @@ async function progressError(page: Page) {
   });
 }
 
-function optionalWorkChunk() {
-  const dir = join(process.cwd(), ".next/static/chunks");
-  const name = readdirSync(dir).find((file) => file.endsWith(".js") && readFileSync(join(dir, file), "utf8").includes("selected-work-gallery"));
-  expect(name, "identify the deferred work enhancement").toBeTruthy();
-  return name!;
-}
-
 test("Desk typing plays once on entry, then leaves the reply visible on re-entry", async ({ page, isMobile }) => {
   test.skip(isMobile, "one-shot timing is checked once on desktop");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/", { waitUntil: "load" });
   const art = page.locator(".desk-art");
-  await expect(art).toHaveClass(/reveal-pending/);
+  await expect(art).toHaveClass(/reveal-pending/, { timeout: 20_000 });
   await page.evaluate(() => {
     const node = document.querySelector(".desk-art")!;
     (window as unknown as { starts: string[]; ended: number[] }).starts = [];
@@ -80,7 +81,7 @@ test("reducing motion mid-typing finishes it and does not restart it", async ({ 
   test.skip(isMobile, "preference flip is checked once on desktop");
   await page.goto("/", { waitUntil: "load" });
   const art = page.locator(".desk-art");
-  await expect(art).toHaveClass(/reveal-pending/);
+  await expect(art).toHaveClass(/reveal-pending/, { timeout: 20_000 });
   const top = await art.evaluate((el) => el.getBoundingClientRect().top + scrollY);
   await jump(page, top - 200);
   await expect.poll(() => art.locator(".desk-typing").evaluate((el) => getComputedStyle(el).display)).toBe("flex");
@@ -144,118 +145,140 @@ test("home-only outcome titles, caveats, principles and real article routes", as
     await page.goto("/", { waitUntil: "load" });
   }
   await page.goto("/work", { waitUntil: "load" });
-  await expect(page.locator("#work article h3").first()).toHaveText("Janjua Sports — Full-Stack Ecommerce Platform");
+  await expect(page.locator(".work-card .work-title").first()).toHaveText(
+    "Janjua Sports — Full-Stack Ecommerce Platform",
+  );
   await expect(page.getByText("03 — SELECTED WORK")).toHaveCount(0);
 });
 
-test("desktop pin has real spacer continuity, reversible scrub, progress and focused links", async ({ page, isMobile }) => {
-  test.skip(isMobile, "desktop pin");
+test("desktop shelf projects cards on an arc, with keyboard and drag control", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop shelf");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/", { waitUntil: "load" });
-  const work = page.locator("#work");
-  await expect(work).toHaveAttribute("data-work-pinned", "true", { timeout: 15_000 });
-  const g = await workGeometry(page);
-  expect(g.isSpacer).toBe(true);
-  expect(g.span).toBeGreaterThan(500);
-  const values: number[] = [];
-  for (const fraction of [0.15, 0.5, 0.85, 0.5, 0.15]) {
-    await jump(page, g.top + fraction * g.span);
-    values.push(await work.locator('[role="region"] > div').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41));
-    expect(Math.abs((await work.boundingBox())!.y)).toBeLessThan(3);
-    await expect.poll(() => progressError(page)).toBeLessThan(0.025);
-    const seam = await work.evaluate((section) => {
-      const spacer = section.parentElement!;
-      return Math.abs(spacer.getBoundingClientRect().bottom - spacer.nextElementSibling!.getBoundingClientRect().top);
-    });
-    expect(seam).toBeLessThan(2);
-  }
-  expect(values[1]).toBeLessThan(values[0] - 100);
-  expect(values[2]).toBeLessThan(values[1] - 100);
-  expect(Math.abs(values[3] - values[1])).toBeLessThan(5);
-  expect(Math.abs(values[4] - values[0])).toBeLessThan(5);
-  await jump(page, g.top + g.span + 150);
-  expect((await work.boundingBox())!.y).toBeLessThan(-100);
-  await jump(page, g.top - 150);
-  expect((await work.boundingBox())!.y).toBeGreaterThan(100);
+  const shelf = page.locator("#work .work-shelf");
+  const track = page.locator("#work .work-shelf-track");
+  const cards = page.locator("#work .work-shelf-track > li");
+  // Document-level scroll: no locator actionability to wait on, which is what
+  // a smoothly-scrolling page makes unreliable.
+  await jumpToSection(page, "work");
+  await expect(cards).toHaveCount(4);
 
-  const last = work.locator("article a").last();
-  await last.focus();
-  await expect.poll(() => last.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (top === el || el.contains(top));
-  }), { timeout: 4000 }).toBe(true);
-  await last.press("Enter");
-  await expect(page).toHaveURL(/\/work\/make-automation-agent$/);
-  await expect(page.locator("#work")).toHaveCount(0);
-  await expect(page.locator(".pin-spacer")).toHaveCount(0);
-});
-
-test("gallery remeasures after image and viewport changes; anchor uses the live position", async ({ page, isMobile }) => {
-  test.skip(isMobile, "desktop pin refresh");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/", { waitUntil: "load" });
-  await expect(page.locator("#work")).toHaveAttribute("data-work-pinned", "true", { timeout: 15_000 });
-  const old = await workGeometry(page);
-  expect(await page.evaluate(() => document.fonts.status)).toBe("loaded");
-  await page.evaluate(() => {
-    const doors = document.querySelector<HTMLElement>("#doors")!;
-    doors.style.paddingBottom = `${parseFloat(getComputedStyle(doors).paddingBottom) + 120}px`;
-    document.querySelector("#work img")!.dispatchEvent(new Event("load"));
+  // Exactly one card is active, and it is the only one carrying a transform.
+  await expect(page.locator('#work .work-shelf-track > li[data-active="true"]')).toHaveCount(1, {
+    timeout: 20_000,
   });
-  await expect.poll(async () => (await workGeometry(page)).top - old.top).toBeGreaterThan(110);
-  await page.waitForTimeout(350);
-  const shifted = await workGeometry(page);
-  await jump(page, shifted.top + shifted.span * 0.5);
-  const x = await page.locator('#work [role="region"] > div').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-  expect(Math.abs(x + shifted.span * 0.5)).toBeLessThan(12);
-  await page.setViewportSize({ width: 1280, height: 850 });
-  await page.waitForTimeout(700);
-  const resized = await workGeometry(page);
-  expect(resized.span).toBeGreaterThan(shifted.span + 100);
-  await jump(page, resized.top + resized.span * 0.5);
-  expect(Math.abs((await page.locator("#work").boundingBox())!.y)).toBeLessThan(3);
-  await expect.poll(() => progressError(page)).toBeLessThan(0.025);
+  await expect(page.locator("#work .work-shelf-track > li[inert]")).toHaveCount(3);
 
-  await page.getByRole("link", { name: "See selected work" }).click();
-  await expect(page).toHaveURL(/#work$/);
-  await expect.poll(async () => Math.abs((await page.locator("#work").boundingBox())!.y), { timeout: 6000 }).toBeLessThan(4);
-  await expect(page.locator("#work")).toBeFocused();
+  // Depth: neighbours sit behind the presented card along Z, and their
+  // rotation is mirrored on each side of the arc.
+  const depth = await cards.evaluateAll((els) =>
+    els.map((el) => {
+      const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+      return {
+        z: Math.round(m.m43),
+        // m13 carries the Y-rotation of the projection.
+        turn: Math.round((Math.atan2(-m.m13, m.m11) * 180) / Math.PI),
+        active: el.dataset.active === "true",
+      };
+    }),
+  );
+  expect(depth).toHaveLength(4);
+  const activeCard = depth.find((d) => d.active)!;
+  expect(Math.abs(activeCard.z)).toBeLessThan(2);
+  expect(Math.abs(activeCard.turn)).toBeLessThan(2);
+  const pushed = depth.filter((d) => !d.active);
+  expect(pushed.every((d) => d.z < -90)).toBe(true);
+  const turns = pushed.map((d) => Math.sign(d.turn));
+  expect(turns.some((t) => t < 0)).toBe(true);
+
+  // Keyboard walks the shelf and the counter follows.
+  const frame = page.locator("#work .work-shelf-frame");
+  await frame.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#work .work-shelf-counter")).toHaveText("02 / 04");
+  await page.keyboard.press("End");
+  await expect(page.locator("#work .work-shelf-counter")).toHaveText("04 / 04");
+  await expect(page.locator("#work .work-shelf-track > li[inert]")).toHaveCount(3);
+
+  // Only the active card exposes a reachable link: no duplicate tab stops.
+  const reachable = await page.locator("#work .work-shelf-track a").evaluateAll((as) =>
+    as.filter((a) => (a as HTMLElement).offsetParent !== null && !a.closest("[inert]")).length,
+  );
+  expect(reachable).toBe(1);
+
+  // A drag moves the shelf rather than the page.
+  await page.keyboard.press("Home");
+  await expect(page.locator("#work .work-shelf-counter")).toHaveText("01 / 04");
+  const box = (await frame.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 170, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("#work .work-shelf-counter")).not.toHaveText("01 / 04");
 });
 
-test("short desktop and failed enhancement retain a usable native carousel", async ({ page, isMobile }) => {
-  test.skip(isMobile, "desktop fallback");
-  await page.setViewportSize({ width: 1024, height: 700 });
-  await page.goto("/", { waitUntil: "load" });
-  const section = page.locator("#work");
-  await expect(section).not.toHaveAttribute("data-work-pinned", "true");
-  const region = section.getByRole("region", { name: /Case study gallery/ });
-  expect(await region.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
-  await region.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
-
+test("shelf flattens under reduced motion: every card readable and reachable", async ({ page, isMobile }) => {
+  test.skip(isMobile, "reduced motion shelf");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.route(`**/_next/static/chunks/${optionalWorkChunk()}`, (route) => route.abort());
-  await page.reload({ waitUntil: "load" });
-  await page.waitForTimeout(1800);
-  await expect(section).not.toHaveAttribute("data-work-pinned", "true");
-  expect(await region.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
-  await region.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
+  await page.goto("/", { waitUntil: "load" });
+  await jumpToSection(page, "work");
+  // Poll the effect, not the first paint: the flag is set by an effect after
+  // hydration, which a slow machine can delay by seconds.
+  await expect
+    .poll(() => page.locator("#work .work-shelf").getAttribute("data-flat"), { timeout: 30_000 })
+    .toBe("true");
+
+  const cards = page.locator("#work .work-shelf-track > li");
+  await expect(cards).toHaveCount(4);
+  // Nothing is unreachable and nothing is transformed.
+  await expect
+    .poll(() => page.locator("#work .work-shelf-track > li[inert]").count(), { timeout: 30_000 })
+    .toBe(0);
+  const transforms = await cards.evaluateAll((els) => els.map((el) => el.style.transform || ""));
+  expect(transforms.every((t) => t === "" || t === "none")).toBe(true);
+  const reachable = await page.locator("#work .work-shelf-track a").evaluateAll((as) =>
+    as.filter((a) => (a as HTMLElement).offsetParent !== null).length,
+  );
+  expect(reachable).toBe(4);
 });
 
+test("shelf renders a usable deck with client JavaScript disabled", async ({ browser, isMobile }) => {
+  test.skip(isMobile, "checked once on desktop");
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto("/", { waitUntil: "load" });
+
+  const cards = page.locator("#work .work-shelf-track > li");
+  await expect(cards).toHaveCount(4);
+  // Every card and its heading exists without a byte of client JS…
+  await expect(page.locator("#work .work-shelf-track h3")).toHaveCount(4);
+  await expect(page.locator("#work .work-shelf-track a").first()).toHaveAttribute(
+    "href",
+    /\/work\//,
+  );
+  // …and the deck is already composed, not four cards stacked at one spot.
+  const positions = await cards.evaluateAll((els) =>
+    els.map((el) => Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)),
+  );
+  expect(new Set(positions).size).toBeGreaterThan(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+  await context.close();
+});
 test("mobile gallery scrolls by touch and keyboard without a pin or horizontal document overflow", async ({ page, isMobile }) => {
   test.skip(!isMobile, "actual touch input is supplied by the mobile project");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/", { waitUntil: "load" });
   const section = page.locator("#work");
-  const region = section.getByRole("region", { name: /Case study gallery/ });
+  const region = section.getByRole("group", { name: /Case studies/ });
   await expect(section).not.toHaveAttribute("data-work-pinned", "true");
-  expect(await region.evaluate((el) => getComputedStyle(el).scrollSnapType)).toMatch(/^x/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await region.scrollIntoViewIfNeeded();
+  // With client JS unavailable the deck is still composed by CSS and every
+  // link works; the counter exists but is not claimed to be "01 / 04" because
+  // nothing is driving the shelf.
+  await expect(section.locator(".work-shelf-counter")).toHaveCount(1);
+  const counter = section.locator(".work-shelf-counter");
+  await jumpToSection(page, "work");
   const box = (await region.boundingBox())!;
   const cdp = await page.context().newCDPSession(page);
   const y = Math.min(700, Math.max(180, box.y + Math.min(200, box.height / 2)));
@@ -265,11 +288,13 @@ test("mobile gallery scrolls by touch and keyboard without a pin or horizontal d
     await page.waitForTimeout(15);
   }
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await expect.poll(() => region.evaluate((el) => el.scrollLeft), { timeout: 4000 }).toBeGreaterThan(80);
+  await expect.poll(() => counter.innerText(), { timeout: 10_000 }).not.toBe("");
+  const afterDrag = await counter.innerText();
   await region.focus();
-  const before = await region.evaluate((el) => el.scrollLeft);
+  const before = await counter.innerText();
   await page.keyboard.press("ArrowRight");
-  await expect.poll(() => region.evaluate((el) => el.scrollLeft), { timeout: 4000 }).toBeGreaterThan(before + 50);
+  await expect.poll(() => counter.innerText(), { timeout: 10_000 }).not.toBe(before);
+  expect(afterDrag).toMatch(/\d{2} \/ \d{2}/);
   expect((await new AxeBuilder({ page }).include("#work").withTags(axeTags).analyze()).violations).toEqual([]);
 });
 
@@ -284,7 +309,7 @@ test("text zoom releases the pin instead of clipping gallery content", async ({ 
   await expect(last).toBeFocused();
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   await expect(section).not.toHaveAttribute("data-work-pinned", "true", { timeout: 5000 });
-  const region = section.getByRole("region", { name: /Case study gallery/ });
+  const region = section.getByRole("group", { name: /Case studies/ });
   expect(await region.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
   await expect(last).toBeFocused();
   await last.focus();

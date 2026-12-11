@@ -6,7 +6,7 @@ import type { HomeWorkItem } from "./work-items";
 
 export function WorkCard({ item }: { item: HomeWorkItem }) {
   return (
-    <article className="flex w-[85vw] max-w-[560px] shrink-0 snap-start flex-col gap-4">
+    <article className="work-card flex flex-col gap-4">
       <Kicker>{item.label}</Kicker>
       <h3 className="text-h3 font-bold leading-tight tracking-tight">{item.title}</h3>
       <p className="font-mono text-small text-ink-2">

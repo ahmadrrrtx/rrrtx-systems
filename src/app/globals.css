@@ -331,10 +331,11 @@
 }
 
 /* ── "Listed on" marquee ───────────────────────────────────────────────────
-   The platform list is rendered twice inside one track; translating the track
-   by exactly -50% puts the second copy where the first started, so the loop is
-   seamless without measuring anything in JS. Edges are masked so chips fade in
-   and out at the boundaries instead of being cut off. */
+   The strip must read as one continuous loop with no seams. The track holds N
+   copies of the row (N measured at runtime so the copies always cover the
+   strip) and animates by exactly ONE copy width: at -1 unit, copy 2 sits where
+   copy 1 started, so it wraps with no jump. Chips fade in and out at the edges
+   so they emerge from the dark rather than being sliced. */
 .footer-listings {
   display: flex;
   align-items: center;
@@ -351,22 +352,40 @@
   color: rgb(250 249 247 / 0.55);
 }
 @media (max-width: 640px) {
-  .footer-listings { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .footer-listings { flex-direction: column; align-items: stretch; gap: 0.75rem; }
   .footer-listings-label { padding-left: 0.25rem; }
+  /* In a column, a flex item sizes to its content — which is the endless
+     track. Pin it to the column width so the strip stays a viewport strip. */
+  .footer-marquee { width: 100%; align-self: stretch; }
 }
 .footer-marquee {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+  /* Soft tunnel mouth: chips ramp up out of the dark and dissolve back into it. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
 }
 .footer-marquee-track {
   display: flex;
   width: max-content;
+  --marquee-unit: 50%;
   --marquee-duration: 34s;
   animation: footer-marquee-scroll var(--marquee-duration) linear infinite;
+  will-change: transform;
 }
 .footer-marquee:hover .footer-marquee-track,
 .footer-marquee:focus-within .footer-marquee-track {
@@ -375,8 +394,10 @@
 .footer-marquee-row {
   display: flex;
   align-items: center;
+  /* No row padding: each chip carries its own trailing margin so one row width
+     is exactly one loop unit — padding here would reintroduce a seam. */
   gap: 0.5rem;
-  padding: 0 0.25rem;
+  padding: 0;
   margin: 0;
   list-style: none;
 }
@@ -404,9 +425,10 @@
   flex: none;
   object-fit: contain;
 }
+/* translate3d by one measured copy: seamless, and composited on the GPU. */
 @keyframes footer-marquee-scroll {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(calc(-1 * var(--marquee-unit)), 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-marquee {

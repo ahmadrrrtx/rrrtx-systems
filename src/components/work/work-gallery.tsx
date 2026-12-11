@@ -31,7 +31,8 @@ export function WorkGallery({ items }: { items: WorkSummary[] }) {
         <div className="work-head">
           <h2 id="work-grid-title">Selected work</h2>
           <span className="work-head-count">
-            {`${String(items.length).padStart(2, "0")} projects · hover a card`}
+            {`${String(items.length).padStart(2, "0")} projects`}
+            <span className="work-head-hint"> · hover a card</span>
           </span>
         </div>
 

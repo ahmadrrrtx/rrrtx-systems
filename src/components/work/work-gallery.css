@@ -41,6 +41,11 @@
   color: #6b6f6b;
 }
 
+/* Touch devices cannot hover: the fan opens on tap, so the hint would lie. */
+@media (hover: none) {
+  .work-head-hint { display: none; }
+}
+
 .work-projects {
   display: grid;
   grid-template-columns: 1fr;

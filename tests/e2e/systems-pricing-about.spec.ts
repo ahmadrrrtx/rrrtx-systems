@@ -105,8 +105,11 @@ test.describe("Custom 404", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "This route has not shipped.",
     );
-    await expect(page.getByRole("link", { name: "Return home" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Explore systems" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Return home/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See the work" })).toBeVisible();
+    // The halftone band is decorative: a server-rendered SVG, then a canvas.
+    await expect(page.locator(".halftone-band")).toHaveCount(1);
+    await expect(page.locator(".halftone-canvas")).toHaveAttribute("data-painted", "true");
     await expectAxeClean(page, "not-found");
   });
 });

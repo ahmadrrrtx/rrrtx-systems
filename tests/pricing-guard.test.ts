@@ -98,7 +98,8 @@ describe("P4 systems + about structure", () => {
     const notFound = readSources("src/app/not-found.tsx");
     expect(notFound).toContain("This route has not shipped.");
     expect(notFound).toContain('href="/"');
-    expect(notFound).toContain('href="/systems"');
+    expect(notFound).toContain('href="/work"');
+    expect(notFound).toContain("HalftoneNumber");
     expect(notFound).not.toContain("/services");
     expect(notFound).not.toContain("#020617");
   });

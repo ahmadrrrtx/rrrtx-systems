@@ -1,4 +1,4 @@
-import { WHATSAPP_DISPLAY, whatsappLink, CONTACT_EMAIL } from "@/lib/site-config";
+import { SocialButtons } from "./social-buttons";
 import Link from "next/link";
 import { Container } from "./container";
 import { Logo } from "./logo";
@@ -28,11 +28,6 @@ const LEGAL_NAV = [
   { label: "Refunds", href: "/refunds" },
 ] as const;
 
-const SOCIAL = [
-  { label: "Instagram", href: "https://www.instagram.com/rrrtxsystems/" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/133734086" },
-] as const;
-
 /**
  * Review platforms. Nothing is claimed until a real profile exists: the slot
  * renders as a dashed placeholder so the footer never shows an invented rating.
@@ -57,41 +52,6 @@ function ArrowIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true" className="h-[15px] w-[15px] shrink-0">
       <path d="M5 12h13m0 0-5.2-5.2M18 12l-5.2 5.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function WhatsAppIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-[15px] w-[15px] shrink-0 opacity-90">
-      <path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.74.46 3.44 1.32 4.94L2 22l5.36-1.4a9.83 9.83 0 0 0 4.68 1.2h.01c5.43 0 9.84-4.4 9.84-9.84C21.89 6.4 17.47 2 12.04 2Zm5.76 14.03c-.24.68-1.4 1.3-1.93 1.35-.5.05-.96.24-3.24-.68-2.73-1.1-4.45-3.9-4.58-4.08-.14-.19-1.1-1.47-1.1-2.8 0-1.32.7-1.97.94-2.24.25-.27.54-.34.72-.34l.52.01c.17 0 .39-.06.61.46l.83 2.02c.07.15.12.32.02.5-.1.2-.15.31-.3.49l-.44.5c-.14.15-.3.31-.13.6.16.28.73 1.2 1.56 1.95 1.08.96 1.98 1.26 2.26 1.4.28.15.45.12.62-.07.17-.2.72-.84.91-1.13.2-.28.4-.23.67-.14l1.9.9c.28.14.47.2.54.32.07.11.07.66-.17 1.34Z" />
-    </svg>
-  );
-}
-
-function MailIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true" className="h-[15px] w-[15px] shrink-0 opacity-90">
-      <rect x="2.8" y="5" width="18.4" height="14" rx="2.6" />
-      <path d="m3.6 6.6 8.4 6.2 8.4-6.2" />
-    </svg>
-  );
-}
-
-function InstagramIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true" className="h-[17px] w-[17px]">
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function LinkedInIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-[17px] w-[17px]">
-      <path d="M4.5 3.2a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM2.8 9.1h3.4V21H2.8V9.1Zm5.7 0h3.3v1.6h.05c.46-.83 1.6-1.7 3.3-1.7 3.5 0 4.15 2.2 4.15 5.06V21h-3.4v-5.3c0-1.27-.02-2.9-1.84-2.9-1.85 0-2.13 1.38-2.13 2.8V21H8.5V9.1Z" />
     </svg>
   );
 }
@@ -176,53 +136,12 @@ export function SiteFooter() {
               We engineer with AI tools. Humans own the architecture, the review, and the outcome.
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link
-                href="/contact"
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-green-dark/35 bg-green-dark/10 px-4 text-[13.5px] text-green-dark transition-colors duration-200 hover:bg-green-dark/20"
-              >
-                <ArrowIcon />
-                Start a project
-              </Link>
-              <a
-                href={whatsappLink()}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Message RRRTX Systems on WhatsApp at ${WHATSAPP_DISPLAY}`}
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line-ink px-4 text-[13.5px] text-paper/85 transition-colors duration-200 hover:border-green hover:text-green-dark"
-              >
-                <WhatsAppIcon />
-                WhatsApp
-              </a>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                aria-label={`Email RRRTX Systems at ${CONTACT_EMAIL}`}
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line-ink px-4 text-[13.5px] text-paper/85 transition-colors duration-200 hover:border-green hover:text-green-dark"
-              >
-                <MailIcon />
-                Email
-              </a>
-            </div>
-
-            <div className="mt-4 flex gap-2">
-              <a
-                href={SOCIAL[0].href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="RRRTX Systems on Instagram"
-                className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[9px] border border-line-ink text-paper/85 transition-colors duration-200 hover:border-green hover:bg-green-dark/10 hover:text-green-dark"
-              >
-                <InstagramIcon />
-              </a>
-              <a
-                href={SOCIAL[1].href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="RRRTX Systems on LinkedIn"
-                className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[9px] border border-line-ink text-paper/85 transition-colors duration-200 hover:border-green hover:bg-green-dark/10 hover:text-green-dark"
-              >
-                <LinkedInIcon />
-              </a>
+            {/* The four contact buttons. The pill row that used to live here
+                (WhatsApp, Email, Instagram, LinkedIn) is now one glass card of
+                icon buttons — each still its own real link, with its own
+                accessible name, and now with the network's own glyph. */}
+            <div className="mt-6">
+              <SocialButtons />
             </div>
           </div>
 

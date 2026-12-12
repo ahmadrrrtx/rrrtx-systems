@@ -159,7 +159,16 @@ describe("P5 tools", () => {
       path.join(__dirname, "../src/components/site/site-footer.tsx"),
       "utf8",
     );
-    expect(footer).toContain("whatsappLink(");
+    // Round 16: the four contact links moved into their own component. The
+    // intent of this guard is unchanged — WhatsApp must be reachable from the
+    // footer through whatsappLink(), never a floating button — so it now reads
+    // that component, and still proves the footer renders it.
+    expect(footer).toContain("SocialButtons");
+    const social = readFileSync(
+      path.join(__dirname, "../src/components/site/social-buttons.tsx"),
+      "utf8",
+    );
+    expect(social).toContain("whatsappLink(");
     const contact = readFileSync(
       path.join(__dirname, "../src/app/contact/contact-form.tsx"),
       "utf8",

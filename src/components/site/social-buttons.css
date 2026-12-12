@@ -1,0 +1,222 @@
+/* Social buttons for the footer.
+   Adapted from Uiverse.io (credit at the top of social-buttons.tsx): same
+   geometry, same three-ring hover, same lifted glyph and skewed label. Re-toned
+   from amber-on-glass to the site's ink surface and neon green, and scoped to
+   `sn-` so nothing here can touch another card. */
+
+.sn-card {
+  max-width: fit-content;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-content: center;
+  justify-content: center;
+  gap: 1rem;
+  backdrop-filter: blur(15px);
+  box-shadow:
+    inset 0 0 20px rgb(250 249 247 / 0.06),
+    inset 0 0 5px rgb(250 249 247 / 0.09),
+    0 5px 5px rgb(0 0 0 / 0.28);
+  transition: 0.5s;
+}
+
+.sn-card:hover {
+  animation: ease-out 5s;
+  background: rgb(250 249 247 / 0.03);
+}
+
+.sn-list {
+  /* Room at the top for the label, so it resolves inside the glass card instead
+     of floating out over the footer's other columns. */
+  padding: 2.7rem 1rem 1rem;
+  display: flex;
+  list-style: none;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  flex-wrap: wrap;
+  flex-direction: row;
+  margin: 0;
+}
+
+.sn-item {
+  cursor: pointer;
+  /* The rings and the label are positioned against the button, exactly as in
+     the original — without this they would fly to the nearest positioned
+     ancestor and the offsets would mean nothing. */
+  position: relative;
+  transition: 0.5s;
+}
+
+/* ── the glyph ────────────────────────────────────────────────────────────── */
+.sn-svg {
+  transition: all 0.3s;
+  padding: 1rem;
+  height: 60px;
+  width: 60px;
+  border-radius: 100%;
+  /* Neon green on ink: the site's hover colour, lit. */
+  color: #5fe3a8;
+  fill: currentColor;
+  /* A dark disc under the glass, so the glyph reads on the footer's ink even
+     where the page shows through. */
+  background: rgb(16 18 16 / 0.55);
+  box-shadow:
+    inset 0 0 20px rgb(250 249 247 / 0.12),
+    inset 0 0 5px rgb(250 249 247 / 0.2),
+    0 5px 5px rgb(0 0 0 / 0.28);
+}
+
+/* ── the label that slides out ────────────────────────────────────────────── */
+.sn-text {
+  opacity: 0;
+  border-radius: 5px;
+  padding: 5px;
+  transition: all 0.3s;
+  color: #5fe3a8;
+  background-color: rgb(250 249 247 / 0.12);
+  position: absolute;
+  z-index: 9999;
+  /* The original flies the label diagonally out to the right. With four buttons
+     in one row that lands on the neighbour's glyph, so the label hangs above the
+     button instead — same skew, same slide, no collision at any count. */
+  bottom: calc(100% + 16px);
+  left: 50%;
+  transform: translate(-50%, 8px) skew(-5deg);
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow:
+    -5px 0 1px rgb(153 153 153 / 0.1),
+    -10px 0 1px rgb(153 153 153 / 0.1),
+    inset 0 0 20px rgb(250 249 247 / 0.12),
+    inset 0 0 5px rgb(250 249 247 / 0.2),
+    0 5px 5px rgb(0 0 0 / 0.16);
+}
+
+.sn-item:hover .sn-link > .sn-svg {
+  transform: translate(15px, -15px);
+  border-radius: 100%;
+}
+
+.sn-item:hover .sn-text {
+  opacity: 1;
+  transform: translate(-50%, -2px) skew(-5deg);
+}
+
+.sn-item:hover .sn-svg {
+  transform: translate(5px, -5px);
+}
+
+/* ── the three rings ──────────────────────────────────────────────────────── */
+.sn-ring {
+  opacity: 0;
+  position: absolute;
+  color: var(--color-green);
+  border-color: var(--color-green);
+  background: rgb(95 227 168 / 0.06);
+  box-shadow:
+    inset 0 0 20px rgb(250 249 247 / 0.12),
+    inset 0 0 5px rgb(250 249 247 / 0.2),
+    0 5px 5px rgb(0 0 0 / 0.28);
+  border-radius: 50%;
+  transition: all 0.3s;
+  height: 60px;
+  width: 60px;
+  pointer-events: none;
+}
+
+.sn-item:hover > .sn-ring {
+  opacity: 1;
+}
+
+.sn-item:hover > .sn-ring:nth-child(1) {
+  opacity: 0.2;
+}
+
+.sn-item:hover > .sn-ring:nth-child(2) {
+  opacity: 0.4;
+  transform: translate(5px, -5px);
+}
+
+.sn-item:hover > .sn-ring:nth-child(3) {
+  opacity: 0.6;
+  transform: translate(10px, -10px);
+}
+
+/* Keyboard parity: focus shows the same lift and label a pointer gets, because
+   a keyboard user cannot discover a :hover effect. */
+.sn-item:focus-within .sn-link > .sn-svg {
+  transform: translate(15px, -15px);
+}
+
+.sn-item:focus-within .sn-svg {
+  transform: translate(5px, -5px);
+}
+
+.sn-item:focus-within .sn-text {
+  opacity: 1;
+  transform: translate(-50%, -2px) skew(-5deg);
+}
+
+.sn-link {
+  display: inline-flex;
+  border-radius: 100%;
+}
+
+.sn-link:focus-visible {
+  outline: 2px solid #5fe3a8;
+  outline-offset: 4px;
+}
+
+/* Under reduced motion the glow stays; the travel does not. The label appears
+   in place so the affordance survives without the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .sn-card,
+  .sn-item,
+  .sn-svg,
+  .sn-text,
+  .sn-ring {
+    transition: none;
+  }
+
+  .sn-item:hover .sn-link > .sn-svg,
+  .sn-item:hover .sn-svg,
+  .sn-item:focus-within .sn-link > .sn-svg,
+  .sn-item:focus-within .sn-svg {
+    transform: none;
+  }
+
+  .sn-item:hover .sn-text,
+  .sn-item:focus-within .sn-text {
+    transform: none;
+  }
+
+  .sn-item:hover > .sn-ring:nth-child(2),
+  .sn-item:hover > .sn-ring:nth-child(3) {
+    transform: none;
+  }
+}
+
+/* Small screens: the label flies right and would run off a phone, so it is
+   dropped there and the glyph's colour does the work. */
+@media (max-width: 380px) {
+  .sn-text {
+    display: none;
+  }
+
+  .sn-svg {
+    height: 52px;
+    width: 52px;
+    padding: 0.85rem;
+  }
+
+  .sn-ring {
+    height: 52px;
+    width: 52px;
+  }
+}

@@ -1,0 +1,472 @@
+/* ── the four systems, as one expanding row ──────────────────────────────────
+   Resting: four ink panels, each with a cut corner (a notch) and a hairline
+   paper edge, so the row reads as a machined strip rather than four cards.
+   Hover: the pointed column widens and its panel turns paper — the ink frame
+   becomes the matting around a sheet, which is the same gesture the work cards
+   use. Selection is the keyboard/touch equivalent and never depends on hover.
+
+   The notch is a real border-radius, not `corner-shape` (which is Chrome-only
+   and would leave a square corner in Safari). Where it is supported, it is
+   still a corner cut — never a glow. */
+
+.sg {
+  --sg-gap: 0.5rem;
+  --sg-open: 3.2;
+  --sg-rest: 1;
+  position: relative;
+}
+
+.sg-row {
+  display: flex;
+  gap: var(--sg-gap);
+  align-items: stretch;
+  min-height: 0;
+}
+
+.sg-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: var(--sg-rest) 1 0;
+  /* The card shell. The open card is only the sheet inside it, so this shell
+     carries no ink of its own — see .sg-item[data-open]. */
+  border-radius: 0.75rem;
+  border: 1px solid #0c0e0c;
+  background: linear-gradient(180deg, #171b18 0%, #101210 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(250 249 247 / 0.08),
+    0 1px 2px rgb(16 18 16 / 0.18);
+  overflow: hidden;
+  transition:
+    flex-grow 420ms var(--ease-brand),
+    border-radius 320ms var(--ease-brand),
+    background-color 320ms var(--ease-brand);
+}
+
+/* A closed card needs a body of its own; the open one is sized by its sheet. */
+@media (min-width: 901px) {
+  .sg-item:not([data-open="true"]) {
+    min-height: 25rem;
+  }
+}
+
+/* Open: the shell becomes the matting around the paper sheet. */
+.sg[data-armed="true"] .sg-item[data-open="true"] {
+  background: #101210;
+}
+
+/* The expanding column. Only one grows; the rest keep their share. */
+.sg[data-armed="true"] .sg-item[data-open="true"] {
+  flex-grow: var(--sg-open);
+}
+
+/* Below the fold of a small screen the row would be unreadable, so it becomes
+   a plain stack of full-width cards — same DOM, no responder. */
+@media (max-width: 900px) {
+  .sg-row {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* In a row, `flex-basis: 0` is what makes the columns share the width — it is
+     the whole accordion. In a column it instead asks each card to share a height
+     that does not exist yet, and every card collapses to its own 1px borders.
+     So on a stack the basis goes back to auto and each card takes its content
+     height. */
+  .sg-item {
+    flex: 1 1 auto;
+  }
+}
+
+/* ── the tab: always visible, always a target ─────────────────────────────── */
+.sg-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1.05rem 1.1rem;
+  border: 0;
+  border-bottom: 1px solid rgb(250 249 247 / 0.1);
+  border-radius: 0;
+  background: transparent;
+  color: rgb(250 249 247 / 0.72);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 220ms var(--ease-brand),
+    background-color 220ms var(--ease-brand),
+    border-radius 320ms var(--ease-brand);
+}
+
+/* The notch, done honestly: a paper-coloured wedge sliced out of the card's
+   bottom-left corner, with a green hairline on its diagonal. It is a real
+   element rather than `corner-shape`, so Safari and Firefox get the same cut.
+   It disappears on the open card and on the card whose left edge it would
+   damage — the one immediately to the right of the open card. */
+.sg-item::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  /* Paper wedge with a green hairline along its hypotenuse: the gradient runs
+     top-left → bottom-right, and the first 1.5px of it is the brand green. */
+  background: linear-gradient(135deg, rgb(11 122 85 / 0.85) 0 1.5px, #faf9f7 1.5px);
+  clip-path: polygon(0 100%, 100% 100%, 0 0);
+  opacity: 1;
+  transition: opacity 260ms var(--ease-brand);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .sg-item::after {
+    display: none;
+  }
+}
+
+.sg-item[data-open="true"]::after,
+.sg-item[data-open="true"] + .sg-item::after {
+  opacity: 0;
+}
+
+/* ── the spine: the closed card's body ──────────────────────────────────── */
+.sg-spine {
+  display: none;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.1rem 1.25rem;
+  color: rgb(250 249 247 / 0.5);
+  transition: opacity 240ms var(--ease-brand);
+}
+
+@media (min-width: 901px) {
+  .sg-spine {
+    display: flex;
+  }
+}
+
+.sg-item[data-open="true"] .sg-spine {
+  display: none;
+}
+
+.sg-spine-fact {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: rgb(250 249 247 / 0.42);
+  /* A closed column is narrow; the fact line is the one thing that must wrap
+     rather than clip. */
+  overflow-wrap: anywhere;
+}
+
+.sg-spine-n {
+  font-size: clamp(2.6rem, 3.4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: rgb(250 249 247 / 0.18);
+  font-variant-numeric: tabular-nums;
+  transition: color 260ms var(--ease-brand);
+}
+
+.sg-item:hover .sg-spine-n {
+  color: rgb(95 227 168 / 0.45);
+}
+
+.sg-spine-engagement {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(250 249 247 / 0.38);
+}
+
+.sg-tab:hover {
+  color: var(--color-paper);
+}
+
+.sg-tab:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 3px;
+}
+
+/* A narrow closed card keeps the number beside a clamped name; the open card has
+   room, so the name gets the full width and stops wrapping into the number. */
+@media (max-width: 1280px) {
+  .sg-item:not([data-open="true"]) .sg-tab {
+    padding-inline: 0.85rem;
+    gap: 0.45rem;
+  }
+}
+
+.sg-tab-n {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgb(250 249 247 / 0.45);
+  font-variant-numeric: tabular-nums;
+  transition: color 220ms var(--ease-brand);
+}
+
+.sg-tab-name {
+  font-size: clamp(0.82rem, 0.95vw, 0.95rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sg-tab-arrow {
+  margin-left: auto;
+  display: inline-flex;
+  color: rgb(250 249 247 / 0.35);
+  transition: transform 220ms var(--ease-brand), color 220ms var(--ease-brand);
+}
+
+/* The selected tab is the one this row opened with: neon label, as elsewhere. */
+.sg-item[data-open="true"] .sg-tab {
+  color: var(--color-paper);
+}
+
+.sg-item[data-open="true"] .sg-tab-name {
+  color: #5fe3a8;
+  text-shadow: 0 0 18px rgb(52 211 153 / 0.35);
+}
+
+.sg-item[data-open="true"] .sg-tab-n {
+  color: rgb(95 227 168 / 0.85);
+}
+
+.sg-item[data-open="true"] .sg-tab-arrow {
+  color: #5fe3a8;
+  transform: translate(2px, -2px);
+}
+
+/* ── the panel ────────────────────────────────────────────────────────────── */
+.sg-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  /* Closing panels must not catch the pointer while they collapse. */
+  pointer-events: none;
+  transition:
+    grid-template-rows 420ms var(--ease-brand),
+    opacity 220ms var(--ease-brand);
+}
+
+.sg-panel[data-open="true"] {
+  /* Fill the shell so the sheet sits in an even matte frame. */
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  grid-template-rows: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    grid-template-rows 460ms var(--ease-brand),
+    opacity 320ms var(--ease-brand) 60ms;
+}
+
+@media (max-width: 900px) {
+  /* A stack has no width to spend, so a collapsed panel is simply absent. The
+     open one keeps the filled-sheet layout from above, so this must not
+     reintroduce `display: grid` — that override is what once left four empty
+     slivers stacked under the row. */
+  .sg-panel {
+    display: none;
+  }
+
+  .sg-panel[data-open="true"] {
+    display: flex;
+  }
+}
+
+.sg-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+  display: grid;
+  gap: 1.15rem;
+  margin: 0.6rem;
+  padding: 1.3rem 1.3rem 1.2rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-paper);
+  /* The sheet fills the matting, so the frame is even on all four sides. */
+  flex: 1 1 auto;
+  /* The sheet sits in the ink matting: a soft interior shadow at the top. */
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+@media (min-width: 901px) {
+  .sg-panel-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    align-items: start;
+  }
+}
+
+.sg-panel-copy {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+}
+
+.sg-panel-fact {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-green);
+}
+
+.sg-panel-title {
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.sg-panel-summary {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--color-ink-2);
+  max-width: 46ch;
+}
+
+.sg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.1rem;
+}
+
+.sg-chips > li {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-paper-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-2);
+}
+
+.sg-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.sg-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-ink);
+  padding-bottom: 1px;
+  transition: color 200ms var(--ease-brand), border-color 200ms var(--ease-brand);
+}
+
+.sg-link:hover {
+  color: var(--color-green);
+  border-color: var(--color-green);
+}
+
+.sg-link:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 3px;
+}
+
+.sg-engagement {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+.sg-panel-art {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .sg-panel-art {
+    display: block;
+  }
+}
+
+/* ── the sequence bar ─────────────────────────────────────────────────────── */
+.sg-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1.15rem;
+}
+
+.sg-bar > span {
+  height: 3px;
+  width: 2.25rem;
+  border-radius: 999px;
+  background: var(--color-line);
+  transition: background-color 260ms var(--ease-brand), width 320ms var(--ease-brand);
+}
+
+/* The card under the pointer previews in paper; the selected card, in colour. */
+.sg-bar > span[data-shown="true"] {
+  width: 4.5rem;
+  background: var(--sg-seg, var(--color-green));
+  opacity: 0.45;
+}
+
+.sg-bar > span[data-on="true"] {
+  width: 4.5rem;
+  background: var(--sg-seg, var(--color-green));
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-item,
+  .sg-tab,
+  .sg-panel,
+  .sg-bar > span {
+    transition: none;
+  }
+}
+
+/* ── before hydration, and with JS off: a readable stack ──────────────────── */
+.sg[data-armed="false"] .sg-row {
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.sg[data-armed="false"] .sg-item {
+  flex: 1 1 auto;
+}
+
+.sg[data-armed="false"] .sg-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sg[data-armed="false"] .sg-tab {
+  border-bottom-left-radius: 0.75rem;
+}

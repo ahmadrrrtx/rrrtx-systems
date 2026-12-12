@@ -96,3 +96,61 @@
   letter-spacing: -0.045em;
   pointer-events: none;
 }
+
+/* ── neon (opt-in via data-neon) ─────────────────────────────────────────────
+   The canvas already carries the response; this is the light around it. A soft
+   green halo behind the whole box gives the type presence on paper without
+   turning the page into a dark poster, and it warms up while the cursor is on
+   the words — so the headline reads as lit, not as a sticker. */
+.pixel-headline[data-neon="true"] {
+  /* Sized to beat the display setting it replaced, not match it: this is the
+     page's h1, and two lines of it should feel like a statement. */
+  height: clamp(9rem, 12vw, 13rem);
+  /* Room for the halo: the canvas is clipped to its box otherwise. */
+  padding-block: 0.35rem;
+}
+
+.pixel-headline[data-neon="true"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12% -6% -6% -8%;
+  border-radius: 40% 60% 55% 45% / 60% 45% 55% 40%;
+  background: radial-gradient(
+    62% 70% at 30% 45%,
+    rgb(11 122 85 / 0.1) 0%,
+    rgb(52 211 153 / 0.06) 45%,
+    transparent 72%
+  );
+  opacity: 0.9;
+  transition: opacity 420ms var(--ease-brand), transform 620ms var(--ease-brand);
+  pointer-events: none;
+}
+
+.pixel-headline[data-neon="true"][data-pixel-hot="true"]::before {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+/* A hairline green edge under the headline, as a lit baseline. */
+.pixel-headline[data-neon="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0.1rem;
+  width: min(18rem, 42%);
+  height: 1px;
+  background: linear-gradient(90deg, rgb(11 122 85 / 0.55), transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-headline[data-neon="true"] {
+    height: auto;
+    padding-block: 0;
+  }
+
+  .pixel-headline[data-neon="true"]::after {
+    display: none;
+  }
+}

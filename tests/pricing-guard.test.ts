@@ -68,14 +68,23 @@ describe("P4 pricing lock", () => {
 
 describe("P4 systems + about structure", () => {
   const systems = readSources("src/app/systems");
+  // Round 14: the four systems are typed once in lib and imported by both the
+  // page and every detail route, so the lock has to read that source too.
+  const systemData = readFileSync(
+    path.join(__dirname, "..", "src/lib/systems-data.ts"),
+    "utf8",
+  );
   const about = readSources("src/app/about");
 
-  it("locks the systems heading, three cards, and don't-do line", () => {
+  it("locks the systems heading, four systems, and don't-do line", () => {
     const flat = systems.replace(/\s+/g, " ");
-    expect(flat).toContain("Three systems. One standard.");
-    expect(systems).toContain("Front Desk");
-    expect(systems).toContain("Commerce & Web Systems");
-    expect(systems).toContain("AI Agents & Automation");
+    // Owner change (round 14): Desk is a service, so the page promises four and
+    // the heading says four. The four names now live in one typed source.
+    expect(flat).toContain("Four systems. One standard.");
+    expect(systemData).toContain("Front Desk");
+    expect(systemData).toContain("Commerce & Web Systems");
+    expect(systemData).toContain("AI Agents & Automation");
+    expect(systemData).toContain("Full-Stack Systems");
     expect(flat).toContain(
       "Template resells · logo-only projects · ad-spend management · crypto builds.",
     );

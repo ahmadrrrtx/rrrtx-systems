@@ -1,0 +1,265 @@
+/* Diagram art for the system cards. Ink on paper, one green. No images. */
+
+.sa {
+  position: relative;
+  border: 1px solid #0c0e0c;
+  border-radius: 0.6rem;
+  background: linear-gradient(165deg, #1b201c 0%, #131713 55%, #101210 100%);
+  color: rgb(250 249 247 / 0.86);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.6rem;
+  /* The matting: a paper hairline inside the ink frame. */
+  box-shadow: inset 0 0 0 1px rgb(250 249 247 / 0.06);
+  overflow: hidden;
+}
+
+.sa b {
+  font-weight: 600;
+}
+
+.sa em {
+  font-style: normal;
+}
+
+.sa-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid rgb(95 227 168 / 0.4);
+  border-radius: 999px;
+  color: #5fe3a8;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+/* ── desk ─────────────────────────────────────────────────────────────────── */
+.sa-desk-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgb(250 249 247 / 0.55);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sa-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #5fe3a8;
+  box-shadow: 0 0 8px rgb(95 227 168 / 0.6);
+}
+
+.sa-bubble {
+  max-width: 92%;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.55rem;
+  line-height: 1.4;
+}
+
+.sa-bubble-in {
+  border: 1px solid rgb(250 249 247 / 0.16);
+  border-bottom-left-radius: 0.15rem;
+  color: rgb(250 249 247 / 0.8);
+}
+
+.sa-bubble-out {
+  margin-left: auto;
+  border-radius: 0.55rem 0.55rem 0.15rem 0.55rem;
+  background: #0b7a55;
+  color: #f4fffa;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.sa-bubble-out > span {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  /* Full-strength paper on the green: 0.7 alpha measured 3.4:1, below AA. */
+  color: #f4fffa;
+}
+
+.sa-desk-rows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.1rem;
+}
+
+.sa-desk-rows > span {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid rgb(250 249 247 / 0.1);
+  border-radius: 0.35rem;
+}
+
+.sa-desk-rows i {
+  font-style: normal;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(250 249 247 / 0.5);
+}
+
+.sa-desk-rows b {
+  font-size: 13px;
+  color: #faf9f7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── storefront ───────────────────────────────────────────────────────────── */
+.sa-shop-top,
+.sa-shop-foot,
+.sa-pl-top,
+.sa-pl-foot,
+.sa-flow-note,
+.sa-flow-log {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(250 249 247 / 0.55);
+}
+
+.sa-shop-top b span {
+  color: rgb(250 249 247 / 0.4);
+}
+
+.sa-shop-top em {
+  color: #5fe3a8;
+}
+
+.sa-shop-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem;
+  border-radius: 0.4rem;
+  background: rgb(250 249 247 / 0.96);
+  color: #101210;
+}
+
+.sa-shop-hero > div {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.sa-shop-hero i {
+  font-style: normal;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: #0b7a55;
+}
+
+.sa-shop-hero strong {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sa-shop-hero em {
+  font-size: 9px;
+  color: #4a4d48;
+}
+
+.sa-swatch {
+  width: 30px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 0.25rem;
+  border: 1px solid #101210;
+  background:
+    linear-gradient(180deg, transparent 0 55%, #0b7a55 55% 70%, transparent 70%),
+    #f2f1ed;
+}
+
+.sa-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.sa-shop-grid > span {
+  height: 26px;
+  border-radius: 0.25rem;
+  border: 1px solid rgb(250 249 247 / 0.12);
+  background: rgb(250 249 247 / 0.06);
+}
+
+/* ── agent ────────────────────────────────────────────────────────────────── */
+.sa-flow {
+  gap: 0.45rem;
+}
+
+.sa-node {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid rgb(250 249 247 / 0.14);
+  border-radius: 0.3rem;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgb(250 249 247 / 0.7);
+}
+
+.sa-node > span {
+  font-size: 8.5px;
+  color: rgb(250 249 247 / 0.4);
+}
+
+.sa-node[data-on="true"] {
+  border-color: rgb(95 227 168 / 0.55);
+  background: rgb(11 122 85 / 0.22);
+  color: #c9ffe4;
+}
+
+.sa-flow-note {
+  margin-top: 0.1rem;
+}
+
+.sa-flow-log {
+  padding-top: 0.35rem;
+  border-top: 1px solid rgb(250 249 247 / 0.1);
+  color: rgb(250 249 247 / 0.45);
+}
+
+/* ── platform ─────────────────────────────────────────────────────────────── */
+.sa-pl-top span {
+  color: #5fe3a8;
+}
+
+.sa-pl-tree {
+  display: grid;
+  gap: 0.22rem;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid rgb(250 249 247 / 0.1);
+  border-radius: 0.35rem;
+  background: rgb(250 249 247 / 0.04);
+}
+
+.sa-pl-tree > span {
+  font-size: 10px;
+  color: rgb(250 249 247 / 0.7);
+}
+
+.sa-pl-tree > span[data-depth="1"] {
+  padding-left: 0.9rem;
+  color: rgb(250 249 247 / 0.45);
+}
+
+.sa-pl-tree > span[data-depth="1"]::before {
+  content: "└ ";
+  color: rgb(250 249 247 / 0.25);
+}

@@ -6,6 +6,10 @@ import { Card } from "@/components/site/card";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { Reveal } from "@/components/site/reveal";
+import { SystemsGallery } from "@/components/systems/systems-gallery";
+import { SystemsReel } from "@/components/systems/systems-reel";
+import { PixelHeadline } from "@/components/home/pixel-headline";
+import { SYSTEMS } from "@/lib/systems-data";
 import { SectionHeading } from "@/components/site/section-heading";
 import { JsonLd } from "@/components/JsonLd";
 import { PROCESS_STAGES } from "@/lib/process-stages";
@@ -15,70 +19,18 @@ import { createMetadata } from "@/lib/seo";
 export const metadata = createMetadata({
   title: "Systems",
   description:
-    "Three ways we help: sell online with a custom website or store, automate repetitive work with AI and integrations, or improve the site you already have.",
+    "Four systems, one standard: an AI front desk, commerce and web systems, AI agents and automation, and full-stack dashboards built around your business.",
   path: "/systems",
 });
 
 /**
- * /systems (plan §b route3, P4): "Three systems. One standard." — the three
- * system cards (Front Desk → desk subdomain, Commerce & Web Systems, AI
- * Agents & Automation), the process strip folding /process, the FAQ folding
- * /faq, and the locked don't-do line. Typed/static only — no DB.
+ * /systems (plan §b route3, P4): "Four systems. One standard." — the four
+ * systems as one expanding row (Front Desk, Commerce & Web Systems, AI Agents &
+ * Automation, Full-Stack Systems), each linking to its own detail page, the
+ * process strip folding /process, the FAQ folding /faq, and the locked don't-do
+ * line. Typed/static only — no DB. Prices are deliberately absent: engagements
+ * are quoted per scope.
  */
-const SYSTEMS = [
-  {
-    number: "01",
-    name: "Front Desk",
-    fact: "desk.rrrtx-systems.com",
-    description: "",
-    includes: [] as string[],
-    price: "Pricing on the Desk site",
-    priceHref: "https://desk.rrrtx-systems.com",
-    proof: null as { href: string; label: string } | null,
-    cta: { href: "https://desk.rrrtx-systems.com", label: "Visit desk.rrrtx-systems.com" },
-  },
-  {
-    number: "02",
-    name: "Commerce & Web Systems",
-    fact: "Custom ecommerce platforms",
-    description:
-      "Built-from-scratch online stores with real cart logic, payment flows, inventory management, and conversion architecture.",
-    includes: [
-      "Custom frontend & backend",
-      "Database schema & API design",
-      "Payment & integration setup",
-      "QA, testing & launch support",
-    ],
-    price: "From $2,500",
-    priceHref: "/pricing",
-    proof: {
-      href: "/work/janjua-sports-ecommerce",
-      label: "Janjua Sports case study",
-    },
-    cta: { href: "/contact", label: "Discuss Your Project" },
-  },
-  {
-    number: "03",
-    name: "AI Agents & Automation",
-    fact: "Python · Make.com · n8n",
-    description:
-      "AI systems that monitor, classify, summarize, and act on real business data — with guardrails, monitoring, and infrastructure you control.",
-    includes: [
-      "AI agent or automation logic",
-      "Make.com, n8n, webhooks, and API integrations engineered as one monitored pipeline",
-      "Retries, alerts, and documentation",
-      "Monitoring & alerting",
-    ],
-    price: "From $2,500",
-    priceHref: "/pricing",
-    proof: {
-      href: "/work/make-automation-agent",
-      label: "Make.com Automation Agent case study",
-    },
-    cta: { href: "/contact", label: "Discuss Your Project" },
-  },
-] as const;
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -95,106 +47,59 @@ export default function SystemsPage() {
       <JsonLd id="schema-systems-faq" data={FAQ_SCHEMA} />
       <SiteHeaderDock />
       <main id="main">
-        <section className="border-b border-line pt-32 pb-24">
+        <section className="border-b border-line pt-32 pb-20">
           <Container>
-            <Reveal>
-              <Kicker>Systems</Kicker>
-              <h1 className="mt-4 max-w-[16ch] text-display font-extrabold tracking-[-0.04em]">
-                Three systems. One standard.
-              </h1>
-              <p className="mt-5 max-w-[64ch] text-lead text-ink-2">
-                Sell online with a custom website or store, automate repetitive
-                work with AI and integrations, or improve the site you already
-                have. Each engagement is scoped to your actual problem — no
-                package padding.
-              </p>
-            </Reveal>
+            {/* items-start, not items-end: a global .reveal rule sets
+                align-items, and the reel is deliberately taller than the copy —
+                the pair should hang from the kicker, not climb to meet it. */}
+            <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]">
+              <Reveal>
+                <Kicker>Systems</Kicker>
+                {/* The headline is drawn as neon pixels that part under the
+                    cursor — the same object as the home page chapter, sized and
+                    coloured for a page title. The real h1 stays in the DOM for
+                    search, readers and no-JS. */}
+                <div className="mt-4">
+                  <PixelHeadline
+                    as="h1"
+                    neon
+                    lines={["Four systems.", "One standard."]}
+                    label="Four systems. One standard."
+                  />
+                </div>
+                <p className="mt-5 max-w-[64ch] text-lead text-ink-2">
+                  Sell online with a custom website or store, automate repetitive
+                  work with AI and integrations, or improve the site you already
+                  have. Each engagement is scoped to your actual problem — no
+                  package padding.
+                </p>
+              </Reveal>
+
+              {/* The space beside the headline, put to work: a small reel of the
+                  four systems, drawn from the same diagrams as the cards. */}
+              <Reveal delay={0.08} className="w-full">
+                <SystemsReel systems={SYSTEMS} />
+              </Reveal>
+            </div>
           </Container>
         </section>
 
-        <section id="systems" aria-label="The three systems" className="border-b border-line py-24">
+        <section id="systems" aria-label="The four systems" className="border-b border-line py-24">
           <Container>
-            <div className="grid gap-6 lg:grid-cols-3">
-              {SYSTEMS.map((system, index) => (
-                <Reveal key={system.name} delay={index * 0.08}>
-                  <Card className="flex h-full flex-col p-8">
-                    <span className="font-mono text-label text-ink-2">
-                      {system.number}
-                    </span>
-                    <h2 className="mt-3 text-h3 font-bold tracking-tight">
-                      {system.name}
-                    </h2>
-                    <p className="mt-1 font-mono text-small text-green">
-                      {system.fact}
-                    </p>
-                    {system.description ? (
-                      <p className="mt-4 text-body text-ink-2">
-                        {system.description}
-                      </p>
-                    ) : null}
-                    {system.includes.length > 0 ? (
-                      <div className="mt-6">
-                        <p className="font-mono text-label uppercase tracking-[0.08em] text-ink-2">
-                          Includes
-                        </p>
-                        <ul className="mt-3 flex flex-col gap-2">
-                          {system.includes.map((item) => (
-                            <li
-                              key={item}
-                              className="flex items-start gap-2 text-small text-ink"
-                            >
-                              <span aria-hidden="true" className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-green" />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
-                    <p className="mt-6 font-mono text-small text-ink-2">
-                      {system.priceHref.startsWith("http") ? (
-                        <a
-                          href={system.priceHref}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="border-b border-line hover:border-green hover:text-green"
-                        >
-                          {system.price}
-                        </a>
-                      ) : (
-                        <Link
-                          href={system.priceHref}
-                          className="border-b border-line hover:border-green hover:text-green"
-                        >
-                          {system.price}
-                        </Link>
-                      )}
-                    </p>
-                    {system.proof ? (
-                      <p className="mt-3 text-small text-ink-2">
-                        <span className="font-mono text-label uppercase tracking-[0.08em] text-ink-2">
-                          Proof —{" "}
-                        </span>
-                        <Link
-                          href={system.proof.href}
-                          className="border-b border-line text-ink hover:border-green hover:text-green"
-                        >
-                          {system.proof.label}
-                        </Link>
-                      </p>
-                    ) : null}
-                    <div className="mt-auto pt-8">
-                      <Button
-                        href={system.cta.href}
-                        variant={index === 0 ? "primary" : "ghost"}
-                        className="w-full sm:w-auto"
-                      >
-                        {system.cta.label}
-                      </Button>
-                    </div>
-                  </Card>
-                </Reveal>
-              ))}
-            </div>
+            <Reveal>
+              <div className="mb-9 flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+                <p className="max-w-[52ch] text-body text-ink-2">
+                  Point at a system to open it. Each one is scoped to your actual
+                  problem — no package padding, no price list to pad.
+                </p>
+                <p className="font-mono text-label uppercase tracking-[0.08em] text-ink-2">
+                  Quoted per scope
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={0.06}>
+              <SystemsGallery systems={SYSTEMS} />
+            </Reveal>
           </Container>
         </section>
 

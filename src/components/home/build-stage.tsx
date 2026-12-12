@@ -101,11 +101,11 @@ const TABS: BuildTab[] = [
     note: "Next.js, Turso and real integrations, built around your logic and handed over with the source. No rented page builder in the middle.",
     eyebrow: "PLATFORM / OWNED END-TO-END",
     chips: ["Next.js + Turso", "real integrations", "source owned"],
-    href: "/systems",
+    href: "/systems/full-stack",
     action: "See how a build runs",
     cards: [
       {
-        href: "/systems",
+        href: "/systems/full-stack",
         window: "rrrtx/systems",
         caption: "Custom Systems · scoped build",
         stamp: "OWNED",

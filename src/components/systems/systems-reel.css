@@ -1,0 +1,207 @@
+/* The small reel beside the /systems headline. Same ink/paper language as the
+   gallery: an ink frame with a paper wash, one green, mono facts. */
+
+.sreel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid #0c0e0c;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #171b18 0%, #101210 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(250 249 247 / 0.08),
+    0 2px 3px rgb(16 18 16 / 0.06);
+  /* The reel is decorative weight next to the headline; cap its width so it
+     never competes with the type. */
+  max-width: 26rem;
+  margin-left: auto;
+}
+
+.sreel-head,
+.sreel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sreel-kicker,
+.sreel-count,
+.sreel-n,
+.sreel-fact {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sreel-kicker {
+  color: rgb(250 249 247 / 0.5);
+}
+
+.sreel-count {
+  color: #5fe3a8;
+  font-variant-numeric: tabular-nums;
+}
+
+.sreel-count > span {
+  color: rgb(250 249 247 / 0.35);
+}
+
+/* ── the stage: one visible slide, the rest stacked behind it ─────────────── */
+.sreel-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.sreel-slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.55rem;
+  opacity: 0;
+  /* The stack: slides sit slightly behind and to the left of the one in front,
+     so the reel reads as a deck rather than a single swap. */
+  transform: translateX(-6%) scale(0.96);
+  transition:
+    opacity 520ms var(--ease-brand),
+    transform 620ms var(--ease-brand);
+  pointer-events: none;
+}
+
+.sreel-slide[data-on="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.sreel-art {
+  min-height: 0;
+  display: flex;
+}
+
+.sreel-art > .sa {
+  flex: 1 1 auto;
+  align-content: start;
+}
+
+.sreel-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0.15rem 0.55rem;
+  padding: 0 0.15rem;
+}
+
+.sreel-n {
+  color: #5fe3a8;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.sreel-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-paper);
+  text-decoration: none;
+  transition: color 200ms var(--ease-brand);
+}
+
+.sreel-name:hover {
+  color: #5fe3a8;
+}
+
+.sreel-name:focus-visible {
+  outline: 2px solid var(--color-green-dark);
+  outline-offset: 3px;
+}
+
+.sreel-fact {
+  color: rgb(250 249 247 / 0.45);
+}
+
+/* ── foot: dots + open link ──────────────────────────────────────────────── */
+.sreel-dots {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.sreel-dot {
+  width: 1.35rem;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(250 249 247 / 0.18);
+  cursor: pointer;
+  transition: background-color 240ms var(--ease-brand), width 300ms var(--ease-brand);
+}
+
+.sreel-dot[data-on="true"] {
+  width: 2.6rem;
+  background: #5fe3a8;
+}
+
+.sreel-dot:focus-visible {
+  outline: 2px solid var(--color-green-dark);
+  outline-offset: 3px;
+}
+
+.sreel-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(250 249 247 / 0.72);
+  text-decoration: none;
+  border-bottom: 1px solid rgb(250 249 247 / 0.28);
+  padding-bottom: 1px;
+  transition: color 200ms var(--ease-brand), border-color 200ms var(--ease-brand);
+}
+
+.sreel-open:hover {
+  color: #5fe3a8;
+  border-color: #5fe3a8;
+}
+
+.sreel-open:focus-visible {
+  outline: 2px solid var(--color-green-dark);
+  outline-offset: 3px;
+}
+
+/* Held open by a pointer or by focus: no slide may move under a hand. */
+.sreel[data-held="true"] .sreel-dot {
+  background: rgb(250 249 247 / 0.3);
+}
+
+.sreel[data-held="true"] .sreel-dot[data-on="true"] {
+  background: #5fe3a8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sreel-slide {
+    transition: none;
+  }
+}
+
+/* Below the two-column breakpoint the reel goes under the headline, full width,
+   where it is the first thing the section shows on a phone. */
+@media (max-width: 1023px) {
+  .sreel {
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .sreel-stage {
+    aspect-ratio: 5 / 3;
+  }
+}

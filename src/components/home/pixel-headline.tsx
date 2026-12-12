@@ -11,6 +11,13 @@ type Props = {
   lines: string[];
   /** Rendered for search engines, screen readers and no-JS. */
   label?: string;
+  /**
+   * Heading level for the accessible text. The home page uses h2 under its
+   * section kicker; a page whose headline IS the h1 passes 1.
+   */
+  as?: "h1" | "h2";
+  /** Adds the neon rim + halo treatment (used on /systems). */
+  neon?: boolean;
 };
 
 /**
@@ -27,10 +34,11 @@ type Props = {
  * (`aria-label` + visually hidden text), the canvas is decorative, and the dot
  * grid is rejected in favour of plain text under reduced motion.
  */
-export function PixelHeadline({ lines, label }: Props) {
+export function PixelHeadline({ lines, label, as = "h2", neon = false }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const text = label ?? lines.join(" ");
+  const Heading = as;
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -42,6 +50,17 @@ export function PixelHeadline({ lines, label }: Props) {
 
     // Reduced motion: leave the server-rendered text in place, untouched.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    /* Neon mode paints a green halo under every resting dot, then relights that
+       halo as the cursor reaches it — so the glow is a wave the pointer drags
+       across the words, not a static shadow. */
+    const neon = wrap.dataset.neon === "true";
+
+    /* The halo radiates outward from each dot, so the type has to be inset from
+       the canvas edge or the glyphs on the top and left edges get their glow
+       clipped — which is exactly what made the first pass look like it had been
+       cropped. */
+    const BLEED = neon ? 12 : 0;
 
     const probe = wrap.querySelector<HTMLElement>("[data-pixel-probe]");
     const family = probe ? getComputedStyle(probe).fontFamily : "sans-serif";
@@ -72,11 +91,13 @@ export function PixelHeadline({ lines, label }: Props) {
       // The width term is what actually drives the size — a wider box now
       // means bigger glyphs, which is what makes the dots read as letterforms
       // instead of texture.
-      let size = height / lines.length / 1.12;
+      const fitW = Math.max(1, width - BLEED * 2);
+      const fitH = Math.max(1, height - BLEED * 2);
+      let size = fitH / lines.length / 1.12;
       octx.font = `800 ${size}px ${family}`;
       const widest = Math.max(...lines.map((line) => octx.measureText(line).width || 1));
-      size *= (width * 1.0) / widest;
-      size = Math.min(size, (height / lines.length) * 1.2);
+      size *= (fitW * 1.0) / widest;
+      size = Math.min(size, (fitH / lines.length) * 1.2);
       octx.font = `800 ${size}px ${family}`;
       octx.textAlign = "left";
       octx.textBaseline = "alphabetic";
@@ -85,7 +106,7 @@ export function PixelHeadline({ lines, label }: Props) {
       const leading = size * 1.0;
       const startY = (height - leading * lines.length) / 2 + size * 0.76;
       lines.forEach((line, index) => {
-        octx.fillText(line, 0, startY + index * leading);
+        octx.fillText(line, BLEED, startY + index * leading);
       });
 
       const pixels = octx.getImageData(0, 0, width, height).data;
@@ -209,6 +230,17 @@ export function PixelHeadline({ lines, label }: Props) {
         paths[tier].moveTo(dot.x + radius, dot.y);
         paths[tier].arc(dot.x, dot.y, radius, 0, Math.PI * 2);
         paths[tier].closePath();
+      }
+      if (neon) {
+        // The halo: the same dots, wider, very soft, in brand green — a shadow
+        // that reads as light about to happen.
+        ictx.globalAlpha = 0.5;
+        ictx.fillStyle = "#0b7a55";
+        ictx.shadowColor = "rgb(52 211 153 / 0.95)";
+        ictx.shadowBlur = spacing * 4.4;
+        for (let i = 0; i < TIERS; i += 1) ictx.fill(paths[i]);
+        ictx.shadowBlur = 0;
+        ictx.globalAlpha = 1;
       }
       for (let i = 0; i < TIERS; i += 1) {
         ictx.fillStyle = `rgb(14 16 14 / ${(0.9 + (i / (TIERS - 1)) * 0.1).toFixed(3)})`;
@@ -339,11 +371,16 @@ export function PixelHeadline({ lines, label }: Props) {
           // Rest: ink. Displaced: brand green, brightest at the cursor's core.
           // 14/16/14 (ink) → 11/122/85 (green) → 52/211/153 (green-dark).
           const t = b / (HOT - 1);
+          if (neon) {
+            ctx.shadowColor = "rgb(52 211 153 / 1)";
+            ctx.shadowBlur = 10 + t * 16;
+          }
           ctx.fillStyle = `rgb(${Math.round(14 + t * 38)} ${Math.round(16 + t * 195)} ${Math.round(14 + t * 139)})`;
           const size = spacing * (0.86 + t * 0.24);
           for (let j = 0; j < bin.length; j += 2) {
             ctx.fillRect(bin[j] - size / 2, bin[j + 1] - size / 2, size, size);
           }
+          if (neon) ctx.shadowBlur = 0;
           bin.length = 0;
         }
         if (wrap.dataset.pixelHot !== "true") wrap.dataset.pixelHot = "true";
@@ -380,14 +417,20 @@ export function PixelHeadline({ lines, label }: Props) {
   }, [lines]);
 
   return (
-    <div ref={wrapRef} className="pixel-headline" data-pixel="idle">
+    <div
+      ref={wrapRef}
+      className="pixel-headline"
+      data-pixel="idle"
+      data-neon={neon ? "true" : "false"}
+      data-label={text}
+    >
       {/* The real heading. It is visually hidden, and its text is what the
           accessibility tree and any no-JS reader gets. */}
-      <h2 className="pixel-headline-text">
+      <Heading className="pixel-headline-text">
         {lines.map((line, index) => (
           <span key={index}>{line}</span>
         ))}
-      </h2>
+      </Heading>
       {/* Decorative canvas, painted from that same text. */}
       <canvas ref={canvasRef} className="pixel-headline-canvas" aria-hidden="true" />
       <span className="pixel-headline-probe" data-pixel-probe aria-hidden="true">

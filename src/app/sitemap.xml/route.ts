@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPublicPosts } from "@/lib/queries";
 import { getWorkSlugs } from "@/lib/work";
+import { getSystemSlugs } from "@/lib/systems-data";
 import { SITE_URL } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
@@ -66,11 +67,16 @@ export async function GET() {
   }));
 
   const [workSlugs, posts] = await Promise.all([getWorkSlugs(), getPublicPosts()]);
+  const systemSlugs = getSystemSlugs();
 
   const entries = [
     ...staticPages,
     ...workSlugs.map((slug) => ({
       url: `${baseUrl}/work/${slug}`,
+      lastmod: STATIC_LAST_MODIFIED,
+    })),
+    ...systemSlugs.map((slug) => ({
+      url: `${baseUrl}/systems/${slug}`,
       lastmod: STATIC_LAST_MODIFIED,
     })),
     ...posts.map((post) => ({

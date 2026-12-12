@@ -1,6 +1,7 @@
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { BuildTabs, type BuildTab } from "./build-tabs";
+import { PixelHeadline } from "./pixel-headline";
 import "./build-tabs.css";
 
 /**
@@ -127,9 +128,9 @@ export function BuildStage() {
       <Container>
         <div className="build-intro">
           <Kicker>01 — WHAT WE BUILD</Kicker>
-          <h2 className="build-heading">
-            Built, not just promised<span>.</span>
-          </h2>
+          {/* The headline is drawn as pixels that swell and turn green under
+              the cursor; the real text stays in the DOM for search and readers. */}
+          <PixelHeadline lines={["Built, not just", "promised."]} label="Built, not just promised." />
           <p className="build-lede">
             Four disciplines. Real systems built to do the work.
           </p>

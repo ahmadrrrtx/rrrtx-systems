@@ -86,12 +86,17 @@ test("desktop motion: CSS entrance lines land and the capabilities panel rotates
     "true",
   );
 
-  // Its counter starts at 01 / 04 and advances on its own clock.
+  // Its counter starts at 01 / 04 and advances on its own clock — but only
+  // while the chapter is on screen (that is the point of the sticky card).
   const build = page.locator('section[aria-label="What we build"]');
   const counter = build.locator(".bt-counter");
   // Hydration is what starts the clock; wait for it rather than assuming.
   await expect(build.locator(".build-panel")).toHaveAttribute("data-build-ready", "true", {
     timeout: 20_000,
+  });
+  await page.evaluate(() => {
+    const el = document.querySelector('section[aria-label="What we build"]')!;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 20, behavior: "instant" });
   });
   // The clock may already have advanced while earlier assertions ran, so the
   // contract is "it moves by itself", not "it is still on the first card".

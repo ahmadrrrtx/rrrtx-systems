@@ -29,10 +29,18 @@ export type BuildTab = {
   action: string;
 };
 
-const PASS_MS = 6000;
+const PASS_MS = 6500;
+/** How long the chapter must be settled before the pass starts. */
+const SETTLE_MS = 900;
 
 /**
  * "What we build" — a tabbed panel with a deck of case cards.
+ *
+ * Scroll contract: this chapter owns exactly one automatic behaviour — the tab
+ * clock. Nothing here listens to scroll, animates on scroll, or intercepts it.
+ * The card holds with plain CSS sticky (see build-tabs.css) and the page keeps
+ * its normal scroll speed throughout. Tests assert the page still scrolls
+ * freely through this section.
  *
  * The five panels are server-rendered in full, so the section is readable,
  * linkable and printable before any JavaScript runs. CSS-only, the first tab is
@@ -64,6 +72,7 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
   const activeRef = useRef(0);
   const progressRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   // Hydration: the tablist semantics and the "settle" animation are enhancement
   // only, so they are enabled a frame after mount to avoid a flash of unstyled
@@ -124,10 +133,97 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
     }, PASS_MS);
   }, [clearClock, select, stopAuto, tabs.length]);
 
+  /**
+   * Sticky is opt-in and measured.
+   *
+   * A sticky card pins by its top edge, so if the card is taller than the
+   * viewport its bottom — the deck and its link — stays permanently below the
+   * fold. Measure instead of assuming: only cards that fit get sticky, and
+   * everything else (phones, short laptops, enlarged text) stays in flow where
+   * the whole chapter can be scrolled. Re-measured on resize and on text zoom.
+   */
   useEffect(() => {
-    if (!ready || takenOver.current) return;
-    startClock();
-    return clearClock;
+    const section = panelRef.current?.closest<HTMLElement>(".capabilities-section");
+    if (!section) return;
+
+    const measure = () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        section.dataset.capSticky = "off";
+        return;
+      }
+      // Measure the CONTENT, not the section box: once sticky is on, the box is
+      // forced to 100svh, so measuring the box would flip this guard on and off
+      // forever. Content height is invariant to the sticky state.
+      const container = section.firstElementChild as HTMLElement | null;
+      const style = getComputedStyle(section);
+      const content =
+        (container?.getBoundingClientRect().height ?? 0) +
+        parseFloat(style.paddingTop || "0") +
+        parseFloat(style.paddingBottom || "0");
+      // A little headroom for the browser chrome that svh accounts for.
+      // Fit under the dock: a card that needs the header's height too is a card
+      // whose kicker would sit behind the nav.
+      const header = document.querySelector<HTMLElement>("[data-site-header]");
+      const headerH = header?.offsetHeight ?? 0;
+      const fits = content > 0 && content <= window.innerHeight - headerH - 8;
+      section.dataset.capSticky = fits ? "on" : "off";
+      // The span wrapper sizes itself from this, so it never reserves more space
+      // than the card needs. The flag is written last and only when it changes,
+      // so the ResizeObserver below cannot loop on its own writes.
+      const span = section.parentElement;
+      if (span) {
+        span.style.setProperty("--cap-card-h", `${Math.round(content)}px`);
+        const next = fits ? "hold" : "inline";
+        if (span.dataset.capSpan !== next) span.dataset.capSpan = next;
+      }
+    };
+
+    measure();
+    window.addEventListener("resize", measure, { passive: true });
+    // Enlarged text changes the height without a resize event.
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(section);
+    return () => {
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
+  }, []);
+
+  /**
+   * The clock runs only while the chapter is actually on screen and settled.
+   * Because the chapter is sticky, that is also what makes "stop here and it
+   * plays itself" true: arrive, and the tabs walk; scroll away, and they hold
+   * where they are without spending the reader's takeover flag.
+   */
+  useEffect(() => {
+    if (!ready) return;
+    const root = panelRef.current;
+    if (!root) return;
+
+    let settle = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.55;
+        if (visible && !takenOver.current) {
+          window.clearTimeout(settle);
+          settle = window.setTimeout(() => startClock(), SETTLE_MS);
+        } else {
+          window.clearTimeout(settle);
+          if (!takenOver.current) {
+            clearClock();
+            setAuto(false);
+          }
+        }
+      },
+      { threshold: [0, 0.55] },
+    );
+    observer.observe(root);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(settle);
+      clearClock();
+    };
   }, [ready, startClock, clearClock]);
 
   /** The play control re-arms the pass from the current tab. */
@@ -164,6 +260,7 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
 
   return (
     <div
+      ref={panelRef}
       className="build-panel"
       data-build-ready={ready ? "true" : "false"}
       data-build-auto={auto ? "true" : "false"}

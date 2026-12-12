@@ -28,7 +28,8 @@ describe("P3 decision cards and scroll system", () => {
     // expressed as a vertical padding on its own stylesheet.
     expect(css).toContain("padding-block: 120px");
     const build = read("src/components/home/build-tabs.css");
-    expect(build).toMatch(/\.capabilities-section\s*\{[^}]*padding:\s*4\.5rem 0 5rem/);
+    // The chapter keeps a tall card rhythm (round 10: sticky card + tab panel).
+    expect(build).toMatch(/\.capabilities-section\s*\{[^}]*padding:\s*2\.25rem 0 2\.5rem/);
     expect(css).toContain(".door-card:focus-within");
     expect(css).toContain(".door-card-link::before { position: absolute; inset: 0;");
     expect(css).toContain(".door-card:hover .door-art");

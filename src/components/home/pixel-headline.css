@@ -1,0 +1,97 @@
+/* "Built, not just promised." — a headline made of pixels.
+   At rest the canvas paints a near-solid ink headline. Under the cursor the
+   dots swell and turn brand green; they never move, so the line never reflows.
+   Under reduced motion, or before the first frame, the plain text shows. */
+
+.pixel-headline {
+  position: relative;
+  width: 100%;
+  /* The box the type is fitted into. Two lines at this ratio matches the old
+     two-line display setting. */
+  height: clamp(6rem, 9.5vw, 8.75rem);
+}
+
+/* The accessible heading: present for search and screen readers, not painted.
+   Clipped, not display:none, so it is still announced. */
+.pixel-headline-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  font-size: clamp(2.6rem, 6vw, 4.25rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.pixel-headline-text > span {
+  display: block;
+}
+
+.pixel-headline-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The cursor only reacts where the headline is. */
+  cursor: default;
+}
+
+/* Before the canvas has painted, and whenever it cannot paint, the text shows. */
+.pixel-headline[data-pixel="idle"] .pixel-headline-canvas {
+  opacity: 0;
+}
+
+.pixel-headline[data-pixel="ready"] .pixel-headline-canvas {
+  opacity: 1;
+  transition: opacity 240ms var(--ease-brand);
+}
+
+/* Fallback type: visible only when the canvas is not driving. */
+.pixel-headline[data-pixel="idle"] .pixel-headline-text {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+/* Reduced motion: keep the honest text, never the dot grid. */
+@media (prefers-reduced-motion: reduce) {
+  .pixel-headline {
+    height: auto;
+  }
+
+  .pixel-headline-canvas {
+    display: none;
+  }
+
+  .pixel-headline-text {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
+/* The measuring probe: same family/weight/tracking as the canvas setting, but
+   invisible. It exists so the canvas can read the resolved font stack. */
+.pixel-headline-probe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  pointer-events: none;
+}

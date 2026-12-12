@@ -72,7 +72,7 @@ export default async function HomePage() {
       <main id="main">
         <div className="home-opening">
           <HomeHero />
-          <div className="capabilities-handoff" data-capabilities-handoff>
+          <div className="capabilities-handoff" data-capabilities-handoff data-capabilities-span>
             <BuildStage />
           </div>
           <TwoDoors />

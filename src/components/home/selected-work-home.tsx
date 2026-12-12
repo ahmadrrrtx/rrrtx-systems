@@ -15,14 +15,22 @@ import type { HomeWorkItem } from "./work-items";
  */
 export function HomeSelectedWork({ items }: { items: HomeWorkItem[] }) {
   return (
-    <section id="work" aria-label="Selected work" className="relative border-b border-line">
+    <section
+      id="work"
+      aria-label="Selected work"
+      /* Round 12: the whole chapter is a matte ink field — heading, deck and
+         rail on the same ink, so it reads as one dark section rather than a
+         dark panel dropped on paper. */
+      className="on-ink relative border-b border-line py-16"
+    >
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <Kicker className="mb-3">03 — SELECTED WORK</Kicker>
+            {/* green-soft on ink: the brand green fails AA on a dark surface. */}
+            <Kicker className="mb-3 text-green-soft">03 — SELECTED WORK</Kicker>
             <SectionHeading>Selected work</SectionHeading>
           </div>
-          <p className="max-w-[34ch] text-small text-ink-2">
+          <p className="max-w-[34ch] text-small text-paper/70">
             Four builds, one standard: real systems, shipped and measured.
           </p>
         </div>
@@ -30,10 +38,9 @@ export function HomeSelectedWork({ items }: { items: HomeWorkItem[] }) {
 
       <Container>
         <WorkShelf count={items.length}>
+          {/* WorkShelf owns the <li> — one list item per card, never nested. */}
           {items.map((item) => (
-            <li key={item.slug}>
-              <WorkCard item={item} />
-            </li>
+            <WorkCard key={item.slug} item={item} />
           ))}
         </WorkShelf>
       </Container>

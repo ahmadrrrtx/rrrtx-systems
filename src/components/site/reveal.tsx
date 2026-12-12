@@ -28,13 +28,18 @@ export function Reveal({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          // `threshold: 0.1` is a trap for tall elements: a panel taller than
+          // the viewport can never expose 10% of itself, so it would stay
+          // `reveal-pending` (and any one-shot animation hanging off
+          // `reveal-in` would never arm). A zero threshold with an inset root
+          // margin means "the top of it has entered the page's lower eighth".
           if (entry.isIntersecting) {
             el.classList.add("reveal-in");
             observer.disconnect();
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
     );
     observer.observe(el);
     return () => observer.disconnect();

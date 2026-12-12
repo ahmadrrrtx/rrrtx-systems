@@ -12,44 +12,53 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * Selected work — a 3D parallax shelf.
+ * Selected work — a 3D parallax reel, on a matte ink stage.
  *
- * Reference: the hemisphere carousel on FreeFrontend (glass cards projected
- * along an arc, multi-depth parallax, mouse-guided tilt, inertia drag, keyboard
+ * Reference: the hemisphere carousel on FreeFrontend (cards projected along an
+ * arc, multi-depth parallax, mouse-guided tilt, inertia drag, keyboard
  * navigation). Re-expressed in house language: paper cards with an ink, matted
- * print well instead of glass — no blur, no glow, no glassmorphism.
+ * print well instead of glass — no blur on the cards, no glassmorphism.
  *
- * How it works
- * - Each card is placed by its signed distance `d` from the active index:
+ * The reel (round 12)
+ * - The index is a *reel cursor*, not a slide number: it wraps, so the deck can
+ *   run forever in either direction. `index` is normalised into `0..count-1`;
+ *   `turn` counts whole revolutions so the projection can keep walking one way
+ *   instead of snapping back through the middle.
+ * - Whatever sits beyond the ends is rendered by cloning the first/last cards
+ *   into the arc, so there is never a gap on the incoming side.
+ * - Slot positions are always computed as `slot − turn·count − index`, so the
+ *   arc, the depth falloff, the inert flags and the arrows all follow one
+ *   number. Arrows are therefore *never disabled* — the reel has no ends.
+ *
+ * Shape
+ * - Each card is placed by its signed distance `d` from the presented slot:
  *   translateX(d · gap), translateZ(−|d| · depth), rotateY(d · −18°),
- *   scale(1 − |d| · 0.06), with brightness/opacity falling off. That is the
- *   hemisphere: neighbours swing back along an arc and dim with depth.
- * - Inside each card the print sits on a layer that moves *against* the tilt,
- *   so the image shifts at a different rate than its frame — the parallax.
- * - Pointer position over the shelf maps to a small rotateX/rotateY (clamped),
+ *   scale(1 − |d| · 0.06), opacity falling off with depth. Neighbours swing
+ *   back along the arc, as before.
+ * - Inside each card the print sits on a layer that moves against the tilt, so
+ *   the image shifts at a different rate than its frame — the parallax.
+ * - Pointer position over the stage maps to a small rotateX/rotateY (clamped),
  *   which eases back to level when the pointer leaves.
- * - Dragging walks the index with inertia: a flick coasts and snaps.
+ * - Dragging walks the reel with inertia: a flick coasts and snaps.
  *
  * Accessibility
  * - Real <ol>/<li> children keep the DOM and heading order intact, so the
- *   existing card specs (article, h3) still hold.
- * - Arrow keys, Home/End, and the visible buttons move the shelf; the region
- *   is a labelled group with a live counter.
- * - Off-active cards get `inert` (not focusable, not clickable) so keyboard and
- *   screen-reader order stays linear — no duplicate tab stops on the same links.
- * - `prefers-reduced-motion`: no tilt, no inertia; cards sit flat in a plain
- *   scroll-snap row.
+ *   existing card specs (article, h3) still hold. Clones are `aria-hidden`
+ *   and `inert`, and the clone list is not an ordered list of its own.
+ * - Arrow keys, Home/End, and the flanking buttons move the reel; the stage is
+ *   a labelled group with a live counter.
+ * - Off-active cards get `inert` so keyboard and screen-reader order stays
+ *   linear — no duplicate tab stops on the same links.
+ * - `prefers-reduced-motion`: no reel at all: a plain scroll-snap row of the
+ *   real cards, every one of them readable and reachable.
  *
- * Self-advance (the "arrive and it moves" behaviour)
- * - An IntersectionObserver starts a slow single pass when the shelf is more
- *   than half on screen, and stops it the moment the shelf leaves view.
- * - One pass only: it walks 1 → n and hands control back. Nothing keeps moving
- *   under a reader who has settled.
- * - Any interaction (drag, key, click, arrow) cancels it for good, and a
- *   visible pause control cancels it too (WCAG 2.2.2 — content that starts
- *   moving on its own must offer a way to stop it).
- * - While it is running the counter is `aria-live="off"`: announcing a new
- *   card every few seconds would talk over a screen-reader user.
+ * Looping and WCAG 2.2.2
+ * - Looping motion is opt-in per section and is *not* a takeover: a pointer on
+ *   the stage, or keyboard focus inside it, stops it, and it resumes only when
+ *   that interaction ends *and* the stage is fully on screen.
+ * - The visible stop control (pause) appears on hover/focus and while the reel
+ *   is running, so there is always a way to stop the movement — it is simply
+ *   not a permanent third button in the corner.
  */
 export type ShelfProps = {
   count: number;
@@ -60,9 +69,14 @@ export type ShelfProps = {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-/** Dwell time per card in the self-advance pass. Longer than the 620ms
- *  transition, so a card is settled and readable before the next move. */
+/** Dwell time per card in the reel. Longer than the 620ms transition, so each
+ *  card settles and can be read before the next one arrives. */
 const PASS_MS = 4200;
+
+/** How far the arc reaches: beyond this the slot is fully hidden. */
+const VISIBLE_SLOTS = 3;
+
+const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 export function WorkShelf({ count, children, className }: ShelfProps) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -71,13 +85,30 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
   const [flat, setFlat] = useState(false);
   const [auto, setAuto] = useState(false);
   const dragRef = useRef<{ x: number; at: number; moved: boolean } | null>(null);
-  // Once the reader takes over, the shelf never moves on its own again.
-  const takenOver = useRef(false);
   const autoTimer = useRef<number | null>(null);
   const indexRef = useRef(0);
+  /* Whole revolutions walked. It lives in state as well as a ref: the real
+     cards' slots depend on it, so the presented card is always a *real* card
+     and never one of the arc clones. */
+  const [turn, setTurn] = useState(0);
   const frameEl = useRef<HTMLDivElement | null>(null);
+  /** Mirror of `turn` for the render-time callbacks (tilt, level). */
+  const turnRef = useRef(0);
+  /** Bumped by any manual move: the reel keeps running but restarts its
+   *  countdown, so a card the reader chose stays put for a full beat. */
+  const [epoch, setEpoch] = useState(0);
+  /** The reader used the stop control; the reel stays stopped. */
+  const [halted, setHalted] = useState(false);
+  /* Clones are a client-only enhancement: before hydration (and under reduced
+     motion) the list is exactly the real cards, which is also what the no-JS
+     stylesheet composes. */
+  const [mounted, setMounted] = useState(false);
 
-  // Reduced motion: lay the shelf out flat and skip every transform below.
+  const items = Array.isArray(children) ? children : [children];
+
+  useEffect(() => setMounted(true), []);
+
+  // Reduced motion: lay the reel out as a plain row and skip every transform.
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => setFlat(query.matches);
@@ -86,20 +117,54 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
     return () => query.removeEventListener("change", apply);
   }, []);
 
+  /* The control row lives *below* the deck, so the flanking arrows need the
+     deck's height to climb back up to its vertical centre. Measured, not
+     guessed, and re-measured when the deck changes size. */
+  useEffect(() => {
+    const frame = frameEl.current;
+    if (!frame) return;
+    const publish = () => {
+      const shelf = frame.closest<HTMLElement>(".work-shelf");
+      if (!shelf) return;
+      const shelfRect = shelf.getBoundingClientRect();
+      const frameRect = frame.getBoundingClientRect();
+      // Both measured in the same frame of reference as the shelf box, which
+      // is the positioned ancestor the flanking arrows are laid out against.
+      shelf.style.setProperty("--deck-h", `${Math.round(frameRect.height)}px`);
+      shelf.style.setProperty("--deck-top", `${Math.round(frameRect.top - shelfRect.top)}px`);
+    };
+    publish();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(publish);
+    observer?.observe(frame);
+    window.addEventListener("resize", publish, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", publish);
+    };
+  }, [count, flat]);
+
   const applyTransforms = useCallback(
-    (active: number, tiltX = 0, tiltY = 0) => {
+    (active: number, revolution: number, tiltX = 0, tiltY = 0) => {
       const list = listRef.current;
       if (!list || flat) return;
-      const cards = Array.from(list.children) as HTMLElement[];
-      const width = cards[0]?.offsetWidth ?? 520;
-      const gap = Math.round(width * 0.44);
+      const realCards = Array.from(list.children).filter(
+        (el) => !(el as HTMLElement).dataset.clone,
+      ) as HTMLElement[];
+      const width = realCards[0]?.offsetWidth ?? 520;
+      // The arc's spread has to clear the presented card, which is ~0.5·width
+      // wide on each side. At 0.44 the neighbour sits exactly behind it on a
+      // narrow screen and the reel looks one-sided, so it opens up below 900px.
+      const gap = Math.round(width * (window.innerWidth < 900 ? 0.62 : 0.44));
 
       list.style.setProperty("--shelf-gap", `${gap}px`);
       list.style.transform = `perspective(1500px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
       list.style.transformStyle = "preserve-3d";
 
-      cards.forEach((card, i) => {
-        const d = i - active;
+      Array.from(list.children).forEach((child) => {
+        const card = child as HTMLElement;
+        const isClone = card.dataset.clone === "true";
+        const slot = Number(card.dataset.slot ?? 0);
+        const d = slot - revolution * count - active;
         const distance = Math.abs(d);
         card.style.transform =
           `translateX(${d * gap}px) translateZ(${-distance * 150}px) ` +
@@ -109,91 +174,108 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
         card.style.opacity = `${clamp(1 - distance * 0.34, 0, 1)}`;
         card.style.zIndex = `${100 - Math.round(distance * 10)}`;
         card.style.pointerEvents = distance === 0 ? "auto" : "none";
-        if (distance === 0) card.removeAttribute("inert");
+        if (distance === 0 && !isClone) card.removeAttribute("inert");
         else card.setAttribute("inert", "");
-        card.dataset.active = distance === 0 ? "true" : "false";
+        card.dataset.active = distance === 0 && !isClone ? "true" : "false";
       });
     },
-    [flat],
+    [count, flat],
   );
 
   useEffect(() => {
     indexRef.current = index;
-    applyTransforms(index);
-  }, [applyTransforms, index, count]);
+    turnRef.current = turn;
+    applyTransforms(index, turn);
+  }, [applyTransforms, index, turn, count]);
 
-  /** Stop the self-advance for good — used by every interaction path. */
+  // ── the reel cursor ───────────────────────────────────────────────────────
+
+  /** Stop the reel. Called by every interaction path and by the stop control. */
   const stopAuto = useCallback(() => {
-    takenOver.current = true;
     if (autoTimer.current !== null) {
-      window.clearTimeout(autoTimer.current);
+      window.clearInterval(autoTimer.current);
       autoTimer.current = null;
     }
     setAuto(false);
   }, []);
 
+  /** Move `step` slots along the reel. Never clamps: the reel has no ends. */
+  const walk = useCallback(
+    (step: number) => {
+      const next = indexRef.current + step;
+      const revolution = Math.floor(next / count);
+      indexRef.current = mod(next, count);
+      turnRef.current = revolution;
+      setTurn(revolution);
+      setIndex(indexRef.current);
+    },
+    [count],
+  );
+
+  const go = useCallback(
+    (next: number) => {
+      const delta = mod(next - indexRef.current, count);
+      const back = mod(indexRef.current - next, count);
+      // Shortest way round, so pressing an arrow never travels the long arc.
+      walk(delta <= back ? delta : -back);
+      bump();
+    },
+    [count, walk],
+  );
+
   /**
-   * Self-advance: one slow pass when the shelf arrives, then hands control back.
+   * The reel: one interval, owned here and nowhere else.
    *
-   * PASS_MS is longer than a card's 620ms transition plus reading time, so each
-   * card settles before the next one moves, and the pass stops on the last card
-   * instead of looping forever. It is cleared on exit from view, on any
-   * interaction, and on unmount.
+   * It runs while the stage is fully on screen and the reader has not stopped
+   * it. Hovering does *not* stop it — hovering only reveals the stop control
+   * (WCAG 2.2.2), and a manual move resets the countdown instead of killing the
+   * loop. Because the interval is created and destroyed by this effect alone,
+   * no path can leave a second clock running.
    */
   useEffect(() => {
     const frame = frameEl.current;
-    if (!frame || flat || count < 2) return;
+    if (!frame || flat || count < 2 || halted) return;
 
-    const stopTimer = () => {
-      if (autoTimer.current !== null) {
-        window.clearInterval(autoTimer.current);
-        autoTimer.current = null;
-      }
-      setAuto(false);
+    const start = () => {
+      if (autoTimer.current !== null || document.hidden) return;
+      setAuto(true);
+      autoTimer.current = window.setInterval(() => walk(1), PASS_MS);
     };
 
-    const step = () => {
-      const next = indexRef.current + 1;
-      if (next > count - 1) {
-        stopTimer();
-        return;
-      }
-      indexRef.current = next;
-      setIndex(next);
-      if (next === count - 1) stopTimer();
+    const onVisibility = () => {
+      if (document.hidden) stopAuto();
+      else start();
     };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const arrived = entry.isIntersecting && entry.intersectionRatio >= 0.5;
-        if (arrived && autoTimer.current === null && !takenOver.current) {
-          setAuto(true);
-          autoTimer.current = window.setInterval(step, PASS_MS);
-        } else if (!entry.isIntersecting && autoTimer.current !== null) {
-          // Out of view: pause, but do not spend the "taken over" flag, so
-          // scrolling back resumes the pass where it stopped.
-          stopTimer();
-        }
+        // Only a stage that is fully on screen owns the reel: half-visible
+        // content that moves is exactly what WCAG 2.2.2 is about.
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.96) start();
+        else stopAuto();
       },
-      { threshold: [0, 0.5] },
+      { threshold: [0, 0.96, 1] },
     );
     observer.observe(frame);
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       observer.disconnect();
-      if (autoTimer.current !== null) window.clearInterval(autoTimer.current);
-      autoTimer.current = null;
+      document.removeEventListener("visibilitychange", onVisibility);
+      stopAuto();
     };
-    // Deliberately not re-run on `index`: the pass owns its own cursor via
-    // indexRef, so restarting on every step would reset the interval.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flat, count]);
+  }, [flat, count, halted, epoch, stopAuto, walk]);
 
-  /**
-   * Flat mode (reduced motion): every card is present, readable and reachable.
-   * The projection leaves inline transforms and `inert` behind, so they are
-   * cleared explicitly — otherwise three of the four cards stay unreachable.
-   */
+  const pause = () => {
+    setHalted(true);
+    stopAuto();
+  };
+
+  /** A manual move restarts the reel's countdown. */
+  const bump = () => setEpoch((value) => value + 1);
+
+  // ── flat mode (reduced motion) ────────────────────────────────────────────
+
   useEffect(() => {
     if (!flat) return;
     const list = listRef.current;
@@ -204,30 +286,23 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
       card.style.zIndex = "";
       card.style.pointerEvents = "";
       card.removeAttribute("inert");
-      card.dataset.active = "true";
+      if (!card.dataset.clone) card.dataset.active = "true";
     }
   }, [flat, count]);
 
-  /**
-   * Clicks on a card that is not the active one advance to it instead of
-   * following the link — the neighbour is a preview, not the target. Capture
-   * phase so the anchor never navigates on the first click.
-   */
+  // ── pointer + keyboard ────────────────────────────────────────────────────
+
   const onListClick = (event: React.MouseEvent) => {
     const list = listRef.current;
     if (!list || flat || dragRef.current?.moved) return;
     const card = (event.target as HTMLElement).closest("li");
     if (!card) return;
-    const cards = Array.from(list.children);
-    const position = cards.indexOf(card as HTMLElement);
-    if (position >= 0 && position !== index) {
+    const position = Number((card as HTMLElement).dataset.slot ?? index);
+    if (position !== index) {
       event.preventDefault();
       event.stopPropagation();
-      stopAuto();
-      setIndex(position);
-    } else if (position === index) {
-      // Tapping the presented card counts as taking over too.
-      stopAuto();
+      go(position);
+      bump();
     }
   };
 
@@ -238,12 +313,12 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
     const rect = frame.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
-    applyTransforms(index, clamp(y * -6, -6, 6), clamp(x * 10, -10, 10));
+    applyTransforms(index, turnRef.current, clamp(y * -6, -6, 6), clamp(x * 10, -10, 10));
   };
 
   const level = () => {
     if (flat) return;
-    applyTransforms(index, 0, 0);
+    applyTransforms(index, turnRef.current, 0, 0);
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -259,34 +334,66 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
     const speed = Math.abs(dx) / elapsed; // px per ms
     if (Math.abs(dx) < 30) return;
     drag.moved = true;
-    stopAuto();
     // Inertia: a fast flick can skip more than one card.
     const carry = speed > 0.9 ? 2 : 1;
-    const step = dx < 0 ? carry : -carry;
-    setIndex((prev) => clamp(prev + step, 0, count - 1));
+    walk(dx < 0 ? carry : -carry);
+    bump();
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const map: Record<string, number> = {
-      ArrowRight: index + 1,
-      ArrowLeft: index - 1,
-      Home: 0,
-      End: count - 1,
+      ArrowRight: 1,
+      ArrowLeft: -1,
     };
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      go(event.key === "Home" ? 0 : count - 1);
+      bump();
+      return;
+    }
     if (!(event.key in map)) return;
     event.preventDefault();
-    stopAuto();
-    setIndex(clamp(map[event.key], 0, count - 1));
+    walk(map[event.key]);
+    bump();
   };
 
-  const go = (next: number) => {
-    stopAuto();
-    setIndex(clamp(next, 0, count - 1));
-  };
+  // ── render ────────────────────────────────────────────────────────────────
+
+  /* The presented card must be a real one — a clone can never own the link.
+     So the real cards are placed on `index + k·count + turn·count`: exactly one
+     of them lands on the presented slot for any turn, and the clones only ever
+     fill the incoming/outgoing sides of the arc. */
+  const shift = turn * count;
+  const slots: Array<{ node: ReactNode; slot: number; clone: boolean; key: string }> = [];
+  items.forEach((node, i) => {
+    slots.push({ node, slot: i + shift, clone: false, key: `card-${i}` });
+  });
+  if (mounted && !flat) {
+    // A clone is emitted only for a slot the real cards cannot occupy, so two
+    // cards never land on the same point of the arc (which would double every
+    // shadow and edge). Real cards always cover `shift … shift + count − 1`.
+    const occupied = (slot: number) => slot >= shift && slot <= shift + count - 1;
+    for (let k = 1; k <= VISIBLE_SLOTS; k += 1) {
+      const pre = shift + index - k;
+      if (!occupied(pre)) {
+        slots.push({ node: items[mod(index - k, count)], slot: pre, clone: true, key: `clone-pre-${k}` });
+      }
+      const post = shift + index + k;
+      if (!occupied(post)) {
+        slots.push({ node: items[mod(index + k, count)], slot: post, clone: true, key: `clone-post-${k}` });
+      }
+    }
+  }
 
   return (
-    <div className="work-shelf" data-flat={flat ? "true" : "false"} data-auto={auto ? "true" : "false"}>
-      <div className="work-shelf-controls">
+    <div
+      className="work-shelf"
+      data-flat={flat ? "true" : "false"}
+      data-auto={auto ? "true" : "false"}
+      /* Hover and focus only reveal the stop control; the reel keeps moving. */
+      onPointerLeave={level}
+    >
+      <div className="work-shelf-top">
         <span
           className="work-shelf-counter"
           role="status"
@@ -295,67 +402,94 @@ export function WorkShelf({ count, children, className }: ShelfProps) {
         >
           {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
+      </div>
+
+      <div
+        className="work-shelf-stage"
+        onPointerMove={tilt}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        data-halted={halted ? "true" : "false"}
+      >
+        <div
+          ref={(node) => {
+            frameRef.current = node;
+            frameEl.current = node;
+          }}
+          className="work-shelf-frame"
+          role="group"
+          aria-label="Case studies — drag, use the arrow keys, or the buttons to move"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+        >
+          <ol ref={listRef} className={cn("work-shelf-track", className)} onClickCapture={onListClick}>
+            {slots.map(({ node, slot, clone, key }) => (
+              <li
+                key={key}
+                data-slot={slot}
+                data-base={mod(slot, count)}
+                data-clone={clone ? "true" : undefined}
+                /* Clones are decoration: `inert` keeps them out of the tab
+                   order AND the accessibility tree from the first paint.
+                   (`aria-hidden` on a subtree that still contains focusable
+                   links is itself an axe violation.) */
+                inert={clone ? true : undefined}
+              >
+                {node}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Only in the DOM while there is something running to stop. */}
         {auto ? (
-          <button type="button" className="work-shelf-pause" onClick={stopAuto} aria-label="Pause the case study reel">
+          <button
+            type="button"
+            className="work-shelf-pause"
+            onClick={pause}
+            aria-label="Stop the case study reel"
+          >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M9 6v12M15 6v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </button>
         ) : null}
+      </div>
+
+      <div className="work-shelf-controls">
+        {/* No reel (reduced motion) means there is nothing to step. */}
+        {flat ? null : (
+          <>
         <button
           type="button"
           aria-label="Previous case study"
-          disabled={index === 0}
           onClick={() => go(index - 1)}
-          className="work-shelf-arrow"
+          className="work-shelf-arrow work-shelf-arrow--prev"
         >
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M19 12H5m0 0 5.2-5.2M5 12l5.2 5.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
+        <div className="work-shelf-rail" aria-hidden="true">
+          {Array.from({ length: count }, (_, i) => (
+            <span key={i} className="work-shelf-tick" data-on={i <= index ? "true" : "false"} />
+          ))}
+        </div>
         <button
           type="button"
           aria-label="Next case study"
-          disabled={index === count - 1}
           onClick={() => go(index + 1)}
-          className="work-shelf-arrow"
+          className="work-shelf-arrow work-shelf-arrow--next"
         >
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M5 12h14m0 0-5.2-5.2M19 12l-5.2 5.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
+          </>
+        )}
       </div>
 
-      <div
-        ref={(node) => {
-          frameRef.current = node;
-          frameEl.current = node;
-        }}
-        className="work-shelf-frame"
-        role="group"
-        aria-label="Case studies — drag, use the arrow keys, or the buttons to move"
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        onPointerMove={tilt}
-        onPointerLeave={level}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      >
-        <ol
-          ref={listRef}
-          className={cn("work-shelf-track", className)}
-          onClickCapture={onListClick}
-        >
-          {children}
-        </ol>
-      </div>
-
-      <div className="work-shelf-rail" aria-hidden="true">
-        {Array.from({ length: count }, (_, i) => (
-          <span key={i} className="work-shelf-tick" data-on={i <= index ? "true" : "false"} />
-        ))}
-      </div>
     </div>
   );
 }

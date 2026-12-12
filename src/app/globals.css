@@ -241,24 +241,28 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* The fade must finish before the bar's bottom edge. It used to run from
+     62% to 100%, so the top of a heading passing under the bar stayed
+     half-visible as broken lines ("the nav bar is colliding with lines").
+     Solid for ~90% of the height, then out over the last few pixels. */
   background: linear-gradient(
     to bottom,
-    rgb(250 249 247 / 0.97) 0%,
-    rgb(250 249 247 / 0.97) 62%,
-    rgb(250 249 247 / 0.80) 84%,
+    rgb(250 249 247 / 0.985) 0%,
+    rgb(250 249 247 / 0.985) 90%,
+    rgb(250 249 247 / 0.93) 96%,
     rgb(250 249 247 / 0) 100%
   );
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, rgb(0 0 0 / 0.6) 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, rgb(0 0 0 / 0.6) 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 94%, rgb(0 0 0 / 0.55) 98%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 94%, rgb(0 0 0 / 0.55) 98%, transparent 100%);
 }
 [data-over-ink] .nav-dock-veil {
   background: linear-gradient(
     to bottom,
-    rgb(16 18 16 / 0.97) 0%,
-    rgb(16 18 16 / 0.97) 62%,
-    rgb(16 18 16 / 0.80) 84%,
+    rgb(16 18 16 / 0.985) 0%,
+    rgb(16 18 16 / 0.985) 90%,
+    rgb(16 18 16 / 0.93) 96%,
     rgb(16 18 16 / 0) 100%
   );
 }
@@ -602,6 +606,9 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
    after measurement, and disabled for reduced motion. It adds no scroll pin. */
 .home-opening { position: relative; isolation: isolate; }
 .capabilities-handoff { position: relative; z-index: 2; }
+/* One scroll mechanism only: the wrapper is ordinary flow. It was briefly
+   sticky in an earlier attempt, which produced two competing pins and a
+   stranded stack at short viewports — never re-add `position: sticky` here. */
 /* The following chapter must stay clickable even if enhancement is delayed
    or deliberately falls back to ordinary flow. */
 .home-opening > .doors-section { position: relative; z-index: 3; }
@@ -610,19 +617,12 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   .hero-scope[data-hero-card="ready"] {
     position: sticky;
     top: var(--hero-card-top, 0px);
-    z-index: 1;
-  }
-  /* The wrapper is not a second scroll pin: it holds the completed stack
-     while the next opaque chapter passes over it, and reverses naturally. */
-  .capabilities-handoff[data-capabilities-handoff="ready"] {
-    position: sticky;
-    top: var(--cap-handoff-top, 0px);
-  }
-  .capabilities-handoff[data-capabilities-handoff="ready"] + .doors-section {
-    position: relative;
-    z-index: 3;
-    border-radius: 24px 24px 0 0;
-    box-shadow: 0 -12px 28px rgb(16 18 16 / 0.06);
+    /* z-index 0, not 1: the hero must never paint over the chapter that
+       replaces it. At 1 it also sat above `.capabilities-handoff` (z 2) —
+       a stacking-context inversion the browser resolved by letting the hero's
+       CTA row and proof line show through the tabbed card as a pale band of
+       broken text. */
+    z-index: 0;
   }
 }
 

@@ -1,18 +1,83 @@
-/* Selected work — 3D parallax shelf.
-   Cards are projected along a hemisphere by WorkShelf; everything here is the
-   visual contract for that projection plus the flat fallback. */
+/* Selected work — a 3D parallax reel on a matte ink stage.
+   Cards are projected along an arc by WorkShelf; everything here is the visual
+   contract for that projection plus the flat fallback.
 
+   Round 12: the section's deck sits on a solid matte ink panel — no violet, no
+   coloured corner wash — with a single soft green bloom as the only light in
+   the section. The pause control is hover/focus-only; the arrows flank the
+   deck. */
+
+/* The deck sits directly on the chapter's own ink field: no panel, no border,
+   no second background — a matte box inside a matte box reads as a mistake. */
 .work-shelf {
-  margin-top: 2rem;
+  position: relative;
+  isolation: isolate;
+  margin-top: 2.25rem;
+  padding: 0.5rem 0 0;
 }
 
-/* ── controls ───────────────────────────────────────────────────────────── */
-.work-shelf-controls {
+/* The green: one soft bloom behind the presented card, keyed to the deck
+   centre. It is the only glow in the section, and the reason the prints read
+   as lit objects rather than pale rectangles on a dark field. It is a
+   positioned pseudo *in front of* the panel's own background (a negative
+   z-index would be painted behind it and vanish), so the deck and controls
+   are lifted above it explicitly. */
+.work-shelf::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(30rem, 62%);
+  height: min(22rem, 92%);
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(closest-side, rgb(16 185 129 / 1) 0%, rgb(11 122 85 / 0.78) 34%, rgb(11 122 85 / 0.34) 60%, transparent 84%),
+    radial-gradient(closest-side, rgb(52 211 153 / 0.75) 0%, transparent 72%);
+  filter: blur(24px);
+  pointer-events: none;
+  animation: shelf-bloom 9s ease-in-out infinite alternate;
+}
+
+/* A whisper of green along the bloom's own edge, so the light has a source
+   instead of floating. It belongs to the deck, not to a panel border. */
+.work-shelf::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 46%;
+  left: 50%;
+  width: min(26rem, 54%);
+  height: min(14rem, 58%);
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  box-shadow: 0 0 90px 10px rgb(11 122 85 / 0.26);
+  pointer-events: none;
+}
+
+/* The bloom only breathes while the reel is running. */
+.work-shelf[data-auto="false"]::before {
+  animation-play-state: paused;
+}
+
+@keyframes shelf-bloom {
+  from { opacity: 0.62; transform: translate(-50%, -50%) scale(0.94); }
+  to { opacity: 0.92; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+/* Everything real sits above the light. */
+.work-shelf-top,
+.work-shelf-stage,
+.work-shelf-rail {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── counter ────────────────────────────────────────────────────────────── */
+.work-shelf-top {
   display: flex;
-  align-items: center;
   justify-content: flex-end;
-  gap: 0.75rem;
-  margin-bottom: 0.25rem;
+  padding: 0 0.35rem;
 }
 
 .work-shelf-counter {
@@ -20,41 +85,19 @@
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
-  color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
+  color: rgb(250 249 247 / 0.82);
 }
 
-.work-shelf-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.375rem;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  transition: border-color 200ms var(--ease-brand), background-color 200ms var(--ease-brand);
+/* ── stage: the deck plus its flanking arrows ───────────────────────────── */
+.work-shelf-stage {
+  position: relative;
 }
 
-.work-shelf-arrow svg {
-  width: 16px;
-  height: 16px;
-}
-
-.work-shelf-arrow:hover:not(:disabled) {
-  border-color: var(--color-green);
-  background: var(--color-green-soft);
-}
-
-.work-shelf-arrow:disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
-}
-
-/* ── frame ──────────────────────────────────────────────────────────────── */
 .work-shelf-frame {
   position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 0.6rem 0 0.4rem;
   /* The arc needs room to swing without clipping the outer cards. */
   overflow: hidden;
@@ -68,14 +111,157 @@
 }
 
 .work-shelf-frame:focus-visible {
-  outline: 2px solid var(--color-green);
+  outline: 2px solid var(--color-green-dark);
   outline-offset: 4px;
+}
+
+/* ── controls: arrows flanking the deck, ticks under it ────────────────── */
+/* The row sits below the deck. `.work-shelf` publishes `--deck-h`, so on a wide
+   screen the two arrows climb up to the deck's vertical centre and stand beside
+   the presented card; the ticks stay on the ground. On a phone the row simply
+   reads counter · ticks · arrows, and nothing is ever drawn over the card. */
+.work-shelf-controls {
+  /* Not a containing block: the flanking arrows are positioned against
+     `.work-shelf` so they can reach the deck's own vertical centre. */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.2rem 0.15rem;
+}
+
+.work-shelf-rail {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.work-shelf-arrow {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(250 249 247 / 0.24);
+  border-radius: 999px;
+  background: rgb(250 249 247 / 0.06);
+  color: var(--color-paper);
+  transition:
+    border-color 220ms var(--ease-brand),
+    background-color 220ms var(--ease-brand),
+    box-shadow 260ms var(--ease-brand);
+}
+
+@media (min-width: 900px) {
+  /* Climb to the deck's centre line: the deck's own offset and height are
+     published by WorkShelf, so the arrows land on the card's centre whatever
+     the card measures. They are laid out against the shelf, not the row. */
+  .work-shelf-arrow--prev,
+  .work-shelf-arrow--next {
+    position: absolute;
+    top: calc(var(--deck-top, 60px) + (var(--deck-h, 420px) / 2) - 1.375rem);
+  }
+
+  .work-shelf-arrow--prev {
+    left: 0.15rem;
+  }
+
+  .work-shelf-arrow--next {
+    right: 0.15rem;
+  }
+}
+
+.work-shelf-arrow svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Neon on hover/focus only — the green stays off the resting state. */
+.work-shelf-arrow:hover,
+.work-shelf-arrow:focus-visible {
+  border-color: var(--color-green-dark);
+  background: rgb(52 211 153 / 0.14);
+  box-shadow:
+    0 0 18px -2px rgb(52 211 153 / 0.55),
+    0 0 44px -10px rgb(11 122 85 / 0.7);
+}
+
+.work-shelf-arrow:focus-visible {
+  outline: 2px solid var(--color-green-dark);
+  outline-offset: 3px;
+}
+
+.work-shelf-arrow:active {
+  transform: scale(0.96);
+}
+
+/* ── pause: appears over the deck, only while there is something to stop ── */
+/* It is not a corner button any more: it fades in on hover/focus of the stage
+   and sits against the deck's lower edge, where the eye already is. */
+.work-shelf-pause {
+  position: absolute;
+  right: 50%;
+  bottom: 0.1rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  transform: translate(50%, 0.25rem);
+  border: 1px solid rgb(250 249 247 / 0.26);
+  border-radius: 999px;
+  background: rgb(16 18 16 / 0.82);
+  color: var(--color-paper);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease-brand),
+    transform 220ms var(--ease-brand),
+    border-color 200ms var(--ease-brand),
+    background-color 200ms var(--ease-brand);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.work-shelf-pause svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* It only exists as a stop control while the reel is actually running; when
+   the reel is stopped it is rendered but not reachable, so a stopped reel never
+   shows a dead button. */
+/* Hover anywhere over the deck (or keyboard focus inside it) brings the stop
+   control forward — the reel keeps running, so the control is live. */
+.work-shelf-stage:hover .work-shelf-pause,
+.work-shelf-stage:focus-within .work-shelf-pause,
+.work-shelf:hover .work-shelf-pause {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(50%, 0);
+}
+
+/* Keyboard users always get the control, whichever state the reel is in. */
+.work-shelf-pause:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(50%, 0);
 }
 
 /* ── track + cards ──────────────────────────────────────────────────────── */
 .work-shelf-track {
   --card-w: clamp(290px, 36vw, 500px);
   --shelf-gap: 280px;
+  /* How far each step of the arc sits from the last; matches WorkShelf. */
+  --shelf-spread: 0.44;
   position: relative;
   display: block;
   height: clamp(410px, 41vw, 470px);
@@ -98,6 +284,7 @@
     opacity 620ms var(--ease-brand),
     filter 620ms var(--ease-brand);
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 /* No-JS resting deck: slide 1 is presented with its neighbours swung back, so
@@ -107,21 +294,24 @@
 .work-shelf-track > li:nth-child(2) {
   z-index: 90;
   opacity: 0.66;
-  transform: translateX(calc(var(--card-w) * 0.44)) translateZ(-150px) rotateY(-18deg) scale(0.94);
+  transform: translateX(calc(var(--card-w) * var(--shelf-spread, 0.44))) translateZ(-150px) rotateY(-18deg) scale(0.94);
 }
 .work-shelf-track > li:nth-child(3) {
   z-index: 80;
   opacity: 0.32;
-  transform: translateX(calc(var(--card-w) * 0.88)) translateZ(-300px) rotateY(-36deg) scale(0.88);
+  transform: translateX(calc(var(--card-w) * var(--shelf-spread, 0.44) * 2)) translateZ(-300px) rotateY(-36deg) scale(0.88);
 }
 .work-shelf-track > li:nth-child(n + 4) {
   z-index: 70;
   opacity: 0;
-  transform: translateX(calc(var(--card-w) * 1.32)) translateZ(-450px) rotateY(-54deg) scale(0.82);
+  transform: translateX(calc(var(--card-w) * var(--shelf-spread, 0.44) * 3)) translateZ(-450px) rotateY(-54deg) scale(0.82);
 }
 
-/* The house card: paper sheet, hairline, ink print well. */
+/* The house card: paper sheet, hairline, ink print well.
+   The chapter is `.on-ink`, so the body colour is paper — the card has to state
+   its own ink explicitly or every headline goes white on white. */
 .work-shelf .work-card {
+  color: var(--color-ink);
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -133,7 +323,6 @@
   border: 1px solid var(--color-line);
   border-radius: 0.625rem;
   background: var(--color-paper);
-  box-shadow: 0 1px 2px rgb(16 18 16 / 0.05), 0 12px 28px -18px rgb(16 18 16 / 0.28);
 }
 
 /* Quiet the meta so the print leads. */
@@ -206,36 +395,47 @@
 }
 
 /* Active card: the print lifts and the frame catches light at the edge. */
-.work-shelf li[data-active="true"] .work-card {
-  border-color: rgb(11 122 85 / 0.35);
-  box-shadow:
-    0 1px 2px rgb(16 18 16 / 0.06),
-    0 22px 46px -24px rgb(16 18 16 / 0.42),
-    0 0 0 1px rgb(52 211 153 / 0.16);
-}
-
 .work-shelf li[data-active="true"] .work-card img {
   transform: scale(1.1) translateX(var(--print-shift, 0px));
 }
 
-/* ── rail ───────────────────────────────────────────────────────────────── */
-.work-shelf-rail {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  justify-content: center;
-  padding-bottom: 0.25rem;
+/* On the ink field the paper cards need their edge to separate from the wash,
+   and the presented card carries the green. */
+.work-shelf .work-card {
+  box-shadow:
+    0 1px 0 rgb(250 249 247 / 0.5) inset,
+    0 18px 40px -22px rgb(0 0 0 / 0.8),
+    0 0 0 1px rgb(11 122 85 / 0.16);
+}
+
+.work-shelf li[data-active="true"] .work-card {
+  border-color: rgb(52 211 153 / 0.34);
+  box-shadow:
+    0 1px 0 rgb(250 249 247 / 0.55) inset,
+    0 26px 60px -28px rgb(0 0 0 / 0.85),
+    0 0 0 1px rgb(52 211 153 / 0.34),
+    0 0 44px -6px rgb(16 185 129 / 0.45),
+    0 0 110px -20px rgb(11 122 85 / 0.75);
+}
+
+/* Neighbours sit in the same light, dimmer — the deck reads as one lit object. */
+.work-shelf li:not([data-active="true"]) .work-card {
+  box-shadow:
+    0 1px 0 rgb(250 249 247 / 0.35) inset,
+    0 0 0 1px rgb(11 122 85 / 0.2),
+    0 18px 40px -26px rgb(0 0 0 / 0.8),
+    0 0 40px -14px rgb(11 122 85 / 0.5);
 }
 
 .work-shelf-tick {
   height: 2px;
   width: 26px;
-  background: var(--color-line);
+  background: rgb(250 249 247 / 0.22);
   transition: background-color 300ms var(--ease-brand);
 }
 
 .work-shelf-tick[data-on="true"] {
-  background: var(--color-green);
+  background: var(--color-green-dark);
 }
 
 /* ── flat fallback: no motion, no 3D, plain snap row ────────────────────── */
@@ -268,8 +468,13 @@
   pointer-events: auto !important;
 }
 
+/* Clones only exist to fill the arc, so in the flat row they are removed. */
+.work-shelf[data-flat="true"] .work-shelf-track > li[data-clone="true"] {
+  display: none;
+}
+
 .work-shelf[data-flat="true"] .work-shelf-track > li[inert] {
-  /* Nothing is unreachable when the shelf is a plain row. */
+  /* Nothing is unreachable when the reel is a plain row. */
   pointer-events: auto;
 }
 
@@ -280,6 +485,12 @@
 
 .work-shelf[data-flat="true"] .work-card img {
   transform: none;
+}
+
+/* No reel under reduced motion, so no flanking arrows and no stop control. */
+.work-shelf[data-flat="true"] .work-shelf-arrow,
+.work-shelf[data-flat="true"] .work-shelf-pause {
+  display: none;
 }
 
 @media (max-width: 860px) {
@@ -293,205 +504,52 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .work-shelf-track,
-  .work-shelf-track > li,
-  /* Headline, facts and link each get a hard line budget so the card is stable
-   at every width instead of changing height with copy length. */
-.work-shelf .work-card h3 {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
-  line-height: 1.22;
-}
+/* Phones: the row is the only control surface, so it gets real height and the
+   ticks shrink to fit beside two 40px arrows. */
+@media (max-width: 899px) {
+  .work-shelf-controls {
+    padding: 0.55rem 0 0.25rem;
+  }
 
-.work-shelf .work-card p {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  font-size: 0.78rem;
-  line-height: 1.45;
-}
+  .work-shelf-arrow {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
 
-.work-shelf .work-card a {
-  margin-top: auto;
-}
+  .work-shelf-tick {
+    width: 18px;
+  }
 
-.work-shelf .work-card img {
-    transition: none;
+  .work-shelf-pause {
+    right: 0.75rem;
   }
 }
 
-/* ── arrival: the shelf scrolls itself once, then hands over ─────────────── */
-/* The pause control only exists while the pass is running, so it is styled
-   like the arrows and never adds a permanent third button. */
-.work-shelf-pause {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--color-green);
-  border-radius: 0.375rem;
-  background: var(--color-green-soft);
-  color: var(--color-green-deep);
-  transition: background-color 200ms var(--ease-brand), border-color 200ms var(--ease-brand);
+/* The deck's height is a guess informed by the card; below 860px the card can
+   be taller than it, so let the track grow with its content instead of
+   stranding empty space under the slide. */
+@media (max-width: 899px) {
+  .work-shelf-track {
+    /* Opens the arc so the incoming card clears the presented one. */
+    --shelf-spread: 0.62;
+  }
 }
 
-.work-shelf-pause svg {
-  width: 14px;
-  height: 14px;
-}
-
-.work-shelf-pause:hover {
-  background: var(--color-green);
-  border-color: var(--color-green);
-  color: var(--color-paper);
-}
-
-/* ── the stage: a matte ink panel the deck sits inside ───────────────────── */
-/* The section heading stays on paper; only the deck gets its own room.
-   Layering matters: the glow is a positioned pseudo *in front of* the panel's
-   own background (a negative z-index would be painted behind it and vanish),
-   so the deck and controls are lifted above it explicitly. */
-.work-shelf {
-  position: relative;
-  isolation: isolate;
-  padding: 1rem 0.9rem 0.8rem;
-  border: 1px solid rgb(16 18 16 / 0.18);
-  border-radius: 1.1rem;
-  /* Ink, with the violet only as a faint light in the lower corner — never a
-     violet fill or a purple field. */
-  background:
-    radial-gradient(80% 60% at 22% 108%, rgb(74 52 128 / 0.3) 0%, rgb(40 30 66 / 0.16) 46%, transparent 74%),
-    linear-gradient(177deg, #17161f 0%, #141320 52%, #0f0e16 100%);
-  box-shadow:
-    0 1px 0 rgb(250 249 247 / 0.06) inset,
-    0 26px 60px -36px rgb(16 18 16 / 0.6);
-}
-
-/* The green: one soft bloom behind the presented card, keyed to the deck
-   centre. It is the only glow in the section, and the reason the prints read
-   as lit objects rather than pale rectangles on a dark field. */
-.work-shelf::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  top: 46%;
-  left: 50%;
-  width: min(40rem, 80%);
-  height: min(20rem, 88%);
-  transform: translate(-50%, -50%);
-  background:
-    radial-gradient(closest-side, rgb(16 185 129 / 1) 0%, rgb(11 122 85 / 0.72) 38%, rgb(11 122 85 / 0.3) 64%, transparent 86%),
-    radial-gradient(closest-side, rgb(52 211 153 / 0.6) 0%, transparent 76%);
-  filter: blur(20px);
-  pointer-events: none;
-  animation: shelf-bloom 9s ease-in-out infinite alternate;
-}
-
-/* Everything real sits above the light. */
-.work-shelf-controls,
-.work-shelf-frame,
-.work-shelf-rail {
-  position: relative;
-  z-index: 1;
-}
-
-.work-shelf::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  border-radius: inherit;
-  /* A hairline rim so the panel has an edge on paper. */
-  box-shadow: 0 0 0 1px rgb(11 122 85 / 0.16) inset;
-  pointer-events: none;
-}
-
-.work-shelf[data-auto="false"]::before {
-  animation-play-state: paused;
-}
-
-@keyframes shelf-bloom {
-  from { opacity: 0.68; transform: translate(-50%, -50%) scale(0.95); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
-}
-
-/* On the ink wash the controls invert: paper-coloured hairlines and text. */
-.work-shelf-controls {
-  padding: 0 0.35rem 0.1rem;
-}
-
-.work-shelf .work-shelf-counter {
-  color: rgb(250 249 247 / 0.82);
-}
-
-.work-shelf .work-shelf-arrow {
-  border-color: rgb(250 249 247 / 0.24);
-  background: rgb(250 249 247 / 0.06);
-  color: var(--color-paper);
-}
-
-.work-shelf .work-shelf-arrow:hover:not(:disabled) {
-  border-color: var(--color-green-dark);
-  background: rgb(52 211 153 / 0.14);
-}
-
-.work-shelf .work-shelf-arrow:disabled {
-  color: rgb(250 249 247 / 0.3);
-}
-
-.work-shelf .work-shelf-tick {
-  background: rgb(250 249 247 / 0.22);
-}
-
-.work-shelf .work-shelf-tick[data-on="true"] {
-  background: var(--color-green-dark);
-}
-
-/* On ink the paper cards need their edge to separate from the wash, and the
-   presented card carries the green: a soft bloom off its own edge rather than a
-   flat wall of light behind the deck (which the card simply hides). */
-.work-shelf .work-card {
-  box-shadow:
-    0 1px 0 rgb(250 249 247 / 0.5) inset,
-    0 18px 40px -22px rgb(0 0 0 / 0.8),
-    0 0 0 1px rgb(11 122 85 / 0.16);
-}
-
-.work-shelf li[data-active="true"] .work-card {
-  box-shadow:
-    0 1px 0 rgb(250 249 247 / 0.55) inset,
-    0 0 0 1px rgb(52 211 153 / 0.34),
-    0 26px 60px -28px rgb(0 0 0 / 0.85),
-    0 0 44px -6px rgb(16 185 129 / 0.45),
-    0 0 110px -20px rgb(11 122 85 / 0.75);
-}
-
-/* Neighbours sit in the same light, dimmer — the deck reads as one lit object. */
-.work-shelf li:not([data-active="true"]) .work-card {
-  box-shadow:
-    0 1px 0 rgb(250 249 247 / 0.35) inset,
-    0 0 0 1px rgb(11 122 85 / 0.2),
-    0 18px 40px -26px rgb(0 0 0 / 0.8),
-    0 0 40px -14px rgb(11 122 85 / 0.5);
+@media (max-width: 860px) {
+  .work-shelf-track {
+    height: clamp(340px, 92vw, 460px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .work-shelf::before,
   .work-shelf::after {
     animation: none;
   }
-}
 
-@media (max-width: 640px) {
-  .work-shelf::after {
-    filter: blur(26px);
-    height: 56%;
+  .work-shelf-track,
+  .work-shelf-track > li,
+  .work-shelf .work-card img {
+    transition: none;
   }
 }

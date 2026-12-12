@@ -3,19 +3,87 @@
    into its top edge, so the strip and the panel read as one object rather than
    a row of buttons above a box. */
 
+/* ONLY ONE SCROLL MECHANISM IS ALLOWED IN THIS CHAPTER: the tab clock.
+   There is no GSAP pin, no scroll-driven animation, no scroll snap and no
+   scroll hijacking — the card is plain CSS sticky and the page scrolls at its
+   normal speed the whole way through. If a future change needs to add scroll
+   behaviour here, delete something first.
+   -------------------------------------------------------------------------
+   The chapter is a card, like the hero: it holds at the top of the viewport
+   while its tabs play, then the next chapter slides up over it.
+   Two constraints shaped this:
+   - sticky only travels inside its containing block, so the span wrapper is one
+     extra screen tall;
+   - sticky pins an element by its TOP edge, so a card taller than the viewport
+     would keep its bottom (the deck) permanently below the fold. The card is
+     therefore only sticky when it actually fits: `data-cap-sticky` is set by
+     BuildTabs after measuring, and anything that does not fit stays in ordinary
+     flow. No GSAP pin, so nothing can trap the scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The wrapper is always opaque: the sticky hero card behind it must never
+     show through the page. */
+  .capabilities-handoff[data-capabilities-span] {
+    background: var(--color-paper);
+    /* No padding of its own: the following chapter already carries the 120px
+       chapter rhythm, and doubling it left a hole after the card. */
+    padding-bottom: 0;
+  }
+
+  /* Only reserve hold space when the card is actually going to hold: a
+     wrapper taller than its card otherwise leaves a screen of empty paper.
+     `data-cap-span` is set by BuildTabs after measuring (see the guard). */
+  .capabilities-handoff[data-cap-span="hold"] {
+    min-height: calc(var(--cap-card-h, 100svh) + 55svh);
+    padding-bottom: 4rem;
+  }
+}
+
+/* Only ONE scroll mechanism lives in this chapter: the tab clock. There is no
+   GSAP pin, no scroll-driven animation and no scroll snap here — the card is
+   plain sticky and the page scrolls normally. */
+
 .capabilities-section {
-  /* The hero card is sticky behind this chapter, so the chapter needs its own
-     opaque sheet — otherwise the hero headline reads through the section. */
   position: relative;
   z-index: 2;
-  padding: 4.5rem 0 5rem;
+  display: flex;
+  align-items: center;
+  /* Tight enough that the chapter fits a 900px laptop viewport once sticky. */
+  padding: 2.25rem 0 2.5rem;
   background: var(--color-paper);
+  /* A soft top edge makes the handover read as a card arriving, not a cut. */
+  border-radius: 1.5rem 1.5rem 0 0;
+  box-shadow: 0 -18px 40px -30px rgb(16 18 16 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .capabilities-section[data-cap-sticky="on"] {
+    position: sticky;
+    /* Park below the docked header, never under it. */
+    top: var(--site-header-height, 65px);
+    /* Fit the space between the dock and the bottom of the viewport, so the
+       deck is never stranded below the fold and the kicker is never covered. */
+    height: calc(100svh - var(--site-header-height, 65px));
+    align-items: center;
+    overflow: clip;
+  }
+}
+
+/* Reduced motion: no sticky at all. The chapters are ordinary flow. */
+@media (prefers-reduced-motion: reduce) {
+  .capabilities-handoff[data-capabilities-span] {
+    min-height: 0;
+  }
+
+  .capabilities-section {
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 
 .build-intro {
   display: grid;
-  gap: 0.75rem;
-  margin-bottom: 2rem;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
 }
 
 .build-heading {
@@ -41,19 +109,20 @@
   position: relative;
 }
 
-/* ── tab strip ──────────────────────────────────────────────────────────── */
+/* ── tab strip: ink, with the active tab lit green ───────────────────────── */
+/* The strip is the ink band; the panel below is paper. The active tab is the
+   notch cut out of the ink — paper-coloured, with its label in neon green and
+   a green rule under it. Neon appears only on that tab and on hover/focus. */
 .bt-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0;
-  /* The strip owns the top rule; each tab draws its own bottom border, and the
-     active one erases it with the panel's paper. */
-  border-top: 1px solid var(--color-line);
-  border-left: 1px solid var(--color-line);
-  border-right: 1px solid var(--color-line);
+  border: 1px solid #0c0e0c;
+  border-bottom: 0;
   border-radius: 0.75rem 0.75rem 0 0;
-  background: var(--color-paper-2);
+  background: linear-gradient(180deg, #161a17 0%, #101210 100%);
+  box-shadow: 0 1px 0 rgb(250 249 247 / 0.06) inset;
 }
 
 .bt-tab {
@@ -65,10 +134,10 @@
   flex: 1 1 0;
   padding: 1.05rem 0.9rem 1rem;
   border: 0;
-  border-bottom: 1px solid var(--color-line);
-  border-right: 1px solid var(--color-line);
+  border-bottom: 1px solid rgb(250 249 247 / 0.14);
+  border-right: 1px solid rgb(250 249 247 / 0.1);
   background: transparent;
-  color: #4c544d;
+  color: rgb(250 249 247 / 0.66);
   text-align: left;
   cursor: pointer;
   transition: color 200ms var(--ease-brand), background-color 200ms var(--ease-brand);
@@ -85,8 +154,14 @@
 }
 
 .bt-tab:hover {
-  color: var(--color-ink);
-  background: rgb(16 18 16 / 0.03);
+  color: var(--color-paper);
+  background: rgb(250 249 247 / 0.05);
+}
+
+/* Hover lights the label green — the neon is a cursor response, not decoration. */
+.bt-tab:hover .bt-tab-label {
+  color: #5fe3a8;
+  text-shadow: 0 0 14px rgb(52 211 153 / 0.5);
 }
 
 .bt-tab:focus-visible {
@@ -98,7 +173,7 @@
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: #626a63;
+  color: rgb(250 249 247 / 0.42);
   font-variant-numeric: tabular-nums;
 }
 
@@ -118,8 +193,15 @@
   z-index: 2;
 }
 
+/* Green neon on the active label, and only there. */
+.bt-tab[data-active="true"] .bt-tab-label {
+  color: var(--color-green-deep);
+  text-shadow: 0 0 18px rgb(11 122 85 / 0.28);
+}
+
 .bt-tab[data-active="true"] .bt-tab-n {
   color: var(--color-green);
+  text-shadow: 0 0 12px rgb(11 122 85 / 0.45);
 }
 
 .bt-tab[data-active="true"]::after {
@@ -149,6 +231,7 @@
   transform: scaleX(0);
   transform-origin: left center;
   background: var(--color-green);
+  box-shadow: 0 0 10px rgb(11 122 85 / 0.85);
 }
 
 .bt-tab-progress > span[data-on="true"] {
@@ -174,7 +257,7 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.15rem 0 0.9rem;
+  padding: 0.85rem 0 0.7rem;
   border-bottom: 1px solid var(--color-line);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -192,7 +275,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 2.5rem;
   align-items: center;
-  padding: 2.25rem 0 1.75rem;
+  padding: 1.6rem 0 1.25rem;
 }
 
 /* No-JS + no active tab: only the first pane is shown by the CSS default. */
@@ -335,7 +418,7 @@
    one and is rotated a couple of degrees — a stack, not a carousel. */
 .bt-deck {
   position: relative;
-  min-height: clamp(17rem, 26vw, 21rem);
+  min-height: clamp(15rem, 24vw, 19rem);
   /* Room on the top-right for the back card to show. */
   padding: 1.35rem 1.35rem 0 0;
   isolation: isolate;

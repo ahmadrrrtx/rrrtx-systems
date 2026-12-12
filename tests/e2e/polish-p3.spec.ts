@@ -157,7 +157,8 @@ test("desktop shelf projects cards on an arc, with keyboard and drag control", a
   await page.goto("/", { waitUntil: "load" });
   const shelf = page.locator("#work .work-shelf");
   const track = page.locator("#work .work-shelf-track");
-  const cards = page.locator("#work .work-shelf-track > li");
+  // Real cards only: the arc clones are a client-only enhancement.
+  const cards = page.locator('#work .work-shelf-track > li:not([data-clone="true"])');
   // Document-level scroll: no locator actionability to wait on, which is what
   // a smoothly-scrolling page makes unreliable.
   await jumpToSection(page, "work");
@@ -169,8 +170,10 @@ test("desktop shelf projects cards on an arc, with keyboard and drag control", a
   await expect
     .poll(() => shelfPanel.getAttribute("data-auto"), { timeout: 20_000 })
     .toBe("true");
+  // The stop control exists while the reel runs, and hovering reveals it.
   await expect(page.locator("#work .work-shelf-pause")).toHaveCount(1);
-  // The pause control is always enabled (the arrows are not, at either end).
+  await shelf.hover();
+  await expect(page.locator("#work .work-shelf-pause")).toHaveCSS("opacity", "1");
   await page.locator("#work .work-shelf-pause").click();
   await expect.poll(() => shelfPanel.getAttribute("data-auto")).toBe("false");
 
@@ -178,7 +181,8 @@ test("desktop shelf projects cards on an arc, with keyboard and drag control", a
   await expect(page.locator('#work .work-shelf-track > li[data-active="true"]')).toHaveCount(1, {
     timeout: 20_000,
   });
-  await expect(page.locator("#work .work-shelf-track > li[inert]")).toHaveCount(3);
+  // The six arc clones are inert too; only the real cards are counted here.
+  await expect(page.locator('#work .work-shelf-track > li[inert]:not([data-clone="true"])')).toHaveCount(3);
 
   // Depth: neighbours sit behind the presented card along Z, and their
   // rotation is mirrored on each side of the arc.
@@ -202,6 +206,18 @@ test("desktop shelf projects cards on an arc, with keyboard and drag control", a
   const turns = pushed.map((d) => Math.sign(d.turn));
   expect(turns.some((t) => t < 0)).toBe(true);
 
+  // The two arrows flank the deck and are never disabled: the reel loops.
+  const arrows = page.locator("#work .work-shelf-arrow");
+  await expect(arrows).toHaveCount(2);
+  const [prevBox, nextBox, cardBox] = await Promise.all([
+    page.locator("#work .work-shelf-arrow--prev").boundingBox(),
+    page.locator("#work .work-shelf-arrow--next").boundingBox(),
+    page.locator('#work .work-shelf-track > li[data-active="true"]').boundingBox(),
+  ]);
+  expect(prevBox!.x + prevBox!.width).toBeLessThan(cardBox!.x);
+  expect(nextBox!.x).toBeGreaterThan(cardBox!.x + cardBox!.width);
+  await expect(page.locator("#work .work-shelf-arrow:disabled")).toHaveCount(0);
+
   // Keyboard walks the shelf and the counter follows.
   const frame = page.locator("#work .work-shelf-frame");
   await frame.focus();
@@ -209,7 +225,12 @@ test("desktop shelf projects cards on an arc, with keyboard and drag control", a
   await expect(page.locator("#work .work-shelf-counter")).toHaveText("02 / 04");
   await page.keyboard.press("End");
   await expect(page.locator("#work .work-shelf-counter")).toHaveText("04 / 04");
-  await expect(page.locator("#work .work-shelf-track > li[inert]")).toHaveCount(3);
+  await expect(
+    page.locator('#work .work-shelf-track > li[inert]:not([data-clone="true"])'),
+  ).toHaveCount(3);
+  // The reel has no ends: one more step wraps to the first card.
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#work .work-shelf-counter")).toHaveText("01 / 04");
 
   // Only the active card exposes a reachable link: no duplicate tab stops.
   const reachable = await page.locator("#work .work-shelf-track a").evaluateAll((as) =>
@@ -252,6 +273,9 @@ test("shelf flattens under reduced motion: every card readable and reachable", a
     as.filter((a) => (a as HTMLElement).offsetParent !== null).length,
   );
   expect(reachable).toBe(4);
+  // With no reel running there is nothing to stop and nothing to step.
+  await expect(page.locator("#work .work-shelf-arrow")).toHaveCount(0);
+  await expect(page.locator("#work .work-shelf-pause")).toHaveCount(0);
 });
 
 test("shelf advances itself on arrival, then hands control to the reader", async ({ page, isMobile }) => {
@@ -271,7 +295,12 @@ test("shelf advances itself on arrival, then hands control to the reader", async
   // It walks forward without being touched.
   await expect.poll(() => counter.innerText(), { timeout: 15_000 }).not.toBe("01 / 04");
 
-  // Taking over ends the pass permanently.
+  // It is a reel, not a pass: past the last card it comes back round.
+  await expect.poll(() => counter.innerText(), { timeout: 25_000 }).toBe("01 / 04");
+  await expect.poll(() => shelf.getAttribute("data-auto"), { timeout: 5_000 }).toBe("true");
+
+  // The stop control is hover-revealed and ends the movement for good.
+  await shelf.hover();
   await page.locator("#work .work-shelf-pause").click();
   await expect.poll(() => shelf.getAttribute("data-auto")).toBe("false");
   const settled = await counter.innerText();

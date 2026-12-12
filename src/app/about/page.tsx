@@ -8,6 +8,7 @@ import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
+import { StackGrid } from "@/components/site/stack-grid";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -46,18 +47,18 @@ const VALUES = [
  * inventory is deliberately cut to these twelve.
  */
 const ENGINEERING_TOOLS = [
-  { name: "Next.js", category: "Framework" },
-  { name: "React", category: "Library" },
-  { name: "TypeScript", category: "Language" },
-  { name: "Tailwind", category: "Styling" },
-  { name: "Turso", category: "Database" },
-  { name: "Drizzle", category: "ORM" },
-  { name: "Python", category: "AI & Scripts" },
-  { name: "Vercel", category: "Hosting" },
-  { name: "Cloudflare", category: "CDN" },
-  { name: "GitHub", category: "Version Control" },
-  { name: "Stripe", category: "Payments" },
-  { name: "Make.com", category: "Automation" },
+  { name: "Next.js", category: "Framework", note: "Routing, rendering and the build — one codebase from page to API." },
+  { name: "React", category: "Library", note: "The interface layer; server-first, interactive only where it earns it." },
+  { name: "TypeScript", category: "Language", note: "Types at the boundaries, so a bad shape fails the build, not the customer." },
+  { name: "Tailwind", category: "Styling", note: "Design tokens in one place; no orphaned stylesheet to inherit later." },
+  { name: "Turso", category: "Database", note: "SQLite at the edge — real SQL, low latency, no cluster to babysit." },
+  { name: "Drizzle", category: "ORM", note: "Typed queries that read like the schema, and migrations you can review." },
+  { name: "Python", category: "AI & Scripts", note: "The language the models, scrapers and scheduled agents actually speak." },
+  { name: "Vercel", category: "Hosting", note: "Preview per commit, instant rollback, and a deploy that is one push." },
+  { name: "Cloudflare", category: "CDN", note: "DNS, caching and the edge rules in front of everything we ship." },
+  { name: "GitHub", category: "Version Control", note: "History, review and CI — the source is yours from the first commit." },
+  { name: "Stripe", category: "Payments", note: "Subscriptions and one-off charges with webhooks we actually handle." },
+  { name: "Make.com", category: "Automation", note: "Visual scenarios for the workflows that change weekly, not yearly." },
 ] as const;
 
 export default function AboutPage() {
@@ -147,42 +148,52 @@ export default function AboutPage() {
         <section
           id="engineering"
           aria-label="Engineering"
-          className="bg-ink py-24 text-paper"
+          /* The stack is its own band: ink, with a machined edge at the top and a
+             green hairline at the foot, so it reads as a distinct plate sitting
+             between the page above and the footer below rather than as the
+             footer's first paragraph. */
+          className="stack-band bg-ink py-24 text-paper"
         >
           <Container>
             <Reveal>
-              <Kicker className="text-green-soft">Engineering</Kicker>
-              <SectionHeading className="mt-4 max-w-[26ch] text-paper">
-                Our Stack — Every Layer Selected, Never Default
-              </SectionHeading>
-              <p className="mt-4 max-w-[62ch] text-body text-paper/70">
+              <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
+                <div>
+                  <Kicker className="text-green-soft">Engineering</Kicker>
+                  <SectionHeading className="mt-4 max-w-[26ch] text-paper">
+                    Our Stack — Every Layer Selected, Never Default
+                  </SectionHeading>
+                </div>
+                <p className="max-w-[42ch] text-small text-paper/60">
+                  {ENGINEERING_TOOLS.length} tools, chosen per layer. Point at any
+                  of them to see what it is doing in a build.
+                </p>
+              </div>
+              <p className="mt-5 max-w-[62ch] text-body text-paper/70">
                 The complete RRRTX Systems stack: frameworks, languages, data
                 layers, infrastructure and AI tooling — selected per system,
                 owned end to end.
               </p>
             </Reveal>
-            <ul className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
-              {ENGINEERING_TOOLS.map((tool, index) => (
-                <li key={tool.name} className="border-t border-white/15 pt-4">
-                  <Reveal delay={index * 0.04}>
-                    <p className="text-body font-bold text-paper">{tool.name}</p>
-                    <p className="mt-1 font-mono text-label text-green-soft">
-                      {tool.category}
-                    </p>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-            <Reveal className="mt-14">
-              <p className="text-small text-paper/60">
-                Curious how it fits together?{" "}
-                <Link
-                  href="/systems"
-                  className="text-green-soft underline-offset-4 hover:underline"
-                >
-                  See the three systems
-                </Link>
-              </p>
+
+            <Reveal className="mt-10">
+              <StackGrid tools={ENGINEERING_TOOLS} />
+            </Reveal>
+
+            <Reveal className="mt-12">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+                <p className="text-small text-paper/60">
+                  Curious how it fits together?{" "}
+                  <Link
+                    href="/systems"
+                    className="text-green-soft underline-offset-4 hover:underline"
+                  >
+                    See the four systems
+                  </Link>
+                </p>
+                <p className="font-mono text-label uppercase tracking-[0.08em] text-paper/40">
+                  Selected · not default
+                </p>
+              </div>
             </Reveal>
           </Container>
         </section>

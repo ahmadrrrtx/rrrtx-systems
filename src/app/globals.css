@@ -599,6 +599,49 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   font-weight: 600;
 }
 
+/* ── the engineering stack band (About) ─────────────────────────────────────
+   The stack sits directly above the footer, and both are ink. Without an edge
+   the two would read as one slab. So the band gets a light hairline at its top
+   (the page above is paper, so this is the whole boundary it needs), a soft
+   cast under its top edge, and a green rule at its foot — the same machined
+   seam the section cards use, which is what makes it a plate rather than a
+   paragraph. */
+.stack-band {
+  position: relative;
+  isolation: isolate;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+.stack-band::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(11 122 85 / 0.55) 22%,
+    rgb(95 227 168 / 0.8) 50%,
+    rgb(11 122 85 / 0.55) 78%,
+    transparent 100%
+  );
+}
+
+.stack-band::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(95 227 168 / 0.28) 30%,
+    rgb(95 227 168 / 0.4) 50%,
+    rgb(95 227 168 / 0.28) 70%,
+    transparent 100%
+  );
+}
+
 /* ── P1 hero "The Live System" — docs/HERO-PLAN.md (D1 hero-scoped hexes, §4 entrance) ── */
 
 /* Opening chapters act like two cards: the opaque next chapter moves over

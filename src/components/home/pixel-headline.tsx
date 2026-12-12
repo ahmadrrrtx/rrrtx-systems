@@ -3,6 +3,9 @@
 import { useEffect, useRef } from "react";
 import "./pixel-headline.css";
 
+/** The paper the headline sits on — the eraser's only colour. */
+const PAPER = "#faf9f7";
+
 type Props = {
   /** Two lines, set large. Keep it short — every glyph becomes dots. */
   lines: string[];
@@ -54,8 +57,10 @@ export function PixelHeadline({ lines, label }: Props) {
       const rect = wrap.getBoundingClientRect();
       width = Math.max(1, Math.round(rect.width));
       height = Math.max(1, Math.round(rect.height));
-      // Smaller grid on small screens, or the letters lose their counters.
-      spacing = width < 520 ? 2.8 : width < 900 ? 3.1 : 3.4;
+      // A tighter grid than a decorative halftone: this is a headline people
+      // have to read, so the dots close up enough for the counters of "e", "a"
+      // and "s" to survive at every width.
+      spacing = width < 520 ? 2.5 : width < 900 ? 2.7 : 2.9;
 
       const off = document.createElement("canvas");
       off.width = width;
@@ -64,11 +69,14 @@ export function PixelHeadline({ lines, label }: Props) {
       if (!octx) return;
 
       // Fit the type to the box: size by width first, then clamp to height.
+      // The width term is what actually drives the size — a wider box now
+      // means bigger glyphs, which is what makes the dots read as letterforms
+      // instead of texture.
       let size = height / lines.length / 1.12;
       octx.font = `800 ${size}px ${family}`;
       const widest = Math.max(...lines.map((line) => octx.measureText(line).width || 1));
-      size *= (width * 0.99) / widest;
-      size = Math.min(size, (height / lines.length) * 1.16);
+      size *= (width * 1.0) / widest;
+      size = Math.min(size, (height / lines.length) * 1.2);
       octx.font = `800 ${size}px ${family}`;
       octx.textAlign = "left";
       octx.textBaseline = "alphabetic";
@@ -106,6 +114,12 @@ export function PixelHeadline({ lines, label }: Props) {
         }
       }
       dots = next;
+      dx = new Float32Array(dots.length);
+      dy = new Float32Array(dots.length);
+      vx = new Float32Array(dots.length);
+      vy = new Float32Array(dots.length);
+      lx = new Float32Array(dots.length);
+      ly = new Float32Array(dots.length);
     };
 
     const resize = () => {
@@ -121,14 +135,13 @@ export function PixelHeadline({ lines, label }: Props) {
 
     const pointer = { x: -9999, y: -9999, ex: -9999, ey: -9999, active: false };
     let frame = 0;
-    let started = 0;
 
     const onMove = (event: PointerEvent) => {
       const rect = wrap.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
       if (!pointer.active) {
-        // No sweep-in on first entry: the swell starts where the cursor is.
+        // No sweep-in on first entry: the disturbance starts where the cursor is.
         pointer.ex = pointer.x;
         pointer.ey = pointer.y;
         pointer.active = true;
@@ -141,16 +154,38 @@ export function PixelHeadline({ lines, label }: Props) {
       pointer.y = -9999;
     };
 
-    const REACH = 200;
+    /* How far the cursor's influence reaches, and how hard it shoves. */
+    const REACH = 132;
+    const PUSH = 1.5;
+    /* Dots are shoved aside like children, not launched: they slide out of the
+       cursor's way and drift back. Without a cap they accelerate every frame
+       they stay in reach and smear into streaks. */
+    const MAX_SHIFT = 15;
+    /* Spring constants: the dots are scattered children, not a rigid mask —
+       they get shoved aside, overshoot a little, then find their way home. */
+    const SPRING = 0.16;
+    const DAMPING = 0.8;
+
+    /* Per-dot displacement and velocity, allocated once per sample so the paint
+       loop never allocates. 30k dots is ~3 typed arrays, which is nothing next
+       to the per-frame garbage of an object per dot. */
+    let dx = new Float32Array(0);
+    let dy = new Float32Array(0);
+    let vx = new Float32Array(0);
+    let vy = new Float32Array(0);
+    /* Where each dot was last drawn, so its trail can be erased next frame. */
+    let lx = new Float32Array(0);
+    let ly = new Float32Array(0);
 
     /**
      * The ink is painted once into an offscreen bitmap. Repainting ~30k dots
-     * every frame for an idle shimmer cost roughly 20fps on a mid laptop for no
-     * real gain, so the resting headline is static and only the cursor's green
-     * swell is drawn live. That keeps the cost proportional to the pointer, not
-     * to the type.
+     * every frame just to hold the resting headline cost roughly 20fps on a mid
+     * laptop for no real gain, so the resting type is static and only the dots
+     * the cursor is disturbing are drawn live. That keeps the cost proportional
+     * to the disturbance, not to the amount of type.
      */
     let inkLayer: HTMLCanvasElement | null = null;
+    let inkBlank = false;
 
     const paintInk = () => {
       const off = document.createElement("canvas");
@@ -163,25 +198,31 @@ export function PixelHeadline({ lines, label }: Props) {
       const TIERS = 6;
       const paths: Path2D[] = Array.from({ length: TIERS }, () => new Path2D());
       for (const dot of dots) {
-        // Coverage: solid where the glyph is solid, lighter on antialiased edges.
-        const shade = Math.min(1, 0.8 + dot.edge * 0.2);
-        const radius = spacing * (0.34 + shade * 0.16);
+        // Coverage: solid where the glyph is solid, slightly lighter on the
+        // antialiased edge. The radius is just under half the pitch, so
+        // neighbouring dots meet and the letterforms read as ink rather than
+        // as a field of specks — with a hairline of paper left between them so
+        // it still reads as pixels.
+        const shade = Math.min(1, 0.86 + dot.edge * 0.14);
+        const radius = spacing * (0.42 + shade * 0.1);
         const tier = Math.min(TIERS - 1, Math.floor(dot.edge * TIERS));
         paths[tier].moveTo(dot.x + radius, dot.y);
         paths[tier].arc(dot.x, dot.y, radius, 0, Math.PI * 2);
         paths[tier].closePath();
       }
       for (let i = 0; i < TIERS; i += 1) {
-        ictx.fillStyle = `rgb(16 18 16 / ${(0.72 + (i / (TIERS - 1)) * 0.28).toFixed(3)})`;
+        ictx.fillStyle = `rgb(14 16 14 / ${(0.9 + (i / (TIERS - 1)) * 0.1).toFixed(3)})`;
         ictx.fill(paths[i]);
       }
       inkLayer = off;
+      inkBlank = false;
     };
 
+    /** Paper-coloured batched eraser: where a dot left home, its ink must go. */
     const paint = () => {
       if (pointer.active) {
-        pointer.ex += (pointer.x - pointer.ex) * 0.16;
-        pointer.ey += (pointer.y - pointer.ey) * 0.16;
+        pointer.ex += (pointer.x - pointer.ex) * 0.22;
+        pointer.ey += (pointer.y - pointer.ey) * 0.22;
       }
 
       ctx.clearRect(0, 0, width, height);
@@ -192,41 +233,124 @@ export function PixelHeadline({ lines, label }: Props) {
         ctx.restore();
       }
 
-      // Only the dots the cursor can actually reach are touched each frame.
-      if (pointer.active) {
-        const TIERS = 6;
-        const green: Path2D[] = Array.from({ length: TIERS }, () => new Path2D());
-        let touched = 0;
-        for (const dot of dots) {
-          const dx = dot.x - pointer.ex;
-          const dy = dot.y - pointer.ey;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist >= REACH) continue;
-          const k = 1 - dist / REACH;
-          // Smoothstep: soft shoulder, solid core under the cursor.
-          const heat = k * k * (3 - 2 * k);
-          if (heat < 0.06) continue;
-          touched += 1;
-          // The dot swells where the light is, so the green reads as a glow
-          // rather than a flat overlay. Nothing moves, so no reflow.
-          const radius = spacing * (0.3 + heat * 0.42);
-          const tier = Math.min(TIERS - 1, Math.floor(heat * TIERS));
-          green[tier].moveTo(dot.x + radius, dot.y);
-          green[tier].arc(dot.x, dot.y, radius, 0, Math.PI * 2);
-          green[tier].closePath();
+      const n = dots.length;
+      if (n === 0) {
+        frame = window.requestAnimationFrame(paint);
+        return;
+      }
+
+      // ── physics: shove, then spring home ──────────────────────────────────
+      /*
+       * Cost note, learned the hard way: the first version drew every displaced
+       * dot as a canvas arc into a Path2D and filled the tiers. With the whole
+       * neighbourhood moving that is ~12k beziers a frame and it measured 12fps
+       * on a desk machine. Two changes fixed it and neither is visible at this
+       * pitch: an eraser rectangle that covers the dot's whole swept path, and
+       * square blits for the moving dots. A dot is 2.9px across — a square and
+       * a disc are the same pixel at that size, and fillRect allocates no path.
+       */
+      const reach2 = REACH * REACH;
+      const HOT = 6;
+      const hotBins: number[][] = Array.from({ length: HOT }, () => []);
+      let moved = 0;
+      let dirty = false;
+      const half = spacing * 0.5;
+
+      for (let i = 0; i < n; i += 1) {
+        const dot = dots[i];
+
+        if (pointer.active) {
+          const ox = dot.x + dx[i] - pointer.ex;
+          const oy = dot.y + dy[i] - pointer.ey;
+          const dist2 = ox * ox + oy * oy;
+          if (dist2 < reach2) {
+            const dist = Math.sqrt(dist2) || 1;
+            const k = 1 - dist / REACH;
+            // Smoothstep: a soft shoulder with a firm core right under the
+            // pointer, so even a small move is felt at once.
+            const heat = k * k * (3 - 2 * k);
+            vx[i] += (ox / dist) * heat * PUSH;
+            vy[i] += (oy / dist) * heat * PUSH;
+          }
         }
-        for (let i = 0; i < TIERS; i += 1) {
-          const alpha = (0.2 + (i / (TIERS - 1)) * 0.78) * 0.95;
-          ctx.fillStyle = `rgb(11 122 85 / ${alpha.toFixed(3)})`;
-          ctx.fill(green[i]);
+
+        const atRest = dx[i] === 0 && dy[i] === 0 && vx[i] === 0 && vy[i] === 0;
+        if (atRest && lx[i] === 0 && ly[i] === 0) continue;
+
+        if (!atRest) {
+          vx[i] += -dx[i] * SPRING;
+          vy[i] += -dy[i] * SPRING;
+          vx[i] *= DAMPING;
+          vy[i] *= DAMPING;
+          dx[i] += vx[i];
+          dy[i] += vy[i];
+
+          // Hard cap: past this a dot stops being a neighbour and becomes a
+          // speck in the wrong place.
+          const shift = Math.hypot(dx[i], dy[i]);
+          if (shift > MAX_SHIFT) {
+            dx[i] = (dx[i] / shift) * MAX_SHIFT;
+            dy[i] = (dy[i] / shift) * MAX_SHIFT;
+            vx[i] = 0;
+            vy[i] = 0;
+          }
+
+          // Settle: kill the last sub-pixel jitter so the loop can idle.
+          if (Math.abs(dx[i]) < 0.04 && Math.abs(dy[i]) < 0.04) {
+            dx[i] = 0;
+            dy[i] = 0;
+            vx[i] = 0;
+            vy[i] = 0;
+          }
         }
-        wrap.dataset.pixelHot = touched > 0 ? "true" : "false";
+
+        const nx = dot.x + dx[i];
+        const ny = dot.y + dy[i];
+        const wasOut = lx[i] !== 0 || ly[i] !== 0;
+        const isOut = dx[i] !== 0 || dy[i] !== 0;
+        if (!wasOut && !isOut) continue;
+
+        // One paper rectangle covering where the dot was, where it is now, and
+        // where it was drawn last frame: erases its old ink and its own trail.
+        const minX = Math.min(dot.x, nx, lx[i] || nx) - half;
+        const minY = Math.min(dot.y, ny, ly[i] || ny) - half;
+        const maxX = Math.max(dot.x, nx, lx[i] || nx) + half;
+        const maxY = Math.max(dot.y, ny, ly[i] || ny) + half;
+        if (!dirty) {
+          ctx.fillStyle = PAPER;
+          dirty = true;
+        }
+        ctx.fillRect(minX, minY, maxX - minX + 1, maxY - minY + 1);
+
+        lx[i] = isOut ? nx : 0;
+        ly[i] = isOut ? ny : 0;
+        if (!isOut) continue;
+
+        moved += 1;
+        // Bin by how far it has been thrown: further = brighter green.
+        const heat = Math.min(1, Math.hypot(dx[i], dy[i]) / 11);
+        hotBins[Math.min(HOT - 1, Math.floor(heat * HOT))].push(nx, ny);
+      }
+
+      if (moved > 0) {
+        for (let b = 0; b < HOT; b += 1) {
+          const bin = hotBins[b];
+          if (bin.length === 0) continue;
+          // Rest: ink. Displaced: brand green, brightest at the cursor's core.
+          // 14/16/14 (ink) → 11/122/85 (green) → 52/211/153 (green-dark).
+          const t = b / (HOT - 1);
+          ctx.fillStyle = `rgb(${Math.round(14 + t * 38)} ${Math.round(16 + t * 195)} ${Math.round(14 + t * 139)})`;
+          const size = spacing * (0.86 + t * 0.24);
+          for (let j = 0; j < bin.length; j += 2) {
+            ctx.fillRect(bin[j] - size / 2, bin[j + 1] - size / 2, size, size);
+          }
+          bin.length = 0;
+        }
+        if (wrap.dataset.pixelHot !== "true") wrap.dataset.pixelHot = "true";
       } else if (wrap.dataset.pixelHot === "true") {
         wrap.dataset.pixelHot = "false";
       }
 
-      // Idle: no repaint needed until the pointer moves again. A slow tick keeps
-      // the eased return smooth without burning a frame budget doing nothing.
       frame = window.requestAnimationFrame(paint);
     };
 

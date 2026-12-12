@@ -165,14 +165,27 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
       // whose kicker would sit behind the nav.
       const header = document.querySelector<HTMLElement>("[data-site-header]");
       const headerH = header?.offsetHeight ?? 0;
-      const fits = content > 0 && content <= window.innerHeight - headerH - 8;
-      section.dataset.capSticky = fits ? "on" : "off";
+      const slack = window.innerHeight - headerH - 8 - content;
+      const fits = content > 0 && slack >= 0;
+      /*
+       * A card that overflows the viewport by a little does not have to give up
+       * the sticky card gesture. The hero card gets its lift from exactly this
+       * arithmetic: it is taller than the window, so it pins by its BOTTOM edge
+       * (a negative sticky top) and the remaining travel carries it up and out
+       * of the way. We borrow that, but only for a small overflow — a phone
+       * card is hundreds of pixels too tall, and bottom-pinning one of those
+       * would strand its headline off-screen. Those stay in ordinary flow.
+       */
+      const lift = !fits && slack >= -220;
+      section.dataset.capSticky = fits ? "on" : lift ? "lift" : "off";
       // The span wrapper sizes itself from this, so it never reserves more space
       // than the card needs. The flag is written last and only when it changes,
       // so the ResizeObserver below cannot loop on its own writes.
       const span = section.parentElement;
       if (span) {
         span.style.setProperty("--cap-card-h", `${Math.round(content)}px`);
+        // Only a card that fully fits reserves hold space; a lifting card gets
+        // its travel from its own overflow, so it must not reserve any.
         const next = fits ? "hold" : "inline";
         if (span.dataset.capSpan !== next) span.dataset.capSpan = next;
       }

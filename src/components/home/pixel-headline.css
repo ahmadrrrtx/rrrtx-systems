@@ -6,9 +6,10 @@
 .pixel-headline {
   position: relative;
   width: 100%;
-  /* The box the type is fitted into. Two lines at this ratio matches the old
-     two-line display setting. */
-  height: clamp(6rem, 9.5vw, 8.75rem);
+  /* The box the type is fitted into: tall enough that two lines at a heavier
+     optical weight than before still close up, without the dead band that a
+     taller box would leave under the second line. */
+  height: clamp(6.6rem, 10.4vw, 9.6rem);
 }
 
 /* The accessible heading: present for search and screen readers, not painted.

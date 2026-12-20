@@ -873,6 +873,27 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   pointer-events: none;
   transform: translate(calc(-50% + var(--hero-core-x, 0px)), calc(-50% + var(--hero-core-y, 0px)));
 }
+/* ≥768: the mark owns the clear centre-left stage (the corner copy
+   panel must never touch it); the light field's convergence follows. */
+@media (min-width: 768px) {
+  .hero-core {
+    left: 38%;
+  }
+}
+/* the filament's crown — aligned to the mark via --hero-center-x */
+.hero-filament-crown {
+  position: absolute;
+  top: 7%;
+  left: var(--hero-center-x, 50%);
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 10px solid rgb(0 179 104 / 0.55);
+  z-index: 1;
+  pointer-events: none;
+}
 .hero-core-float {
   position: absolute;
   inset: 0;

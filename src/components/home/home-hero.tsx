@@ -67,8 +67,6 @@ function HeroNetwork() {
         <path d="M378 506 h10" strokeLinecap="round" />
         <path d="M812 506 h10" strokeLinecap="round" />
       </g>
-      {/* the filament's marker — the spine's crown */}
-      <path d="M534 44 L546 44 L540 54 Z" fill="#00b368" fillOpacity="0.55" />
       {/* live energy: small sparks gliding along the scaffold */}
       <g className="net-dots">
         <circle r="2.6" fill="#00b368" fillOpacity="0.85">
@@ -251,6 +249,8 @@ export function HomeHero() {
       <div className="hero-dotgrid" aria-hidden="true" />
       <HeroLightsGL />
       <HeroNetwork />
+      {/* the filament's crown — rides the mark's centre */}
+      <div className="hero-filament-crown" aria-hidden="true" />
       <CenterMark />
       <Container className="relative z-10 flex min-h-[calc(100svh-1.5rem)] flex-col pt-24 pb-10">
         <div className="hero-layout flex flex-1 flex-col gap-10 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr_auto] md:gap-x-8">

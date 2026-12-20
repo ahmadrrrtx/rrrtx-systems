@@ -309,8 +309,9 @@ export default function HeroLightsGL() {
         if (hero && core) {
           const hr = hero.getBoundingClientRect();
           const cr = core.getBoundingClientRect();
-          (uniforms!.uCenterX as { value: number }).value =
-            (cr.left + cr.width / 2 - hr.left) / Math.max(hr.width, 1);
+          const cx = (cr.left + cr.width / 2 - hr.left) / Math.max(hr.width, 1);
+          (uniforms!.uCenterX as { value: number }).value = cx;
+          hero.style.setProperty("--hero-center-x", `${(cx * 100).toFixed(2)}%`);
         }
       };
       resize();

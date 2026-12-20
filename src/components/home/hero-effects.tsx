@@ -151,6 +151,51 @@ export function HeroEffects() {
     };
   }, []);
 
+  // The mark is reactive: it tilts toward the pointer and its sheen
+  // slides with it (≤5°, damped by CSS). Off for coarse pointers / RM.
+  // Reduced motion also freezes the scaffold's gliding sparks (SMIL).
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>('section[aria-label="Introduction"]');
+    const mark = hero?.querySelector<HTMLElement>(".hero-core-mark");
+    const sheen = hero?.querySelector<HTMLElement>(".hero-core-sheen");
+    const network = hero?.querySelector<SVGSVGElement>(".hero-network");
+    if (!hero || !mark || !sheen) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const applyStatic = () => {
+      if (reduced.matches) network?.pauseAnimations();
+      else network?.unpauseAnimations();
+    };
+    applyStatic();
+    reduced.addEventListener("change", applyStatic);
+    if (reduced.matches || !window.matchMedia("(pointer: fine)").matches) return () => {
+      reduced.removeEventListener("change", applyStatic);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const r = hero.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
+      const ny = ((e.clientY - r.top) / Math.max(r.height, 1)) * 2 - 1;
+      mark.style.setProperty("--tilt-x", `${(-ny * 5).toFixed(2)}deg`);
+      mark.style.setProperty("--tilt-y", `${(nx * 5).toFixed(2)}deg`);
+      sheen.style.setProperty("--sheen-x", `${(nx * 3.2).toFixed(2)}px`);
+      sheen.style.setProperty("--sheen-y", `${(ny * 3.2).toFixed(2)}px`);
+    };
+    const onLeave = () => {
+      mark.style.setProperty("--tilt-x", "0deg");
+      mark.style.setProperty("--tilt-y", "0deg");
+      sheen.style.setProperty("--sheen-x", "0px");
+      sheen.style.setProperty("--sheen-y", "0px");
+    };
+    hero.addEventListener("pointermove", onMove, { passive: true });
+    hero.addEventListener("pointerleave", onLeave);
+    return () => {
+      reduced.removeEventListener("change", applyStatic);
+      hero.removeEventListener("pointermove", onMove);
+      hero.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
   return (
     <div
       aria-hidden="true"

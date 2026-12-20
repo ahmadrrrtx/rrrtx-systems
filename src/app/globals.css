@@ -867,20 +867,12 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(240px, 24vw, 340px);
+  width: clamp(300px, 28vw, 430px);
   aspect-ratio: 1;
   z-index: 1;
   pointer-events: none;
   transform: translate(calc(-50% + var(--hero-core-x, 0px)), calc(-50% + var(--hero-core-y, 0px)));
 }
-/* ≥768: the mark sits in the clear centre zone between the columns (the
-   copy panel's translucent edge must not wash its leg), and the whole
-   light system's convergence follows it. */
-@media (min-width: 768px) {
-  .hero-core {
-    left: 45%;
-  }
-  }
 .hero-core-float {
   position: absolute;
   inset: 0;
@@ -894,6 +886,12 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   height: auto;
   display: block;
   filter: drop-shadow(0 22px 34px rgb(16 18 16 / 0.16));
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.hero-core-sheen {
+  transform: translate(var(--sheen-x, 0px), var(--sheen-y, 0px));
+  transition: transform 550ms ease-out;
 }
 .hero-core-shadow {
   position: absolute;
@@ -949,6 +947,17 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
 }
 .hero-network {
   z-index: 0;
+}
+/* living scaffold: nodes breathe (SMIL glides the dots) */
+.net-nodes rect {
+  animation: node-breathe 6s ease-in-out infinite;
+}
+.net-nodes rect:nth-child(2) { animation-delay: -1.5s; }
+.net-nodes rect:nth-child(3) { animation-delay: -3s; }
+.net-nodes rect:nth-child(4) { animation-delay: -4.5s; }
+@keyframes node-breathe {
+  0%, 100% { fill-opacity: 0.14; }
+  50% { fill-opacity: 0.38; }
 }
 .hero-lights-footline {
   position: absolute;
@@ -1049,12 +1058,16 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
    copy stays crisp over the light layer. */
 @media (max-width: 767px) {
   .hero-core {
-    top: 66%;
-    width: min(58vw, 240px);
+    top: 60%;
+    width: min(64vw, 280px);
   }
   .hero-copy-panel {
     padding: 22px 20px;
     background: rgb(250 249 247 / 0.82);
+  }
+  .hero-cta-col {
+    margin-top: auto;
+    padding-top: 0;
   }
 }
 
@@ -1075,10 +1088,15 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   .hero-core-float,
   .hero-arcs-neon,
   .hero-signal-rings.is-pulsing i,
+  .net-nodes rect,
   .hero-lights-canvas {
     animation: none !important;
   }
   .hero-lights-canvas {
     opacity: 1;
+  }
+  .hero-core-mark,
+  .hero-core-sheen {
+    transition: none;
   }
 }

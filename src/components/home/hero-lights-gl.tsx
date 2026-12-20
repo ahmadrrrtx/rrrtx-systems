@@ -98,7 +98,7 @@ void main() {
     float si = mod(fi, 4.0);
 
     float k = clamp(abs(p.x) / max(halfW, 0.0001), 0.0, 1.0);
-    float spread = (0.12 + si * 0.105) * side;
+    float spread = (0.13 + si * 0.125) * side;
     float wob = sin(p.x * 1.9 + t * 0.3 + fi * 1.71) * 0.045 * (0.25 + 0.75 * k);
     float sweep = pow(smoothstep(0.03, 0.95, k), 1.35);
     float cy = spread * sweep + wob;

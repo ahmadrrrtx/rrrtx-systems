@@ -5,23 +5,24 @@ import { useEffect } from "react";
 /**
  * HeroExit — the page-turn dismissal driver.
  *
- * Scroll scrubs the hero's exit like a card being lifted away: the whole
- * section tilts back on a bottom pivot (rotateX under the frame's
- * perspective), drifts up and scales down a touch, while the lights go
- * out mid-tilt and the copy fades a beat later. A soft lift shadow
- * breathes in under the card. Then the next section's seam completes
- * the page change.
+ * The hero pins (sticky) inside a taller tilt runway; scroll progress
+ * through the runway scrubs the dismissal like a card lifted off a
+ * desk: the section tilts back on a bottom pivot under the frame's
+ * perspective, drifts up and eases down in scale while the lights go
+ * out early and the whole card (paper ground included) fades a beat
+ * later — revealing the second section rising underneath in the same
+ * scroll. A soft lift shadow breathes in under the card.
  *
- * All motion is transform/opacity via CSS custom properties written on
- * the tilt frame (so the shadow slab and the section share one set):
+ * Vars (written on the frame so the shadow slab and the section share
+ * one set):
  *   --exit-rx / --exit-s / --exit-y — the card transform
  *   --lights-o  — the light field, network, rings (fade first)
- *   --content-o — copy, CTAs, mark, proof (fade a beat later)
+ *   --content-o — the whole card incl. paper ground (fade later)
  *   --shadow-o  — the lift shadow
  *
- * Inert under prefers-reduced-motion (plain scroll). Values are lerped
- * toward their scroll targets each frame for a buttery, scrubbed feel
- * that works in both scroll directions.
+ * Inert under prefers-reduced-motion (the runway collapses in CSS and
+ * the page scrolls plainly). Values are lerped toward their scroll
+ * targets each frame — buttery and reversible in both directions.
  */
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -49,23 +50,24 @@ export default function HeroExit() {
     };
 
     const tick = () => {
-      const r = hero.getBoundingClientRect();
-      const h = Math.max(r.height, 1);
-      // 1 slightly before the hero fully leaves, so the card is gone
-      // by the time the next section's seam arrives.
-      const target = clamp01(-r.top / (h * 0.72));
+      const fr = frame.getBoundingClientRect();
+      const hh = hero.offsetHeight || window.innerHeight;
+      const runway = Math.max(fr.height - hh, 1);
+      const target = clamp01(-fr.top / runway);
       q += (target - q) * 0.14;
       if (Math.abs(target - q) < 0.0008) q = target;
 
-      const tilt = smoothstep(0.3, 1, q);
-      set("--exit-rx", `${(tilt * 13).toFixed(2)}deg`);
-      set("--exit-s", (1 - tilt * 0.05).toFixed(4));
-      set("--exit-y", `${(-tilt * 3.2).toFixed(2)}vh`);
-      set("--lights-o", (1 - smoothstep(0.26, 0.7, q)).toFixed(3));
-      set("--content-o", (1 - smoothstep(0.48, 0.9, q)).toFixed(3));
+      // The bend is visible from the first flick; the second section's
+      // card rises underneath through the same scroll (layout-synced).
+      const tilt = smoothstep(0.1, 0.85, q);
+      set("--exit-rx", `${(tilt * 14).toFixed(2)}deg`);
+      set("--exit-s", (1 - tilt * 0.06).toFixed(4));
+      set("--exit-y", `${(-smoothstep(0.1, 0.95, q) * 9).toFixed(2)}vh`);
+      set("--lights-o", (1 - smoothstep(0.08, 0.5, q)).toFixed(3));
+      set("--content-o", (1 - smoothstep(0.42, 0.9, q)).toFixed(3));
       set(
         "--shadow-o",
-        (smoothstep(0.3, 0.62, q) * (1 - smoothstep(0.86, 1, q))).toFixed(3),
+        (smoothstep(0.1, 0.5, q) * (1 - smoothstep(0.82, 1, q))).toFixed(3),
       );
 
       raf = requestAnimationFrame(tick);

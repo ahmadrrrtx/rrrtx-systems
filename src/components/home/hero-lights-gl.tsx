@@ -360,7 +360,14 @@ export default function HeroLightsGL() {
         const hero = document.querySelector<HTMLElement>('section[aria-label="Introduction"]');
         const top = hero?.offsetTop ?? 0;
         const h = hero?.offsetHeight || window.innerHeight;
-        const p = Math.min(1, Math.max(0, (window.scrollY - top) / h));
+        let p = Math.min(1, Math.max(0, (window.scrollY - top) / h));
+        // With the tilt runway the hero pins: progress is the runway's,
+        // so the ribbon → filament story completes with the bend.
+        const frame = document.querySelector<HTMLElement>(".hero-tilt-frame");
+        if (frame) {
+          const runway = Math.max(frame.offsetHeight - h, 1);
+          p = Math.min(1, Math.max(0, (window.scrollY - frame.offsetTop) / runway));
+        }
         (uniforms.uP as { value: number }).value = frozen ? 0 : p;
         writeP(frozen ? 0 : p);
 

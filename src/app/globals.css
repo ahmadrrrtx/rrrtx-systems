@@ -1006,6 +1006,17 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   position: relative;
   perspective: 1300px;
   perspective-origin: 50% 100%;
+  /* the pinned runway: the hero bends here while the next section's
+     card rises underneath through the same scroll */
+  height: 168svh;
+  z-index: 3;
+}
+.hero-tilt-frame > .hero-scope {
+  position: sticky;
+  top: 0;
+  /* the whole card — paper ground included — dissolves as it lifts,
+     so the second page shows through the turning card */
+  opacity: var(--content-o, 1);
 }
 .hero-tilt-frame > .hero-scope,
 .hero-lift-shadow {
@@ -1014,7 +1025,10 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
 }
 .hero-lift-shadow {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(100svh - 1.5rem);
   pointer-events: none;
   box-shadow: 0 42px 90px rgb(16 18 16 / 0.35);
   opacity: var(--shadow-o, 0);
@@ -1026,14 +1040,15 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
 .hero-arcs-neon {
   opacity: var(--lights-o, 1);
 }
-.hero-layout,
-.hero-core,
-.hero-proof-strip,
-.hero-scroll-cue,
-.hero-lights-footline {
-  opacity: var(--content-o, 1);
+@media (max-width: 767px) {
+  .hero-tilt-frame {
+    height: 152svh;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-tilt-frame {
+    height: auto;
+  }
   .hero-tilt-frame > .hero-scope,
   .hero-lift-shadow {
     transform: none;

@@ -3,6 +3,7 @@ import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import HeroLightsGL from "@/components/home/hero-lights-gl";
 import { HeroEffects, Magnetic } from "@/components/home/hero-effects";
+import HeroExit from "@/components/home/hero-exit";
 
 /**
  * Locked proof strip (task §F) — three balanced stat blocks: each stat is
@@ -253,6 +254,9 @@ function CenterMark() {
  */
 export function HomeHero() {
   return (
+    <div className="hero-tilt-frame">
+      <div className="hero-lift-shadow" aria-hidden="true" />
+      <HeroExit />
     <section
       aria-label="Introduction"
       className="hero-scope relative overflow-hidden border-b border-line"
@@ -329,5 +333,6 @@ export function HomeHero() {
         <HeroEffects />
       </Container>
     </section>
+    </div>
   );
 }

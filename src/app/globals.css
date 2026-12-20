@@ -993,6 +993,52 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   0%, 100% { fill-opacity: 0.14; }
   50% { fill-opacity: 0.38; }
 }
+
+/* ── Hero exit choreography — the page-turn dismissal ─────────────────
+   Scroll scrubs the hero's exit like a card lifted off a desk: the whole
+   section tilts back on a bottom pivot (the frame supplies perspective),
+   drifts up and eases down in scale; the lights go out mid-tilt and the
+   copy fades a beat later while the next section's seam takes over. The
+   driver (hero-exit.tsx) writes the vars on the frame; defaults below
+   are the rest state, so the page is inert without JS or under
+   reduced motion. */
+.hero-tilt-frame {
+  position: relative;
+  perspective: 1300px;
+  perspective-origin: 50% 100%;
+}
+.hero-tilt-frame > .hero-scope,
+.hero-lift-shadow {
+  transform: translateY(var(--exit-y, 0px)) scale(var(--exit-s, 1)) rotateX(var(--exit-rx, 0deg));
+  transform-origin: 50% 100%;
+}
+.hero-lift-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: 0 42px 90px rgb(16 18 16 / 0.35);
+  opacity: var(--shadow-o, 0);
+}
+.hero-lights-gl,
+.hero-network,
+.hero-dotgrid,
+.hero-signal-rings,
+.hero-arcs-neon {
+  opacity: var(--lights-o, 1);
+}
+.hero-layout,
+.hero-core,
+.hero-proof-strip,
+.hero-scroll-cue,
+.hero-lights-footline {
+  opacity: var(--content-o, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-tilt-frame > .hero-scope,
+  .hero-lift-shadow {
+    transform: none;
+  }
+}
 .hero-lights-footline {
   position: absolute;
   left: 0;

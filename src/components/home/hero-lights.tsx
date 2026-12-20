@@ -42,7 +42,7 @@ function ribbonArc(y0: number, y1: number) {
 type Cubic = readonly [number, number, number, number, number, number, number, number];
 
 /** The bright core filament (left side) — also sampled by the pulses. */
-const CORE_LEFT: Cubic = [-60, 344, 200, 306, 430, 350, 660, 362];
+const CORE_LEFT: Cubic = [-60, 344, 200, 306, 430, 352, 600, 360];
 
 function cubicAt(t: number, c: Cubic): [number, number] {
   const u = 1 - t;
@@ -142,7 +142,7 @@ export default function HeroLights() {
           last.glow = glowKey;
           glow.setAttribute("rx", (180 * (1 - merge * 0.55)).toFixed(1));
           glow.setAttribute("cy", (360 + ty).toFixed(1));
-          glow.setAttribute("opacity", (0.34 * (1 - fall * 0.35)).toFixed(3));
+          glow.setAttribute("opacity", (0.26 * (1 - fall * 0.35)).toFixed(3));
         }
       }
 
@@ -283,7 +283,7 @@ export default function HeroLights() {
       className="lights-ribbon"
       d={ribbonArc(extra === "a" ? 198 : extra === "b" ? 492 : extra === "c" ? 252 : 452, extra === "a" ? 352 : extra === "b" ? 372 : extra === "c" ? 348 : 380)}
       stroke="url(#ribbon-haze)"
-      strokeWidth={extra === "a" ? 150 : extra === "b" ? 120 : extra === "c" ? 56 : 46}
+      strokeWidth={extra === "a" ? 110 : extra === "b" ? 85 : extra === "c" ? 42 : 34}
       strokeLinecap="round"
       fill="none"
       opacity={opacity}
@@ -363,31 +363,31 @@ export default function HeroLights() {
         </g>
 
         {/* The convergence eye — calm light behind the mark */}
-        <ellipse data-lights-glow cx="600" cy="360" rx="180" ry="150" fill="url(#eye-glow)" opacity="0.34" />
+        <ellipse data-lights-glow cx="600" cy="360" rx="180" ry="150" fill="url(#eye-glow)" opacity="0.26" />
 
         <g data-lights-body>
           {/* Broad + mid ribbons: left system, then the right mirror —
               all inside the fading group so the filament takes over. */}
           <g data-lights-broad opacity="1">
             <g filter="url(#lights-blur)">
-              {haze("a", 0.16)}
-              {haze("b", 0.13)}
+              {haze("a", 0.11)}
+              {haze("b", 0.09)}
             </g>
             <g filter="url(#lights-blur-sm)">
-              {haze("c", 0.2)}
-              {haze("d", 0.18)}
+              {haze("c", 0.15)}
+              {haze("d", 0.13)}
             </g>
             <path className="lights-ribbon" d={ribbonArc(286, 356)} stroke="#101210" strokeOpacity="0.12" strokeWidth="1.2" fill="none" />
             <path className="lights-ribbon" d={ribbonArc(420, 372)} stroke="#101210" strokeOpacity="0.1" strokeWidth="1.2" fill="none" />
             <path className="lights-ribbon" d={ribbonArc(230, 344)} stroke="#101210" strokeOpacity="0.06" strokeWidth="1" fill="none" />
             <g transform="translate(1200,0) scale(-1,1)">
               <g filter="url(#lights-blur)">
-                {haze("a", 0.16)}
-                {haze("b", 0.13)}
+                {haze("a", 0.11)}
+                {haze("b", 0.09)}
               </g>
               <g filter="url(#lights-blur-sm)">
-                {haze("c", 0.2)}
-                {haze("d", 0.18)}
+                {haze("c", 0.15)}
+                {haze("d", 0.13)}
               </g>
               <path className="lights-ribbon" d={ribbonArc(286, 356)} stroke="#101210" strokeOpacity="0.12" strokeWidth="1.2" fill="none" />
               <path className="lights-ribbon" d={ribbonArc(420, 372)} stroke="#101210" strokeOpacity="0.1" strokeWidth="1.2" fill="none" />

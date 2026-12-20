@@ -862,11 +862,22 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(280px, 30vw, 440px);
+  width: clamp(240px, 24vw, 340px);
   aspect-ratio: 1;
   z-index: 1;
   pointer-events: none;
   transform: translate(calc(-50% + var(--hero-core-x, 0px)), calc(-50% + var(--hero-core-y, 0px)));
+}
+/* ≥768: the mark sits in the clear centre zone between the columns (the
+   copy panel's translucent edge must not wash its leg), and the whole
+   light system's convergence follows it. */
+@media (min-width: 768px) {
+  .hero-core {
+    left: 45%;
+  }
+  .hero-lights-svg {
+    transform: translateX(-5%);
+  }
 }
 .hero-core-float {
   position: absolute;
@@ -1038,15 +1049,15 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
    copy stays crisp over the light layer. */
 @media (max-width: 767px) {
   .hero-core {
-    top: 63%;
-    width: min(72vw, 330px);
+    top: 66%;
+    width: min(58vw, 240px);
   }
   .hero-copy-panel {
     padding: 22px 20px;
     background: rgb(250 249 247 / 0.82);
   }
   .hero-lights-svg {
-    opacity: 0.85;
+    opacity: 0.75;
   }
 }
 

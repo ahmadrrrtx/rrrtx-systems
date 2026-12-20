@@ -119,13 +119,13 @@ function CenterMark() {
       <div className="hero-core-float">
         <svg viewBox="0 0 48 48" className="hero-core-mark" focusable="false">
           <defs>
-            <linearGradient id="core-face" x1="0" y1="0" x2="0.62" y2="1">
-              <stop offset="0" stopColor="#0b7a55" />
-              <stop offset="1" stopColor="#101210" />
+            <linearGradient id="core-face" x1="0.08" y1="0" x2="0.78" y2="1">
+              <stop offset="0" stopColor="#13a06c" />
+              <stop offset="1" stopColor="#0a4d3a" />
             </linearGradient>
           </defs>
           {/* lit edge peeking out behind the top-left */}
-          <g transform="translate(-1.15 -1.45)" fill="#00c271" opacity="0.85">
+          <g transform="translate(-1.5 -1.8)" fill="#2fe89b" opacity="0.9">
             <path d="M4 8 L10.57 15.16 L28.73 15.35 L29.89 17.87 L27.57 20 L32.6 25.03 L37.24 19.61 L36.85 13.03 L32.02 8.39 Z" />
             <path d="M14.05 17.67 L35.11 39.15 L43.81 39.15 L22.74 17.67 Z" />
             <path d="M11.92 21.16 L12.12 40.51 L22.55 31.8 Z" />
@@ -171,7 +171,7 @@ export function HomeHero() {
       <Container className="relative z-10 flex min-h-[calc(100svh-4rem)] flex-col pt-24 pb-10">
         <div className="hero-layout flex flex-1 flex-col gap-10 md:grid md:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-x-8 lg:grid-cols-[minmax(300px,0.95fr)_minmax(0,1.05fr)] lg:gap-x-16">
           {/* Copy panel — right on desktop, first in reading order */}
-          <div className="hero-copy-panel hero-fade hero-fade-1 md:col-start-2">
+          <div className="hero-copy-panel hero-fade hero-fade-1 md:col-start-2 md:row-start-1">
             <div className="hero-fade hero-fade-1 flex flex-wrap items-center justify-between gap-3">
               <Kicker>ENGINEERING STUDIO · PUNJAB → WORLDWIDE</Kicker>
             </div>
@@ -198,7 +198,7 @@ export function HomeHero() {
           </div>
 
           {/* CTA column — left on desktop, supporting chip above the pair */}
-          <div className="hero-cta-col hero-fade hero-fade-3 md:col-start-1">
+          <div className="hero-cta-col hero-fade hero-fade-3 md:col-start-1 md:row-start-1">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper-2 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2">
               <span
                 className="chip-dot h-1.5 w-1.5 rounded-full bg-green"

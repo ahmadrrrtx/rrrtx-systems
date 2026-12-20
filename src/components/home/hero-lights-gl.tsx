@@ -146,10 +146,10 @@ void main() {
     float side = s == 0 ? -1.0 : 1.0;
     float travel = mix(0.92, 0.1, pk);
     float dotX = side * travel * halfW;
-    float pd = exp(-pow((p.x - dotX) / 0.02, 2.0)) * band(p.y, 0.0, 0.016);
-    float trail = exp(-pow((p.x - side * (travel + 0.07) * halfW) / 0.075, 2.0))
-      * band(p.y, 0.0, 0.012) * 0.45;
-    pulses += (pd + trail) * (1.0 - merge * 0.85);
+    float pd = exp(-pow((p.x - dotX) / 0.012, 2.0)) * band(p.y, 0.0, 0.009);
+    float trail = exp(-pow((p.x - side * (travel + 0.07) * halfW) / 0.06, 2.0))
+      * band(p.y, 0.0, 0.008) * 0.3;
+    pulses += (pd + trail) * 0.8 * (1.0 - merge * 0.85);
   }
 
   float total = ribbons * (1.0 - merge * 0.55)

@@ -113,8 +113,9 @@ describe("P7 hero structure guard (task §2)", () => {
     expect(hero).not.toContain('href="#work"');
   });
 
-  it("mounts the poster stage with hero-scoped tokens (no framed figure)", () => {
-    expect(hero).toContain("<HeroStage");
+  it("anchors the central mark and the light system (no framed figure)", () => {
+    expect(hero).toContain("<HeroLights");
+    expect(hero).toContain("hero-core");
     expect(hero).toContain("hero-scope"); // D1: task hexes, hero subtree only
     expect(hero).not.toContain("<figure");
     expect(hero).not.toContain("hero-system");
@@ -122,71 +123,44 @@ describe("P7 hero structure guard (task §2)", () => {
   });
 });
 
-describe("P7 stage contract (hero v2 — CHAPTERS-PLAN §C–§G)", () => {
-  const stage = read("src/components/home/hero-stage.tsx");
-  const hero = heroSource();
+describe("P7 light-system contract (hero v3)", () => {
+  const lights = read("src/components/home/hero-lights.tsx");
+  const effects = read("src/components/home/hero-effects.tsx");
+  const hero = read("src/components/home/home-hero.tsx");
 
-  it("ships a static still of the approved scene as the SSR fallback", () => {
-    expect(hero).toContain("LiveSystemPoster");
-    expect(existsSync(join(ROOT, "src/components/home/poster-plate.tsx"))).toBe(false);
-    expect(existsSync(join(ROOT, "public/assets/live-system-poster.webp"))).toBe(true);
-    expect(read("src/components/home/live-system-poster.tsx")).toContain('data-live-system-poster');
-    expect(stage).toContain("{poster}");
-    expect(stage).toContain('aria-hidden="true"');
-    expect(stage).toContain("data-hero-stage");
-    expect(stage).toContain("aspect-[4/3]"); // fixed aspect ≥768, zero CLS
-    expect(stage).toContain("h-[240px]"); // mobile stage height (task §C)
-  });
-
-  it("keeps three.js fully out of the home path", () => {
-    expect(heroSource()).not.toMatch(/from ["']three["']/);
-    expect(stage).not.toMatch(/from ["']three["']/);
-    // scene lives behind the hero-live dynamic import only
-    expect(stage).toContain('import("@/components/hero-live/hero-scene")');
-    expect(stage).not.toMatch(/from ["']@\/components\/hero-live\//);
+  it("keeps three.js and heavyweight tech fully out of the home path", () => {
+    expect(hero).not.toMatch(/from ["']three["']/);
+    expect(lights).not.toMatch(/from ["']three["']/);
+    expect(effects).not.toMatch(/from ["']three["']/);
+    expect(existsSync(join(ROOT, "src/components/hero-live"))).toBe(false);
     expect(
-      existsSync(join(ROOT, "src/components/home/system-scene.tsx")),
+      existsSync(join(ROOT, "src/components/home/live-system-poster.tsx")),
     ).toBe(false);
-    expect(existsSync(join(ROOT, "src/components/hero-live/hero-scene.tsx"))).toBe(
-      true,
-    );
   });
 
-  it("arms the §E loader gates (kill switch first, ≥768, fine, idle)", () => {
-    expect(stage).toContain('NEXT_PUBLIC_HERO_3D === "off"');
-    expect(stage).toContain("if (killSwitchOff) return");
-    expect(stage).toContain("(min-width: 768px)");
-    expect(stage).toContain("(pointer: fine)");
-    expect(stage).toContain("prefers-reduced-motion");
-    expect(stage).toContain("saveData");
-    expect(stage).toContain('classList.add("is-save-data")');
-    expect(read("src/app/globals.css")).toContain(".is-save-data .hero-ambient-dots");
-    expect(stage).toContain("requestIdleCallback");
-    expect(stage).toContain("prepareAfterHeroPaint");
-    expect(stage).toContain("waitForHeroPaint");
-    expect(read("src/components/motion/hero-paint.ts")).toContain("animation.finished");
-    expect(stage).toContain('rootMargin: "200px"');
+  it("compresses the ribbons into one filament that powers the next chapter", () => {
+    expect(lights).toContain("data-lights-body");
+    expect(lights).toContain("scale(1 ${scaleY");
+    expect(lights).toContain("const merge = smooth(clamp01(p / 0.5))");
+    expect(lights).toContain("const fall = smooth(clamp01((p - 0.5) / 0.5))");
+    expect(read("src/app/globals.css")).toContain(".hero-lights-footline");
+    expect(read("src/app/globals.css")).toContain(".capabilities-handoff::before");
+    // The non-fading card handoff contract survives into the effects module.
+    expect(effects).toContain('hero.dataset.heroCard = "ready"');
+    expect(effects).toContain("hero:covered");
   });
 
-  it("wires ambient layers + entrance/verb and the non-fading card handoff", () => {
+  it("wires ambient layers + entrance/verb and the centre scroll cue", () => {
     expect(hero).toContain("hero-dotgrid"); // §D.1 dot grid, zero JS
-    expect(hero).toContain("DepthArcs"); // §D.3 two concentric arcs
-    expect(stage).toContain("hero-ambient-dots"); // §D.2 poster-path 8 dots
+    expect(hero).toContain("DepthArcs"); // concentric arcs around the mark
     // Preserve the approved clipped, staggered headline entrance.
     const entrance = read("src/app/globals.css").match(/@keyframes hero-line-in\s*\{([\s\S]*?)\n\}/)?.[1];
     expect(entrance).toContain("clip-path: inset(0 0 100% 0)");
     expect(entrance).toContain("translateY(24px)");
-    expect(stage).toContain("hero:verb");
-    expect(stage).toContain("cueHidden"); // scroll cue fades after first scroll
-    expect(stage).toContain("Magnetic");
-    expect(stage).toContain('hero.dataset.heroCard = "ready"');
-    expect(stage).toContain('hero:covered');
-    expect(stage).not.toContain("opacity: 0.2"); // owner removed old exit fade
-    expect(stage).not.toContain('end: "+=60vh"');
-    expect(stage).not.toContain("pin: true"); // no extra ScrollTrigger pin
+    expect(effects).toContain("hero:verb");
+    expect(effects).toContain("cueHidden"); // scroll cue fades after first scroll
+    expect(effects).toContain("Magnetic");
+    expect(lights).toContain("hero:verb");
   });
 });
 
-function heroSource(): string {
-  return read("src/components/home/home-hero.tsx");
-}

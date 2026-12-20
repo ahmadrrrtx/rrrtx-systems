@@ -43,19 +43,20 @@ describe("P3 decision cards and scroll system", () => {
     expect(read("src/components/home/work-enhancement.ts")).toContain("guardDeskTyping");
   });
 
-  it("removes the older R artwork and hero exit fade without removing the new scene", () => {
+  it("removes the older R artwork and hero exit fade without removing the light system", () => {
     expect(existsSync(join(root, "src/components/home/system-scene.tsx"))).toBe(false);
     expect(existsSync(join(root, "src/components/HeroScene.tsx"))).toBe(false);
     expect(existsSync(join(root, "src/components/home/poster-plate.tsx"))).toBe(false);
-    expect(existsSync(join(root, "src/components/hero-live/hero-scene.tsx"))).toBe(true);
-    expect(existsSync(join(root, "public/assets/live-system-poster.webp"))).toBe(true);
-    const hero = read("src/components/home/hero-stage.tsx");
-    const live = read("src/components/hero-live/hero-scene.tsx");
-    expect(hero).not.toContain("opacity: 0.2");
-    expect(hero).not.toContain("+=60vh");
-    expect(hero).toContain('hero.dataset.heroCard = "ready"');
-    expect(hero).toContain("scrollToY(naturalFocusTop");
-    expect(live).toContain("inView && pageVisible && !covered");
+    // The heavyweight scene + poster were retired by the light system (v3).
+    expect(existsSync(join(root, "src/components/hero-live"))).toBe(false);
+    expect(existsSync(join(root, "src/components/home/hero-lights.tsx"))).toBe(true);
+    const effects = read("src/components/home/hero-effects.tsx");
+    expect(effects).not.toContain("opacity: 0.2");
+    expect(effects).not.toContain("+=60vh");
+    expect(effects).toContain('hero.dataset.heroCard = "ready"');
+    expect(effects).toContain("scrollToY(naturalFocusTop");
+    // The light loop rests while covered/hidden (reversible handoff contract).
+    expect(read("src/components/home/hero-lights.tsx")).toContain("!covered");
     expect(read("src/app/globals.css")).not.toContain("poster-float");
   });
 

@@ -769,8 +769,7 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
 .chip-dot {
   animation: chip-pulse 2.4s ease-in-out infinite;
 }
-.hero-scope:has([data-hero-motion-paused="true"]) .chip-dot,
-.hero-scope:has([data-hero-stage].is-save-data) .chip-dot { animation-play-state: paused; }
+.hero-scope:has(.hero-lights.is-static) .chip-dot { animation-play-state: paused; }
 
 /* Verb sync target (scene dispatches hero:verb in P2). */
 [data-verb] {
@@ -828,161 +827,248 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   mask-image: radial-gradient(ellipse 92% 84% at 50% 44%, #000 34%, transparent 78%);
 }
 
-/* The approved mark's outline sits behind the stage, not over its copy.
-   One transform composes both axes of pointer parallax and scroll parallax. */
-.hero-outline-mark {
+/* ── Hero v3 — "The Light System" (hero-lights.tsx + CenterMark) ────────────
+   The original R anchors the centre; two mirrored emerald ribbon systems
+   converge into a calm eye around it. Copy lives in a translucent panel;
+   the chip + CTA pair anchor the opposite side; the proof strip holds the
+   baseline. Scroll compresses the ribbons into one filament that travels
+   down and powers the next chapter (--beam-p on :root). */
+
+.hero-layout {
+  align-items: start;
+}
+.hero-copy-panel {
+  background: rgb(250 249 247 / 0.72);
+  border: 1px solid rgb(231 229 224 / 0.8);
+  border-radius: 12px;
+  padding: 28px 30px;
+  box-shadow: 0 24px 60px -32px rgb(16 18 16 / 0.28);
+}
+.hero-cta-col {
+  padding-top: 8px;
+}
+.hero-headline {
+  margin: 18px 0 16px;
+  /* restrained idle pacing: the whole block breathes ±1.5px */
+  animation: hero-line-idle 9s ease-in-out 1.2s infinite alternate;
+}
+@keyframes hero-line-idle {
+  from { transform: translate3d(0, -1.5px, 0); }
+  to   { transform: translate3d(0, 1.5px, 0); }
+}
+
+/* The central mark — original brand R, dimensional. */
+.hero-core {
   position: absolute;
   left: 50%;
-  top: 47%;
-  width: min(700px, 125%);
-  height: auto;
-  color: var(--color-ink);
-  opacity: .03;
+  top: 50%;
+  width: clamp(280px, 30vw, 440px);
+  aspect-ratio: 1;
+  z-index: 1;
   pointer-events: none;
-  transform: translate3d(calc(-50% + var(--hero-outline-x, 0px)), calc(-50% + var(--hero-outline-y, 0px) + var(--hero-outline-scroll, 0px)), 0);
+  transform: translate(calc(-50% + var(--hero-core-x, 0px)), calc(-50% + var(--hero-core-y, 0px)));
 }
-
-/* The same flat green-soft contact ellipse serves both the still and WebGL.
-   The obsolete baked shadow is clipped from the two approved poster assets. */
-.hero-contact-ellipse {
+.hero-core-float {
   position: absolute;
-  left: 30.5%;
-  bottom: 13%;
-  width: 39%;
-  height: 6%;
-  border-radius: 50%;
-  background: var(--color-green-soft);
-  pointer-events: none;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: core-float 9s ease-in-out infinite alternate;
 }
-.hero-poster > [data-live-system-poster], .hero-fallback-base {
-  clip-path: inset(0 0 12% 0);
+.hero-core-mark {
+  width: 58%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 22px 34px rgb(16 18 16 / 0.16));
+}
+.hero-core-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 15%;
+  width: 44%;
+  height: 4.5%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgb(16 18 16 / 0.12);
+  filter: blur(6px);
+}
+@keyframes core-float {
+  from { transform: translateY(-4px); }
+  to   { transform: translateY(4px); }
 }
 
-/* 2 · Poster-path ambient: 8 CSS dots, transform-only drift, paused
-   offscreen via IO (.is-paused), hidden under reduced-motion, faded out
-   when the scene goes live. */
-.hero-ambient-dots {
+/* Light system layer + the one filament's landing edge. */
+.hero-lights {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  transition: opacity 400ms ease;
 }
-.hero-ambient-dots i {
+.hero-lights-svg {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
-  border-radius: 50%;
-  animation: ambient-drift 7s ease-in-out infinite alternate;
-  will-change: transform;
 }
-.hero-ambient-dots i:nth-child(1) { left: 9%;  top: 15%; width: 6px; height: 6px; background: rgb(11 122 85 / 0.55); animation-delay: -1.2s; }
-.hero-ambient-dots i:nth-child(2) { left: 84%; top: 11%; width: 5px; height: 5px; background: rgb(16 18 16 / 0.30); animation-delay: -3.4s; }
-.hero-ambient-dots i:nth-child(3) { left: 27%; top: 74%; width: 5px; height: 5px; background: rgb(16 18 16 / 0.25); animation-delay: -2.1s; }
-.hero-ambient-dots i:nth-child(4) { left: 90%; top: 58%; width: 6px; height: 6px; background: rgb(11 122 85 / 0.45); animation-delay: -5.0s; }
-.hero-ambient-dots i:nth-child(5) { left: 55%; top: 87%; width: 4px; height: 4px; background: rgb(11 122 85 / 0.50); animation-delay: -0.6s; }
-.hero-ambient-dots i:nth-child(6) { left: 68%; top: 28%; width: 5px; height: 5px; background: rgb(16 18 16 / 0.28); animation-delay: -4.2s; }
-.hero-ambient-dots i:nth-child(7) { left: 6%;  top: 52%; width: 4px; height: 4px; background: rgb(11 122 85 / 0.40); animation-delay: -2.8s; }
-.hero-ambient-dots i:nth-child(8) { left: 44%; top: 40%; width: 5px; height: 5px; background: rgb(16 18 16 / 0.22); animation-delay: -6.1s; }
-.hero-ambient-dots.is-paused i {
-  animation-play-state: paused;
-}
-@keyframes ambient-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(6px, -8px, 0); }
-}
-
-/* Scene crossfade: poster fades out (but stays mounted — LCP + zero CLS),
-   canvas layer fades in. animate-none kills the entrance keyframes so the
-   opacity transition can take over once the scene has lived. */
-.hero-poster {
-  transition: opacity 400ms ease;
-}
-.hero-scene-layer {
-  z-index: 1;
-  opacity: 0;
-  transition: opacity 400ms ease;
-}
-.hero-scene-layer.is-live {
-  opacity: 1;
-}
-
-/* Lightweight mobile/coarse-pointer layers use the same captured live R.
-   The still remains underneath until all layers have decoded successfully. */
-.hero-fallback-layers { position: absolute; inset: 0; pointer-events: none; }
-.hero-poster.is-layered > [data-live-system-poster] { visibility: hidden; }
-.hero-fallback-layer, .hero-fallback-orbit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.hero-fallback-left { animation: hero-card-float 5.2s ease-in-out infinite; }
-.hero-fallback-right-top { animation: hero-card-float 5.8s ease-in-out -1.8s infinite; }
-.hero-fallback-right-bottom { animation: hero-card-float 5.5s ease-in-out -3.2s infinite; }
-.hero-fallback-orbit-dot { transform-origin: 0 0; animation: hero-orbit-spin 10s linear infinite; }
-@keyframes hero-card-float {
-  0%, 100% { transform: translate3d(0, -3px, 0); }
-  50% { transform: translate3d(1px, 3px, 0); }
-}
-@keyframes hero-orbit-spin { to { transform: rotate(360deg); } }
-/* Until the observer mounts, and if it fails, the fallback stays still.
-   Hold only automatic loops; a deliberate mark turn may still play. */
-[data-hero-stage]:not([data-hero-ambient-ready]) :is(.hero-fallback-left, .hero-fallback-right-top, .hero-fallback-right-bottom, .hero-fallback-orbit-dot, .hero-ambient-dots i),
-[data-hero-stage]:is(.is-motion-idle, [data-hero-motion-paused="true"], [data-hero-interaction-hold="true"], [data-hero-activating="true"]) :is(.hero-fallback-left, .hero-fallback-right-top, .hero-fallback-right-bottom, .hero-fallback-orbit-dot, .hero-ambient-dots i) {
-  animation-play-state: paused;
-}
-[data-hero-stage][data-hero-activating="true"] .hero-fallback-base {
-  animation: hero-mark-turn 900ms cubic-bezier(.45, 0, .2, 1) both;
-}
-@keyframes hero-mark-turn {
-  from { transform: perspective(900px) rotateY(0deg); }
-  to { transform: perspective(900px) rotateY(360deg); }
-}
-
-/* A small visual label within a generous hit target. It remains in the tab
-   order while transparent; focused, paused and touch states are discoverable. */
-.hero-motion-toggle, .hero-mark-keyboard {
+.hero-lights-footline {
   position: absolute;
-  bottom: 6px;
-  z-index: 3;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  color: #37453d;
-  font: 700 10px/1 var(--font-mono), ui-monospace, monospace;
-  letter-spacing: .08em;
-  cursor: pointer;
-}
-.hero-motion-toggle { right: 6px; opacity: 0; transition: opacity 150ms ease; }
-[data-hero-stage]:hover .hero-motion-toggle,
-[data-hero-stage]:focus-within .hero-motion-toggle,
-[data-hero-stage][data-hero-motion-paused="true"] .hero-motion-toggle { opacity: 1; }
-.hero-motion-toggle[hidden], .hero-mark-keyboard[hidden] { display: none; }
-.hero-motion-toggle:focus-visible, .hero-mark-keyboard:focus-visible {
-  outline: 3px solid var(--color-green);
-  outline-offset: -3px;
-  opacity: 1;
-  background: var(--color-paper);
-}
-/* The nonvisual equivalent of clicking the 3D mark is shown on keyboard focus. */
-.hero-mark-keyboard { left: 6px; opacity: 0; pointer-events: none; }
-.hero-mark-keyboard:focus-visible { pointer-events: auto; }
-/* The fixed assistant can cover the bottom-right of a mobile stage. Preserve
-   the proven clear hit target, and never hide the control on a touch screen. */
-@media (max-width: 767px), (pointer: coarse) {
-  .hero-motion-toggle { right: auto; left: 6px; opacity: 1; }
-  .hero-mark-keyboard { right: auto; bottom: 54px; left: 6px; }
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #00e07a;
+  box-shadow: 0 0 18px rgb(0 224 122 / 0.55), 0 0 42px rgb(0 224 122 / 0.28);
+  opacity: var(--beam-p, 0);
 }
 
-/* Save-data and reduced motion use the static approved poster, without
-   particles, enhancement or parallax, even if a preference changes live. */
-[data-hero-stage].is-save-data .hero-ambient-dots,
-[data-hero-stage].is-save-data .hero-fallback-layers,
-[data-hero-stage].is-save-data .hero-scene-layer,
-[data-hero-stage].is-save-data .hero-motion-toggle,
-[data-hero-stage].is-save-data .hero-mark-keyboard { display: none; }
-[data-hero-stage].is-save-data .hero-poster { opacity: 1 !important; animation: none !important; }
-[data-hero-stage].is-save-data .hero-poster.is-layered > [data-live-system-poster] { visibility: visible; }
+/* Ambient life — CSS only. Off under reduced-motion / .is-static. */
+.lights-ribbon {
+  animation: ribbon-drift 11s ease-in-out infinite alternate;
+}
+.lights-ribbon:nth-of-type(2n) {
+  animation-duration: 13.5s;
+  animation-delay: -3.2s;
+}
+.lights-ribbon:nth-of-type(3n) {
+  animation-duration: 9.5s;
+  animation-delay: -5.8s;
+}
+.lights-core {
+  stroke-dasharray: 26 44;
+  animation: core-flow 2.6s linear infinite;
+}
+@keyframes ribbon-drift {
+  from { transform: translateY(-4px); }
+  to   { transform: translateY(4px); }
+}
+@keyframes core-flow {
+  to { stroke-dashoffset: -70; }
+}
+.hero-lights.is-static .lights-ribbon,
+.hero-lights.is-static .lights-core {
+  animation: none;
+}
+
+/* Signal rings behind the mark pulse on each hero:verb. */
+.hero-signal-rings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 116%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.hero-signal-rings i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(0 224 122 / 0);
+}
+.hero-signal-rings.is-pulsing i:nth-child(1) {
+  animation: hero-ring-pulse 700ms ease-out both;
+}
+.hero-signal-rings.is-pulsing i:nth-child(2) {
+  animation: hero-ring-pulse 700ms ease-out 120ms both;
+}
+@keyframes hero-ring-pulse {
+  0% { transform: scale(0.72); border-color: rgb(0 224 122 / 0.55); }
+  100% { transform: scale(1.08); border-color: rgb(0 224 122 / 0); }
+}
+
+/* Lit depth arcs around the mark: neon signal arc orbits slowly. */
+.hero-arcs-neon {
+  transform-origin: 240px 240px;
+  animation: hero-arcs-orbit 42s linear infinite;
+  filter: drop-shadow(0 0 6px rgb(0 224 122 / 0.35));
+}
+@keyframes hero-arcs-orbit {
+  to { transform: rotate(360deg); }
+}
+
+/* The hero's foot lights up as the filament arrives — the line that powers
+   the next chapter. Border stays 1px; glow is pure box-shadow. */
+.hero-scope {
+  box-shadow: 0 1px 0 rgb(0 224 122 / calc(var(--beam-p, 0) * 0.55)),
+    0 6px 32px -8px rgb(0 224 122 / calc(var(--beam-p, 0) * 0.35));
+}
+
+/* Proof strip top line lights green as the filament lands. */
+.hero-proof-strip {
+  box-shadow: inset 0 1px 0 rgb(0 224 122 / calc(var(--beam-p, 0) * 0.45));
+}
+
+/* Availability chip breathes with the light system. */
+.hero-scope .chip-dot {
+  box-shadow: 0 0 10px rgb(0 224 122 / calc(0.35 + var(--beam-p, 0) * 0.4));
+}
+
+/* Next chapter receives the light: a centred power line + a short shaft
+   falling onto the card's top edge. Reads --beam-p from :root. */
+.capabilities-handoff::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(720px, 82%);
+  height: 2px;
+  background: #00e07a;
+  box-shadow: 0 0 16px rgb(0 224 122 / 0.6), 0 0 36px rgb(0 224 122 / 0.3);
+  opacity: var(--beam-p, 0);
+  pointer-events: none;
+}
+.capabilities-handoff::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 72%);
+  height: 96px;
+  background: linear-gradient(to bottom, rgb(0 224 122 / 0.5), rgb(0 224 122 / 0));
+  filter: blur(14px);
+  opacity: var(--beam-p, 0);
+  pointer-events: none;
+}
+
+/* Mobile: the mark rests in the open band above the proof strip; the
+   copy stays crisp over the light layer. */
+@media (max-width: 767px) {
+  .hero-core {
+    top: 63%;
+    width: min(72vw, 330px);
+  }
+  .hero-copy-panel {
+    padding: 22px 20px;
+    background: rgb(250 249 247 / 0.82);
+  }
+  .hero-lights-svg {
+    opacity: 0.85;
+  }
+}
+
+/* Coarse pointers: no idle float, slower orbit. */
+@media (pointer: coarse) {
+  .hero-headline {
+    animation: none;
+  }
+  .hero-arcs-neon {
+    animation-duration: 60s;
+  }
+}
+
+/* Reduced motion: everything rests; the filament story stays legible
+   through static opacity (foot line + handoff keep --beam-p meaning). */
 @media (prefers-reduced-motion: reduce) {
-  .hero-ambient-dots, .hero-fallback-layers, .hero-scene-layer, .hero-motion-toggle, .hero-mark-keyboard { display: none; }
-  .hero-poster { opacity: 1 !important; }
-  .hero-poster.is-layered > [data-live-system-poster] { visibility: visible; }
-  .hero-outline-mark { transform: translate3d(-50%, -50%, 0); }
+  .hero-headline,
+  .hero-core-float,
+  .hero-arcs-neon,
+  .hero-signal-rings.is-pulsing i,
+  .lights-ribbon,
+  .lights-core {
+    animation: none !important;
+  }
 }

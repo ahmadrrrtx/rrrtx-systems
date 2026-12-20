@@ -2,50 +2,71 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+/**
+ * Hero light-system safeguards (hero v3):
+ *  1. The emerald light system is SVG/CSS + one vanilla loop — bounded
+ *     layers only, no three.js / framer-motion in the home path, and the
+ *     heavy blur layers are frame-diffed (idle frames write nothing).
+ *  2. The word sync (hero:verb → verb-hot + signal rings) and the sticky
+ *     card handoff contract stay wired exactly.
+ *  3. Animation work is gated (reduced-motion, save-data, off-screen, tab
+ *     hidden) and fully cleaned up on unmount.
+ */
+
 const source = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
-describe("P1 hero polish safeguards", () => {
-  const stage = source("src/components/home/hero-stage.tsx");
-  const scene = source("src/components/hero-live/hero-scene.tsx");
-  const interactions = source("src/components/hero-live/hero-interactions.ts");
+describe("hero light-system safeguards", () => {
+  const lights = source("src/components/home/hero-lights.tsx");
+  const effects = source("src/components/home/hero-effects.tsx");
+  const hero = source("src/components/home/home-hero.tsx");
   const css = source("src/app/globals.css");
 
-  it("keeps one bounded, deferred Three particle cloud and the approved poster", () => {
-    expect(scene.match(/new THREE\.Points\(/g)).toHaveLength(1);
-    expect(scene).toContain("const PARTICLE_COUNT = 140");
-    expect(scene).toContain("opacity: 0.22");
-    expect(stage).toContain('import("@/components/hero-live/hero-scene")');
-    expect(stage).toContain("{poster}");
-    expect(stage).toContain("data-hero-fallback-layers");
-    expect(scene).not.toContain("makeShadowTexture");
-    expect(css).toContain(".hero-contact-ellipse");
-    expect(css).toContain("clip-path: inset(0 0 12% 0)");
+  it("is SVG/CSS light: bounded layers, frame-diffed writes, no heavyweight tech", () => {
+    expect(lights).not.toMatch(/from ["']three["']/);
+    expect(lights).not.toMatch(/from ["']framer-motion["']/);
+    expect(lights).not.toMatch(/from ["']gsap["']|from ["']lenis["']/);
+    // Bounded layer families: haze/broad, cores, one glow, two pulses.
+    expect(lights.match(/data-lights-pulse-[lr]/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(lights).toContain("data-lights-broad");
+    expect(lights).toContain("data-lights-cores");
+    expect(lights).toContain("data-lights-glow");
+    // Expensive layers are written only when the pose changes.
+    expect(lights).toContain("if (last.bodyT !== transform)");
+    expect(lights).toContain("if (last.broadOp !== broadOp)");
+    // Both mirrored systems converge on one centre.
+    expect(lights).toContain("translate(1200,0) scale(-1,1)");
+    // The central mark is the original brand silhouette.
+    expect(hero).toContain("M4 8 L10.57 15.16 L28.73 15.35");
+    expect(hero).toContain("hero-core");
   });
 
-  it("keeps the persistent toggle distinct from temporary holds and deliberate turns", () => {
-    expect(stage).toContain("aria-pressed={paused}");
-    expect(stage).toContain("data-hero-motion-toggle");
-    expect(stage).toContain("data-hero-mark-control");
-    expect(scene).toContain("!userPaused && !interactionHold && turnStarted === null");
-    expect(interactions).toContain("now - lastActivation < 1200");
-    expect(interactions).toContain('verb("answer")');
-    expect(interactions).toContain('verb("book"), 300');
-    expect(interactions).toContain('verb("sell"), 600');
-    expect(css).toContain("min-height: 44px");
+  it("keeps the word sync and the sticky card handoff contract", () => {
+    expect(lights).toContain('new CustomEvent("hero:verb"');
+    expect(effects).toContain('window.addEventListener("hero:verb", onVerb)');
+    expect(effects).toContain("verb-hot");
+    expect(effects).toContain("is-pulsing");
+    expect(effects).toContain("cueHidden");
+    expect(effects).toContain("Magnetic");
+    expect(effects).toContain('hero.dataset.heroCard = "ready"');
+    expect(effects).toContain("hero:covered");
+    expect(effects).toContain("scrollToY");
+    expect(effects).toContain('aria-hidden="true"');
   });
 
-  it("gates and cleans up animation work and composes bounded outline offsets", () => {
-    expect(stage).toContain("conn?.saveData");
-    expect(scene).toContain("motionPreference.matches");
-    expect(scene).toContain("io.unobserve(host)");
-    expect(scene).toContain("io.takeRecords()");
-    expect(scene).toContain('motionPreference.removeEventListener("change", onMotionPreference)');
-    expect(interactions).toContain("Math.max(-10, Math.min(10, value))");
-    expect(interactions).toContain("observer.disconnect()");
-    expect(interactions).toContain("window.clearTimeout(timer)");
-    expect(interactions).toContain('window.removeEventListener("hero:request-activation", activate)');
-    expect(scene).toContain("cancelAnimationFrame(rafId)");
-    expect(scene).toContain("renderer.dispose()");
-    expect(css).toContain("var(--hero-outline-y, 0px) + var(--hero-outline-scroll, 0px)");
+  it("gates and cleans up all animation work", () => {
+    expect(lights).toContain("prefers-reduced-motion");
+    expect(lights).toContain("saveData");
+    expect(lights).toContain("document.hidden");
+    expect(lights).toContain("IntersectionObserver");
+    expect(lights).toContain("classList.toggle(\"is-static\"");
+    expect(lights).toContain("io.disconnect()");
+    expect(lights).toContain("cancelAnimationFrame(raf)");
+    expect(lights).toContain('document.removeEventListener("visibilitychange", onVisibility)');
+    expect(effects).toContain("observer?.disconnect()");
+    expect(effects).toContain("window.clearTimeout");
+    // Reduced-motion / save-data rest state in CSS.
+    expect(css).toContain(".hero-lights.is-static");
+    expect(css).toContain(".hero-lights-footline");
+    expect(css).toContain("prefers-reduced-motion: reduce");
   });
 });

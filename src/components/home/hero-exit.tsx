@@ -69,15 +69,17 @@ export default function HeroExit() {
     };
 
     const apply = (v: number) => {
-      const tilt = smoothstep(0.1, 0.85, v);
+      // the bend answers the very first flick of scroll — the page must
+      // never feel stuck while the pinned runway plays
+      const tilt = smoothstep(0.02, 0.78, v);
       set("--exit-rx", `${(tilt * 14).toFixed(2)}deg`);
       set("--exit-s", (1 - tilt * 0.06).toFixed(4));
-      set("--exit-y", `${(-smoothstep(0.1, 0.95, v) * 9).toFixed(2)}vh`);
-      set("--lights-o", (1 - smoothstep(0.08, 0.5, v)).toFixed(3));
-      set("--content-o", (1 - smoothstep(0.42, 0.9, v)).toFixed(3));
+      set("--exit-y", `${(-smoothstep(0.02, 0.9, v) * 9).toFixed(2)}vh`);
+      set("--lights-o", (1 - smoothstep(0.03, 0.48, v)).toFixed(3));
+      set("--content-o", (1 - smoothstep(0.4, 0.88, v)).toFixed(3));
       set(
         "--shadow-o",
-        (smoothstep(0.1, 0.5, v) * (1 - smoothstep(0.82, 1, v))).toFixed(3),
+        (smoothstep(0.02, 0.48, v) * (1 - smoothstep(0.82, 1, v))).toFixed(3),
       );
     };
 
@@ -89,7 +91,9 @@ export default function HeroExit() {
 
       // the scaffold's gliding sparks rest once the page has turned
       if (network) {
-        if (target >= 0.999) network.pauseAnimations();
+        const rest = target >= 0.999;
+        network.classList.toggle("is-resting", rest);
+        if (rest) network.pauseAnimations();
         else network.unpauseAnimations();
       }
 

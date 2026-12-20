@@ -994,6 +994,67 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   50% { fill-opacity: 0.38; }
 }
 
+/* Gliding scaffold sparks — CSS motion on composited transforms, so the
+   network layer never repaints per frame (the old SMIL mutated paint).
+   Keyframe stops reproduce the exact rail paths and speeds. */
+.net-spark {
+  will-change: transform;
+}
+.net-spark-1 { animation: net-run-a 14s linear infinite; }
+.net-spark-2 { animation: net-run-b 16s linear infinite -6s; }
+.net-spark-3 { animation: net-run-c 18s linear infinite -3s; }
+.net-spark-4 { animation: net-run-d 15s linear infinite -10s; }
+.net-spark-5 { animation: net-run-e 11s linear infinite -4s; }
+.net-spark-6 { animation: net-run-f 12s linear infinite -8s; }
+.net-spark-7 { animation: net-run-g 17s linear infinite -5s; }
+.net-spark-8 { animation: net-run-h 13s linear infinite -9s; }
+@keyframes net-run-a {
+  0% { transform: translate(60px, 132px); }
+  67.42% { transform: translate(300px, 132px); }
+  100% { transform: translate(382px, 214px); }
+}
+@keyframes net-run-b {
+  0% { transform: translate(1140px, 132px); }
+  67.42% { transform: translate(900px, 132px); }
+  100% { transform: translate(818px, 214px); }
+}
+@keyframes net-run-c {
+  0% { transform: translate(60px, 588px); }
+  67.42% { transform: translate(300px, 588px); }
+  100% { transform: translate(382px, 506px); }
+}
+@keyframes net-run-d {
+  0% { transform: translate(1140px, 588px); }
+  67.42% { transform: translate(900px, 588px); }
+  100% { transform: translate(818px, 506px); }
+}
+@keyframes net-run-e {
+  from { transform: translate(264px, 300px); }
+  to { transform: translate(264px, 420px); }
+}
+@keyframes net-run-f {
+  from { transform: translate(936px, 300px); }
+  to { transform: translate(936px, 420px); }
+}
+@keyframes net-run-g {
+  from { transform: translate(60px, 214px); }
+  to { transform: translate(1140px, 214px); }
+}
+@keyframes net-run-h {
+  from { transform: translate(1140px, 506px); }
+  to { transform: translate(60px, 506px); }
+}
+/* sparks rest with the page-turned hero, and freeze (mid-path) under
+   reduced motion — same as the old SMIL pause */
+.hero-network.is-resting .net-spark {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .net-spark {
+    animation-play-state: paused;
+  }
+}
+
 /* ── Hero exit choreography — the page-turn dismissal ─────────────────
    Scroll scrubs the hero's exit like a card lifted off a desk: the whole
    section tilts back on a bottom pivot (the frame supplies perspective),
@@ -1008,7 +1069,7 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   perspective-origin: 50% 100%;
   /* the pinned runway: the hero bends here while the next section's
      card rises underneath through the same scroll */
-  height: 168svh;
+  height: 150svh;
   z-index: 3;
 }
 .hero-tilt-frame > .hero-scope {
@@ -1053,7 +1114,7 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
 }
 @media (max-width: 767px) {
   .hero-tilt-frame {
-    height: 152svh;
+    height: 140svh;
   }
 }
 @media (prefers-reduced-motion: reduce) {

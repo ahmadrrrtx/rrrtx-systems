@@ -66,7 +66,7 @@
   /* The card's own inset is a margin; the deep negative top pulls the
      card up into the hero's tilt runway so it rises into view beneath
      the bending hero (reduced motion restores the plain overlap). */
-  margin: -56svh 1.1rem 0;
+  margin: -50svh 1.1rem 0;
   background: var(--color-paper);
   border-radius: 1.35rem;
   /* The card's own drop shadow, plus the silver-glass bevel: a light hairline
@@ -1078,5 +1078,10 @@
 @media (prefers-reduced-motion: reduce) {
   .capabilities-section {
     margin-top: 0;
+  }
+}
+@media (max-width: 767px) {
+  .capabilities-section {
+    margin-top: -44svh;
   }
 }

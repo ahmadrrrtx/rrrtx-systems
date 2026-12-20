@@ -61,6 +61,18 @@ float fbm(vec2 p) {
   }
   return v;
 }
+/* two-octave twin for the high-frequency fibre layer — at that scale
+   octave 3 is sub-pixel, so this is visually identical and cheaper */
+float fbm2(vec2 p) {
+  float v = 0.0;
+  float a = 0.55;
+  for (int i = 0; i < 2; i++) {
+    v += a * noise(p);
+    p = p * 2.03 + 17.31;
+    a *= 0.5;
+  }
+  return v;
+}
 
 float band(float y, float c, float w) {
   float d = (y - c) / max(w, 0.0001);
@@ -114,7 +126,7 @@ void main() {
     float inw = sign(p.x + 1e-4);
     float streak = fbm(vec2(p.x * 3.4 + inw * flow * 1.9 + fi * 13.7, p.y * 14.0 + fi * 7.3));
     streak = pow(streak, 2.1) * 1.6;
-    float fibre = fbm(vec2(p.x * 7.5 + inw * flow * 2.6 + fi * 3.1, p.y * 30.0 + fi * 11.7));
+    float fibre = fbm2(vec2(p.x * 7.5 + inw * flow * 2.6 + fi * 3.1, p.y * 30.0 + fi * 11.7));
     streak += pow(fibre, 2.6) * 0.75;
     float gather = 1.0 + 0.5 * exp(-p.x * p.x * 5.0);
     b *= 0.22 + 1.05 * streak * gather;
@@ -211,7 +223,7 @@ void main() {
 `;
 
 const dprFor = (coarse: boolean, lvl: number) =>
-  Math.min(window.devicePixelRatio || 1, (coarse ? [1.25, 1.0, 0.85] : [1.5, 1.15, 0.95])[lvl]);
+  Math.min(window.devicePixelRatio || 1, (coarse ? [1.1, 0.95, 0.8] : [1.25, 1.05, 0.9, 0.8])[lvl]);
 
 const staticMode = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -296,7 +308,7 @@ export default function HeroLightsGL() {
         renderer = new THREE.WebGLRenderer({
           alpha: true,
           antialias: false,
-          powerPreference: "low-power",
+          powerPreference: "high-performance",
         }) as unknown as typeof renderer;
         gl = renderer!.domElement.getContext("webgl2") ?? renderer!.domElement.getContext("webgl");
       } catch {
@@ -306,7 +318,14 @@ export default function HeroLightsGL() {
       if (!renderer || !gl || disposed) return;
 
       const coarse = window.matchMedia("(pointer: coarse)").matches;
-      renderer.setPixelRatio(dprFor(coarse, 0));
+      // modest machines start one quality step down — the light field is
+      // soft enough that the step is invisible next to steady motion
+      const weak =
+        (navigator.hardwareConcurrency || 8) <= 4 ||
+        // @ts-expect-error — non-standard field
+        (navigator.deviceMemory || 8) <= 4;
+      if (weak) dprLevel = 1;
+      renderer.setPixelRatio(dprFor(coarse, dprLevel));
       renderer.domElement.className = "hero-lights-canvas";
       host.appendChild(renderer.domElement);
 
@@ -382,16 +401,16 @@ export default function HeroLightsGL() {
         writeP(frozen ? 0 : p);
 
         // adaptive quality: sustained slow frames step the buffer down
-        // once or twice — smoothness over sharpness; fast GPUs unaffected
+        // quickly — smoothness over sharpness; fast GPUs stay at full
         if (!frozen) {
           if (lastNow > 0) {
             frameAcc += now - lastNow;
             frameCount += 1;
-            if (frameCount >= 110) {
+            if (frameCount >= 45) {
               const avg = frameAcc / frameCount;
               frameAcc = 0;
               frameCount = 0;
-              if (avg > 21 && dprLevel < 2) {
+              if (avg > 19 && dprLevel < 3) {
                 dprLevel += 1;
                 renderer.setPixelRatio(dprFor(coarse, dprLevel));
                 renderer.setSize(
@@ -428,6 +447,13 @@ export default function HeroLightsGL() {
       };
 
       const onScroll = () => schedule();
+      let resizeTimer = 0;
+      const onResize = () => {
+        // debounced: canvas re-allocation is a hitch (mobile URL-bar
+        // resize fires constantly while scrolling)
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(resize, 120);
+      };
       const onPointer = (e: PointerEvent) => {
         if (!uniforms) return;
         const r = host.getBoundingClientRect();
@@ -456,7 +482,7 @@ export default function HeroLightsGL() {
       );
       io.observe(host);
       window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", resize);
+      window.addEventListener("resize", onResize);
       window.addEventListener("hero:covered", onCovered);
       host.addEventListener("pointermove", onPointer, { passive: true });
       document.addEventListener("visibilitychange", onVisibility);
@@ -487,7 +513,8 @@ export default function HeroLightsGL() {
       cleanup = () => {
         io.disconnect();
         window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", resize);
+        window.clearTimeout(resizeTimer);
+        window.removeEventListener("resize", onResize);
         window.removeEventListener("hero:covered", onCovered);
         host.removeEventListener("pointermove", onPointer);
         document.removeEventListener("visibilitychange", onVisibility);

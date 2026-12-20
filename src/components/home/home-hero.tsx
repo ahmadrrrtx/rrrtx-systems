@@ -73,32 +73,17 @@ function HeroNetwork() {
         <path d="M378 506 h10" strokeLinecap="round" />
         <path d="M812 506 h10" strokeLinecap="round" />
       </g>
-      {/* live energy: small sparks gliding along the scaffold */}
+      {/* live energy: small sparks gliding along the scaffold — CSS
+          motion on composited transforms (no per-frame SVG repaints) */}
       <g className="net-dots">
-        <circle r="2.6" fill="#00b368" fillOpacity="0.85">
-          <animateMotion dur="14s" repeatCount="indefinite" path="M60 132 L300 132 L382 214" />
-        </circle>
-        <circle r="2.6" fill="#00b368" fillOpacity="0.85">
-          <animateMotion dur="16s" begin="-6s" repeatCount="indefinite" path="M1140 132 L900 132 L818 214" />
-        </circle>
-        <circle r="2.2" fill="#00c271" fillOpacity="0.7">
-          <animateMotion dur="18s" begin="-3s" repeatCount="indefinite" path="M60 588 L300 588 L382 506" />
-        </circle>
-        <circle r="2.2" fill="#00c271" fillOpacity="0.7">
-          <animateMotion dur="15s" begin="-10s" repeatCount="indefinite" path="M1140 588 L900 588 L818 506" />
-        </circle>
-        <circle r="2" fill="#00b368" fillOpacity="0.6">
-          <animateMotion dur="11s" begin="-4s" repeatCount="indefinite" path="M264 300 L264 420" />
-        </circle>
-        <circle r="2" fill="#00b368" fillOpacity="0.6">
-          <animateMotion dur="12s" begin="-8s" repeatCount="indefinite" path="M936 300 L936 420" />
-        </circle>
-        <circle r="2.4" fill="#00b368" fillOpacity="0.7">
-          <animateMotion dur="17s" begin="-5s" repeatCount="indefinite" path="M60 214 H1140" />
-        </circle>
-        <circle r="2.4" fill="#00c271" fillOpacity="0.6">
-          <animateMotion dur="13s" begin="-9s" repeatCount="indefinite" path="M1140 506 H60" />
-        </circle>
+        <circle className="net-spark net-spark-1" r="2.6" fill="#00b368" fillOpacity="0.85" />
+        <circle className="net-spark net-spark-2" r="2.6" fill="#00b368" fillOpacity="0.85" />
+        <circle className="net-spark net-spark-3" r="2.2" fill="#00c271" fillOpacity="0.7" />
+        <circle className="net-spark net-spark-4" r="2.2" fill="#00c271" fillOpacity="0.7" />
+        <circle className="net-spark net-spark-5" r="2" fill="#00b368" fillOpacity="0.6" />
+        <circle className="net-spark net-spark-6" r="2" fill="#00b368" fillOpacity="0.6" />
+        <circle className="net-spark net-spark-7" r="2.4" fill="#00b368" fillOpacity="0.7" />
+        <circle className="net-spark net-spark-8" r="2.4" fill="#00c271" fillOpacity="0.6" />
       </g>
     </svg>
   );

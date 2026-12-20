@@ -67,6 +67,8 @@ function HeroNetwork() {
         <path d="M378 506 h10" strokeLinecap="round" />
         <path d="M812 506 h10" strokeLinecap="round" />
       </g>
+      {/* the filament's marker — the spine's crown */}
+      <path d="M534 44 L546 44 L540 54 Z" fill="#00b368" fillOpacity="0.55" />
     </svg>
   );
 }

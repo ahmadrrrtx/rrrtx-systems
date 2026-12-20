@@ -154,7 +154,7 @@ export function HeroEffects() {
   return (
     <div
       aria-hidden="true"
-      className={`hero-scroll-cue pointer-events-none absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 transition-opacity duration-300 md:flex ${
+      className={`hero-scroll-cue pointer-events-none absolute bottom-[88px] left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 transition-opacity duration-300 md:flex ${
         cueHidden ? "opacity-0" : "opacity-100"
       }`}
     >

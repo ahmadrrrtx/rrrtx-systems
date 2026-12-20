@@ -82,34 +82,45 @@ void main() {
   float flow = t * 0.22;
   float halfW = aspect * 0.5;
 
-  // — silk ribbons: 6 sheets, 3 per side, wide at the edges, pinched
+  // — silk ribbons: 8 sheets, 4 per side, wide at the edges, pinched
   //   at the centre, streaks flowing inward like drawn light.
   float ribbons = 0.0;
-  for (int i = 0; i < 6; i++) {
+  float ink = 0.0;
+  for (int i = 0; i < 8; i++) {
     float fi = float(i);
-    float side = i < 3 ? -1.0 : 1.0;
-    float si = mod(fi, 3.0);
+    float side = i < 4 ? -1.0 : 1.0;
+    float si = mod(fi, 4.0);
 
     float k = clamp(abs(p.x) / max(halfW, 0.0001), 0.0, 1.0);
-    float spread = (0.15 + si * 0.115) * side;
-    float wob = sin(p.x * 2.1 + t * 0.32 + fi * 1.71) * 0.03 * (0.3 + 0.7 * k);
-    float cy = spread * smoothstep(0.05, 0.95, k) + wob;
+    float spread = (0.12 + si * 0.105) * side;
+    float wob = sin(p.x * 1.9 + t * 0.3 + fi * 1.71) * 0.045 * (0.25 + 0.75 * k);
+    float sweep = pow(smoothstep(0.03, 0.95, k), 1.35);
+    float cy = spread * sweep + wob;
     cy = mix(cy, 0.0, merge);
 
-    float w = mix(0.026, 0.14, k);
-    w = mix(w, 0.02, merge);
+    float w = mix(0.013, 0.062, k);
+    w = mix(w, 0.014, merge);
 
     float b = band(p.y, cy, w);
-    float streak = fbm(vec2(p.x * 2.5 - side * flow * 1.7 + fi * 11.3, p.y * 8.5 + fi * 5.1));
-    b *= 0.4 + 0.8 * streak;
-    b *= 0.15 + 0.85 * smoothstep(1.02, 0.55, k);
-    ribbons += b * (0.17 + 0.05 * si);
+    // internal streak lines flowing inward — the silk's drawn fibres
+    float streak = fbm(vec2(p.x * 3.4 - side * flow * 1.9 + fi * 13.7, p.y * 14.0 + fi * 7.3));
+    streak = pow(streak, 1.7) * 1.35;
+    b *= 0.3 + 0.95 * streak;
+    b *= smoothstep(1.02, 0.5, k);
+    ribbons += b * (0.16 + 0.045 * si);
+
+    // ink accents: the sheet's shadowed lower edge gives the silk depth
+    float edge = band(p.y, cy - w * 1.45, w * 0.55) * smoothstep(1.0, 0.55, k);
+    ink += edge * (0.1 + 0.03 * si);
   }
 
-  // — hot core along the horizontal axis, brightest at the crossing.
-  float coreStreak = 0.55 + 0.85 * fbm(vec2(p.x * 3.0 - flow * 2.3, 7.7));
-  float core = band(p.y, 0.0, mix(0.017, 0.011, merge)) * coreStreak * (0.75 + 0.6 * merge);
-  float coreHalo = band(p.y, 0.0, 0.12) * 0.16 * coreStreak;
+  // — hot core along the horizontal axis: brightest where the two
+  //   systems cross behind the mark, streaked tails running out.
+  float cross = exp(-pow(p.x / (halfW * 0.34), 2.0));
+  float coreStreak = 0.5 + 0.9 * fbm(vec2(p.x * 3.2 - flow * 2.4, 7.7));
+  float core = band(p.y, 0.0, mix(0.016, 0.01, merge))
+    * coreStreak * (0.85 + 1.9 * cross) * (0.75 + 0.6 * merge);
+  float coreHalo = band(p.y, 0.0, 0.14) * 0.14 * coreStreak * (0.6 + 1.2 * cross);
 
   // — vertical filament through the mark: the spine of the story.
   float vf = band(p.x, 0.0, 0.0032 + 0.0012 * sin(t * 0.6))
@@ -155,6 +166,12 @@ void main() {
   col = mix(col, hot, clamp(pow(total, 2.1) * 0.85, 0.0, 1.0));
 
   float alpha = clamp(total * 1.05, 0.0, 0.9) * smoothstep(1.35, 0.95, total * 0.4 + 0.4);
+
+  // ink accents: shadowed sheet edges between the light — light-bg depth
+  float inkA = clamp(ink * 0.55, 0.0, 0.5) * (1.0 - clamp(total * 1.6, 0.0, 1.0));
+  col = mix(col, vec3(0.03, 0.1, 0.07), inkA);
+  alpha = max(alpha, inkA * 0.85);
+
   gl_FragColor = vec4(col, alpha);
 }
 `;

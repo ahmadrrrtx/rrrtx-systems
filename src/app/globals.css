@@ -880,23 +880,17 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
     top: 38%;
   }
 }
-/* the stuck copy+CTA unit on the bottom-left rail */
-.hero-stage {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  gap: 24px;
-}
+/* the compact copy card on the bottom-right rail (opposite the CTAs);
+   the width formula keeps a clear gutter from the dead-centre mark) */
 @media (min-width: 768px) {
-  .hero-stage {
-    flex: 0 0 auto;
-    gap: 14px;
-    max-width: 420px;
+  .hero-copy-panel {
+    max-width: 440px;
+    padding: 22px 24px;
   }
 }
 @media (min-width: 1024px) {
-  .hero-stage {
-    max-width: min(520px, calc(50vw - 150px));
+  .hero-copy-panel {
+    max-width: min(470px, calc(50vw - 150px));
   }
 }
 /* the filament's crown — aligned to the mark via --hero-center-x */

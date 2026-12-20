@@ -265,60 +265,58 @@ export function HomeHero() {
       <CenterMark />
       <Container className="relative z-10 flex min-h-[calc(100svh-1.5rem)] flex-col pt-24 pb-10">
         <div className="hero-layout flex flex-1 flex-col gap-10 md:grid md:grid-cols-2 md:grid-rows-[auto_1fr_auto] md:gap-x-8">
-          {/* The copy + CTA block — one stuck unit on the bottom-left rail,
-              level with the CTAs; the mark owns the clear centre stage */}
-          <div className="hero-stage md:col-start-1 md:row-start-3 md:self-end">
-            <div className="hero-copy-panel hero-fade hero-fade-1">
-              <div className="hero-fade hero-fade-1 flex flex-wrap items-center justify-between gap-3">
-                <Kicker>ENGINEERING STUDIO · PUNJAB → WORLDWIDE</Kicker>
-              </div>
-
-              {/* H1: three controlled line-blocks, no orphans, verbs wired.
-                  The words answer in step with the light pulses (hero:verb). */}
-              <h1 className="hero-headline text-[clamp(42px,4.6vw,64px)] font-extrabold leading-[1.04] tracking-[-0.025em]">
-                {/* Trailing {" "} keeps the concatenated text (screen readers,
-                    toContainText) identical to the spoken headline. */}
-                <span className="hero-line hero-line-1 block">Systems that{" "}</span>
-                <span className="hero-line hero-line-2 block">
-                  <span data-verb="answer">answer</span>, <span data-verb="book">book</span>,{" "}
-                </span>
-                <span className="hero-line hero-line-3 block">
-                  and <span data-verb="sell">sell</span>.
-                </span>
-              </h1>
-
-              <p className="hero-sub hero-fade hero-fade-2 max-w-[52ch] text-[17px] leading-[1.6] text-ink-2">
-                We build the websites, stores, and AI agents that run your
-                business&apos;s front line — engineered from scratch, proven with
-                shipped work, and owned by you. Every line of code.
-              </p>
+          {/* Copy card — bottom-right rail, compact; the mark owns the
+              centre stage. Line-breaks and words are locked verbatim. */}
+          <div className="hero-copy-panel hero-fade hero-fade-1 md:col-start-2 md:row-start-3 md:self-end md:ml-auto">
+            <div className="hero-fade hero-fade-1 flex flex-wrap items-center justify-between gap-3">
+              <Kicker>ENGINEERING STUDIO · PUNJAB → WORLDWIDE</Kicker>
             </div>
 
-            {/* CTA pair — sticks right under the card, same left line */}
-            <div className="hero-cta-col hero-fade hero-fade-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper-2 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2">
-                <span
-                  className="chip-dot h-1.5 w-1.5 rounded-full bg-green"
-                  aria-hidden="true"
-                />
-                Accepting engagements
+            {/* H1: three controlled line-blocks, no orphans, verbs wired.
+                The words answer in step with the light pulses (hero:verb). */}
+            <h1 className="hero-headline text-[clamp(40px,4.1vw,56px)] font-extrabold leading-[1.04] tracking-[-0.025em]">
+              {/* Trailing {" "} keeps the concatenated text (screen readers,
+                  toContainText) identical to the spoken headline. */}
+              <span className="hero-line hero-line-1 block">Systems that{" "}</span>
+              <span className="hero-line hero-line-2 block">
+                <span data-verb="answer">answer</span>, <span data-verb="book">book</span>,{" "}
               </span>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Magnetic>
-                  <Button href="/contact">
-                    Start a project
-                    <svg viewBox="0 0 16 16" className="ml-1.5 h-3.5 w-3.5" fill="none" aria-hidden="true">
-                      <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </Button>
-                </Magnetic>
-                <Button href="/work" variant="ghost" className="border-ink">
-                  See the work
-                  <svg viewBox="0 0 16 16" className="ml-1.5 h-3 w-3" fill="currentColor" aria-hidden="true">
-                    <path d="M5 3.5v9l7-4.5-7-4.5Z" />
+              <span className="hero-line hero-line-3 block">
+                and <span data-verb="sell">sell</span>.
+              </span>
+            </h1>
+
+            <p className="hero-sub hero-fade hero-fade-2 max-w-[50ch] text-[16px] leading-[1.6] text-ink-2">
+              We build the websites, stores, and AI agents that run your
+              business&apos;s front line — engineered from scratch, proven with
+              shipped work, and owned by you. Every line of code.
+            </p>
+          </div>
+
+          {/* CTA pair — bottom-left rail, opposite the card */}
+          <div className="hero-cta-col hero-fade hero-fade-3 md:col-start-1 md:row-start-3 md:self-end">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper-2 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2">
+              <span
+                className="chip-dot h-1.5 w-1.5 rounded-full bg-green"
+                aria-hidden="true"
+              />
+              Accepting engagements
+            </span>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <Button href="/contact">
+                  Start a project
+                  <svg viewBox="0 0 16 16" className="ml-1.5 h-3.5 w-3.5" fill="none" aria-hidden="true">
+                    <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </Button>
-              </div>
+              </Magnetic>
+              <Button href="/work" variant="ghost" className="border-ink">
+                See the work
+                <svg viewBox="0 0 16 16" className="ml-1.5 h-3 w-3" fill="currentColor" aria-hidden="true">
+                  <path d="M5 3.5v9l7-4.5-7-4.5Z" />
+                </svg>
+              </Button>
             </div>
           </div>
         </div>

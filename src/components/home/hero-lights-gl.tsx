@@ -125,6 +125,21 @@ void main() {
     ink += edge * (0.1 + 0.03 * si);
   }
 
+  // — radial rays around the mark: energy LEAVING the R (outward lanes
+  //   strongest right at it) and streams RETURNING into it (inward lanes
+  //   from the field). Seam-free: noise sampled along the ray direction;
+  //   radius − t streams outward, radius + t streams inward.
+  float r = length(p);
+  float a = atan(p.x, p.y);
+  vec2 dir = vec2(cos(a), sin(a));
+  float outN = fbm(dir * (2.1 + r * 1.9 - t * 0.42));
+  outN = pow(max(outN, 0.0), 2.2) * 1.4;
+  float inN = fbm(dir * (3.1 + r * 1.6 + t * 0.36));
+  inN = pow(max(inN, 0.0), 2.4) * 1.15;
+  float outGain = smoothstep(0.045, 0.16, r) * (1.0 - smoothstep(0.42, 0.95, r));
+  float inGain = smoothstep(0.3, 0.62, r) * (1.0 - smoothstep(0.85, 1.3, r));
+  float rays = outN * outGain + inN * inGain;
+
   // — hot core along the horizontal axis: brightest where the two
   //   systems cross behind the mark, streaked tails running out.
   float cross = exp(-pow(p.x / (halfW * 0.34), 2.0));
@@ -144,20 +159,22 @@ void main() {
   vec2 q = p * vec2(1.0, 1.35);
   float glow = exp(-dot(q, q) * 7.0) * 0.42;
 
-  // — travelling pulses toward the mark.
+  // — travelling sparks: one INTO the mark, one OUT of it, at once.
   float pulses = 0.0;
   float pk = fract(t / 3.2);
   for (int s = 0; s < 2; s++) {
     float side = s == 0 ? -1.0 : 1.0;
-    float travel = mix(0.92, 0.1, pk);
+    float travel = s == 0 ? mix(0.92, 0.1, pk) : mix(0.1, 0.92, pk);
     float dotX = side * travel * halfW;
     float pd = exp(-pow((p.x - dotX) / 0.012, 2.0)) * band(p.y, 0.0, 0.009);
-    float trail = exp(-pow((p.x - side * (travel + 0.07) * halfW) / 0.06, 2.0))
+    float trailX = s == 0 ? travel + 0.07 : travel - 0.07;
+    float trail = exp(-pow((p.x - side * trailX * halfW) / 0.06, 2.0))
       * band(p.y, 0.0, 0.008) * 0.3;
     pulses += (pd + trail) * 0.8 * (1.0 - merge * 0.85);
   }
 
   float total = ribbons * (1.0 - merge * 0.55)
+    + rays * (1.0 - merge * 0.8)
     + core + coreHalo
     + vf * (0.8 + 0.5 * merge) + vfHalo
     + glow + pulses;

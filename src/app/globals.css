@@ -1040,6 +1040,17 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
 .hero-arcs-neon {
   opacity: var(--lights-o, 1);
 }
+/* Layer promotion: the scrubbing card and the live canvas stay on the
+   compositor — scrolling never re-rasters the hero's big subtrees. */
+.hero-scope {
+  will-change: transform, opacity;
+}
+.hero-lights-gl {
+  will-change: opacity;
+}
+.hero-lift-shadow {
+  will-change: opacity, transform;
+}
 @media (max-width: 767px) {
   .hero-tilt-frame {
     height: 152svh;

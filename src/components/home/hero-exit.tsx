@@ -20,9 +20,11 @@ import { useEffect } from "react";
  *   --content-o — the whole card incl. paper ground (fade later)
  *   --shadow-o  — the lift shadow
  *
- * Inert under prefers-reduced-motion (the runway collapses in CSS and
- * the page scrolls plainly). Values are lerped toward their scroll
- * targets each frame — buttery and reversible in both directions.
+ * Performance: geometry is cached and measured only on resize, the hot
+ * path is pure arithmetic over window.scrollY, and the rAF loop sleeps
+ * whenever the scrub settles — scroll events wake it. The scaffold's
+ * SMIL sparks pause once the page has fully turned. Inert under
+ * prefers-reduced-motion (the runway collapses in CSS).
  */
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -40,8 +42,25 @@ export default function HeroExit() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduced.matches) return;
 
+    const network = hero.querySelector<SVGSVGElement>(".hero-network");
+
+    let frameTop = 0;
+    let runway = 1;
+    const measure = () => {
+      frameTop = frame.offsetTop;
+      runway = Math.max(
+        frame.offsetHeight - (hero.offsetHeight || window.innerHeight),
+        1,
+      );
+    };
+    measure();
+    window.addEventListener("load", measure);
+    window.addEventListener("resize", measure);
+    window.addEventListener("orientationchange", measure);
+
     let raf = 0;
     let q = 0;
+    let awake = false;
     const last: Record<string, string> = {};
     const set = (name: string, value: string) => {
       if (last[name] === value) return;
@@ -49,32 +68,53 @@ export default function HeroExit() {
       frame.style.setProperty(name, value);
     };
 
-    const tick = () => {
-      const fr = frame.getBoundingClientRect();
-      const hh = hero.offsetHeight || window.innerHeight;
-      const runway = Math.max(fr.height - hh, 1);
-      const target = clamp01(-fr.top / runway);
-      q += (target - q) * 0.14;
-      if (Math.abs(target - q) < 0.0008) q = target;
-
-      // The bend is visible from the first flick; the second section's
-      // card rises underneath through the same scroll (layout-synced).
-      const tilt = smoothstep(0.1, 0.85, q);
+    const apply = (v: number) => {
+      const tilt = smoothstep(0.1, 0.85, v);
       set("--exit-rx", `${(tilt * 14).toFixed(2)}deg`);
       set("--exit-s", (1 - tilt * 0.06).toFixed(4));
-      set("--exit-y", `${(-smoothstep(0.1, 0.95, q) * 9).toFixed(2)}vh`);
-      set("--lights-o", (1 - smoothstep(0.08, 0.5, q)).toFixed(3));
-      set("--content-o", (1 - smoothstep(0.42, 0.9, q)).toFixed(3));
+      set("--exit-y", `${(-smoothstep(0.1, 0.95, v) * 9).toFixed(2)}vh`);
+      set("--lights-o", (1 - smoothstep(0.08, 0.5, v)).toFixed(3));
+      set("--content-o", (1 - smoothstep(0.42, 0.9, v)).toFixed(3));
       set(
         "--shadow-o",
-        (smoothstep(0.1, 0.5, q) * (1 - smoothstep(0.82, 1, q))).toFixed(3),
+        (smoothstep(0.1, 0.5, v) * (1 - smoothstep(0.82, 1, v))).toFixed(3),
       );
+    };
 
+    const tick = () => {
+      const target = clamp01((window.scrollY - frameTop) / runway);
+      q += (target - q) * 0.14;
+      if (Math.abs(target - q) < 0.0008) q = target;
+      apply(q);
+
+      // the scaffold's gliding sparks rest once the page has turned
+      if (network) {
+        if (target >= 0.999) network.pauseAnimations();
+        else network.unpauseAnimations();
+      }
+
+      if (q === target) {
+        // settled (at rest or mid-gesture) — sleep until the next scroll
+        awake = false;
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+
+    const onScroll = () => {
+      if (awake) return;
+      awake = true;
+      raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("load", measure);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
+      window.removeEventListener("scroll", onScroll);
+      network?.unpauseAnimations();
       for (const name of Object.keys(last)) frame.style.removeProperty(name);
     };
   }, []);

@@ -210,6 +210,9 @@ void main() {
 }
 `;
 
+const dprFor = (coarse: boolean, lvl: number) =>
+  Math.min(window.devicePixelRatio || 1, (coarse ? [1.25, 1.0, 0.85] : [1.5, 1.15, 0.95])[lvl]);
+
 const staticMode = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
   // @ts-expect-error — Safari-only field
@@ -234,6 +237,12 @@ export default function HeroLightsGL() {
     let verbIndex = 0;
     let lastVerbAt = -1e9;
     let panelRect = [0, 0, 1, 1];
+    let mTop = 0;
+    let mRunway = 1;
+    let lastNow = 0;
+    let frameAcc = 0;
+    let frameCount = 0;
+    let dprLevel = 0;
 
     // save-data / reduced-motion: rest state (drives the CSS chip pause too)
     const applyStatic = () => host.classList.toggle("is-static", staticMode());
@@ -297,7 +306,7 @@ export default function HeroLightsGL() {
       if (!renderer || !gl || disposed) return;
 
       const coarse = window.matchMedia("(pointer: coarse)").matches;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.5));
+      renderer.setPixelRatio(dprFor(coarse, 0));
       renderer.domElement.className = "hero-lights-canvas";
       host.appendChild(renderer.domElement);
 
@@ -339,6 +348,15 @@ export default function HeroLightsGL() {
           (uniforms!.uCenterX as { value: number }).value = cx;
           hero.style.setProperty("--hero-center-x", `${(cx * 100).toFixed(2)}%`);
         }
+        // cache scroll metrics so the draw loop never reads layout
+        const frameEl = document.querySelector<HTMLElement>(".hero-tilt-frame");
+        if (hero && frameEl) {
+          mTop = frameEl.offsetTop;
+          mRunway = Math.max(frameEl.offsetHeight - (hero.offsetHeight || window.innerHeight), 1);
+        } else if (hero) {
+          mTop = hero.offsetTop;
+          mRunway = hero.offsetHeight || window.innerHeight;
+        }
       };
       resize();
 
@@ -357,19 +375,35 @@ export default function HeroLightsGL() {
         const t = frozen ? 6.2 : (now - t0) / 1000;
         (uniforms.uTime as { value: number }).value = t;
 
-        const hero = document.querySelector<HTMLElement>('section[aria-label="Introduction"]');
-        const top = hero?.offsetTop ?? 0;
-        const h = hero?.offsetHeight || window.innerHeight;
-        let p = Math.min(1, Math.max(0, (window.scrollY - top) / h));
-        // With the tilt runway the hero pins: progress is the runway's,
-        // so the ribbon → filament story completes with the bend.
-        const frame = document.querySelector<HTMLElement>(".hero-tilt-frame");
-        if (frame) {
-          const runway = Math.max(frame.offsetHeight - h, 1);
-          p = Math.min(1, Math.max(0, (window.scrollY - frame.offsetTop) / runway));
-        }
+        // scroll progress from cached metrics (measured on resize) —
+        // the hot path never touches layout
+        const p = Math.min(1, Math.max(0, (window.scrollY - mTop) / mRunway));
         (uniforms.uP as { value: number }).value = frozen ? 0 : p;
         writeP(frozen ? 0 : p);
+
+        // adaptive quality: sustained slow frames step the buffer down
+        // once or twice — smoothness over sharpness; fast GPUs unaffected
+        if (!frozen) {
+          if (lastNow > 0) {
+            frameAcc += now - lastNow;
+            frameCount += 1;
+            if (frameCount >= 110) {
+              const avg = frameAcc / frameCount;
+              frameAcc = 0;
+              frameCount = 0;
+              if (avg > 21 && dprLevel < 2) {
+                dprLevel += 1;
+                renderer.setPixelRatio(dprFor(coarse, dprLevel));
+                renderer.setSize(
+                  host.clientWidth || window.innerWidth,
+                  host.clientHeight || window.innerHeight,
+                  false,
+                );
+              }
+            }
+          }
+          lastNow = now;
+        }
 
         // verb sync: pulses arrive at the mark and the words answer
         const travel = (t % 3.2) / 3.2;

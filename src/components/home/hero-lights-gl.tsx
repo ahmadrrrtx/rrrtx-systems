@@ -32,6 +32,7 @@ uniform float uCenterX;
 uniform vec2 uMouse;
 uniform vec2 uRes;
 uniform vec4 uPanel;
+uniform vec4 uCta;
 
 varying vec2 vUv;
 
@@ -88,23 +89,23 @@ void main() {
   float flow = t * 0.22;
   float halfW = aspect * 0.5;
 
-  // — silk ribbons: 8 sheets, 4 per side, wide at the edges, pinched
-  //   at the centre, streaks flowing inward like drawn light.
+  // — thick silk ribbons rooted at the mark: pinched behind the R and
+  //   spreading wide toward the edges — light leaving the R in sheets.
   float ribbons = 0.0;
   float ink = 0.0;
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 6; i++) {
     float fi = float(i);
-    float side = i < 4 ? -1.0 : 1.0;
-    float si = mod(fi, 4.0);
+    float side = i < 3 ? -1.0 : 1.0;
+    float si = mod(fi, 3.0);
 
     float k = clamp(abs(p.x) / max(halfW, 0.0001), 0.0, 1.0);
-    float spread = (0.13 + si * 0.125) * side;
+    float spread = (0.14 + si * 0.19) * side;
     float wob = sin(p.x * 1.9 + t * 0.3 + fi * 1.71) * 0.045 * (0.25 + 0.75 * k);
     float sweep = pow(smoothstep(0.03, 0.95, k), 1.35);
     float cy = spread * sweep + wob;
     cy = mix(cy, 0.0, merge);
 
-    float w = mix(0.013, 0.062, k);
+    float w = mix(0.016, 0.115, pow(k, 1.2));
     w = mix(w, 0.014, merge);
 
     float b = sheet(p.y, cy, w);
@@ -117,28 +118,19 @@ void main() {
     streak += pow(fibre, 2.6) * 0.75;
     float gather = 1.0 + 0.5 * exp(-p.x * p.x * 5.0);
     b *= 0.22 + 1.05 * streak * gather;
-    b *= smoothstep(1.02, 0.5, k);
-    ribbons += b * (0.16 + 0.045 * si);
+    b *= smoothstep(1.35, 0.85, k);
+    ribbons += b * (0.2 + 0.05 * si);
+
+    // the ribbon's drawn hot core — a thick ray of light running the
+    // sheet, hottest where it roots at the mark
+    float coreLine = band(p.y, cy, w * 0.22)
+      * (0.55 + 0.8 * streak) * (0.5 + 0.8 * exp(-p.x * p.x * 3.5));
+    ribbons += coreLine * (0.28 + 0.06 * si);
 
     // ink accents: the sheet's shadowed lower edge gives the silk depth
     float edge = band(p.y, cy - w * 1.45, w * 0.55) * smoothstep(1.0, 0.55, k);
     ink += edge * (0.1 + 0.03 * si);
   }
-
-  // — radial rays around the mark: energy LEAVING the R (outward lanes
-  //   strongest right at it) and streams RETURNING into it (inward lanes
-  //   from the field). Seam-free: noise sampled along the ray direction;
-  //   radius − t streams outward, radius + t streams inward.
-  float r = length(p);
-  float a = atan(p.x, p.y);
-  vec2 dir = vec2(cos(a), sin(a));
-  float outN = fbm(dir * (2.1 + r * 1.9 - t * 0.42));
-  outN = pow(max(outN, 0.0), 2.2) * 1.4;
-  float inN = fbm(dir * (3.1 + r * 1.6 + t * 0.36));
-  inN = pow(max(inN, 0.0), 2.4) * 1.15;
-  float outGain = smoothstep(0.045, 0.16, r) * (1.0 - smoothstep(0.42, 0.95, r));
-  float inGain = smoothstep(0.3, 0.62, r) * (1.0 - smoothstep(0.85, 1.3, r));
-  float rays = outN * outGain + inN * inGain;
 
   // — hot core along the horizontal axis: brightest where the two
   //   systems cross behind the mark, streaked tails running out.
@@ -174,17 +166,21 @@ void main() {
   }
 
   float total = ribbons * (1.0 - merge * 0.55)
-    + rays * (1.0 - merge * 0.8)
     + core + coreHalo
     + vf * (0.8 + 0.5 * merge) + vfHalo
     + glow + pulses;
 
-  // — the copy panel's zone: the glow retreats so the words stay crisp.
+  // — the copy panel's and the CTA rail's zones: the glow retreats so
+  //   the words and buttons stay crisp.
   vec2 p0 = uPanel.xy;
   vec2 p1 = uPanel.zw;
   float mx = smoothstep(p0.x - 0.012, p0.x + 0.02, uv.x) * (1.0 - smoothstep(p1.x - 0.02, p1.x + 0.012, uv.x));
   float my = smoothstep(p0.y - 0.012, p0.y + 0.02, uv.y) * (1.0 - smoothstep(p1.y - 0.02, p1.y + 0.012, uv.y));
-  float mask = 1.0 - 0.8 * mx * my;
+  vec2 c0 = uCta.xy;
+  vec2 c1 = uCta.zw;
+  float cxx = smoothstep(c0.x - 0.012, c0.x + 0.02, uv.x) * (1.0 - smoothstep(c1.x - 0.02, c1.x + 0.012, uv.x));
+  float cyy = smoothstep(c0.y - 0.012, c0.y + 0.02, uv.y) * (1.0 - smoothstep(c1.y - 0.02, c1.y + 0.012, uv.y));
+  float mask = 1.0 - 0.8 * clamp(mx * my + cxx * cyy, 0.0, 1.0);
   total *= mask;
 
   total = clamp(total, 0.0, 1.6);
@@ -255,17 +251,24 @@ export default function HeroLightsGL() {
     const measurePanel = () => {
       const hero = document.querySelector<HTMLElement>('section[aria-label="Introduction"]');
       const panel = hero?.querySelector<HTMLElement>(".hero-copy-panel");
+      const cta = hero?.querySelector<HTMLElement>(".hero-cta-col");
       if (!hero || !panel) return;
       const h = hero.getBoundingClientRect();
-      const b = panel.getBoundingClientRect();
-      const x0 = (b.left - h.left) / Math.max(h.width, 1);
-      const x1 = (b.right - h.left) / Math.max(h.width, 1);
-      // gl uv is y-up
-      const y1 = 1 - (b.top - h.top) / Math.max(h.height, 1);
-      const y0 = 1 - (b.bottom - h.top) / Math.max(h.height, 1);
-      panelRect = [x0, y0, x1, y1];
+      const toRect = (el: HTMLElement) => {
+        const b = el.getBoundingClientRect();
+        return [
+          (b.left - h.left) / Math.max(h.width, 1),
+          1 - (b.bottom - h.top) / Math.max(h.height, 1),
+          (b.right - h.left) / Math.max(h.width, 1),
+          1 - (b.top - h.top) / Math.max(h.height, 1),
+        ];
+      };
+      panelRect = toRect(panel);
       if (uniforms) {
         (uniforms.uPanel as { value: number[] }).value = panelRect;
+        if (cta) {
+          (uniforms.uCta as { value: number[] }).value = toRect(cta);
+        }
       }
     };
 
@@ -307,6 +310,7 @@ export default function HeroLightsGL() {
         uMouse: { value: [0, 0] },
         uRes: { value: [1, 1] },
         uPanel: { value: panelRect },
+        uCta: { value: [2, 2, 3, 3] },
       };
       const material = new THREE.ShaderMaterial({
         vertexShader: VERT,

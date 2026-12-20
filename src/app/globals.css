@@ -873,11 +873,30 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   pointer-events: none;
   transform: translate(calc(-50% + var(--hero-core-x, 0px)), calc(-50% + var(--hero-core-y, 0px)));
 }
-/* ≥768: the mark owns the clear centre-left stage (the corner copy
-   panel must never touch it); the light field's convergence follows. */
-@media (min-width: 768px) {
+/* ≥768: the mark owns the dead-centre stage (the bottom-left copy block
+   must never touch it — its width formula keeps a clear gutter). */
+@media (min-width: 768px) and (max-width: 1023px) {
   .hero-core {
-    left: 38%;
+    top: 38%;
+  }
+}
+/* the stuck copy+CTA unit on the bottom-left rail */
+.hero-stage {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 24px;
+}
+@media (min-width: 768px) {
+  .hero-stage {
+    flex: 0 0 auto;
+    gap: 14px;
+    max-width: 420px;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-stage {
+    max-width: min(520px, calc(50vw - 150px));
   }
 }
 /* the filament's crown — aligned to the mark via --hero-center-x */
@@ -1089,6 +1108,11 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   .hero-cta-col {
     margin-top: auto;
     padding-top: 0;
+  }
+}
+@media (min-width: 768px) {
+  .hero-cta-col {
+    margin-top: 0;
   }
 }
 

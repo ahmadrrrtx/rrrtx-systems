@@ -108,12 +108,15 @@ void main() {
     w = mix(w, 0.014, merge);
 
     float b = sheet(p.y, cy, w);
-    // internal streak lines flowing inward — the silk's drawn fibres
-    float streak = fbm(vec2(p.x * 3.4 - side * flow * 1.9 + fi * 13.7, p.y * 14.0 + fi * 7.3));
+    // internal streak lines flow INWARD per side: light drawn from the
+    // outside toward the mark, gathering as it arrives (the R absorbs it)
+    float inw = sign(p.x + 1e-4);
+    float streak = fbm(vec2(p.x * 3.4 + inw * flow * 1.9 + fi * 13.7, p.y * 14.0 + fi * 7.3));
     streak = pow(streak, 2.1) * 1.6;
-    float fibre = fbm(vec2(p.x * 7.5 - side * flow * 2.6 + fi * 3.1, p.y * 30.0 + fi * 11.7));
+    float fibre = fbm(vec2(p.x * 7.5 + inw * flow * 2.6 + fi * 3.1, p.y * 30.0 + fi * 11.7));
     streak += pow(fibre, 2.6) * 0.75;
-    b *= 0.22 + 1.05 * streak;
+    float gather = 1.0 + 0.5 * exp(-p.x * p.x * 5.0);
+    b *= 0.22 + 1.05 * streak * gather;
     b *= smoothstep(1.02, 0.5, k);
     ribbons += b * (0.16 + 0.045 * si);
 
@@ -130,9 +133,11 @@ void main() {
     * coreStreak * (0.85 + 1.9 * cross) * (0.75 + 0.6 * merge);
   float coreHalo = band(p.y, 0.0, 0.14) * 0.14 * coreStreak * (0.6 + 1.2 * cross);
 
-  // — vertical filament through the mark: the spine of the story.
+  // — vertical filament through the mark: the spine of the story, and
+  //   the ONE line that leaves the mark (emphasised below it).
+  float exit = 1.0 + 0.35 * (1.0 - smoothstep(-0.45, 0.15, p.y));
   float vf = band(p.x, 0.0, 0.0032 + 0.0012 * sin(t * 0.6))
-    * (0.4 + 0.75 * band(p.y, 0.0, 0.5));
+    * (0.4 + 0.75 * band(p.y, 0.0, 0.5)) * exit;
   float vfHalo = band(p.x, 0.0, 0.05) * band(p.y, 0.0, 0.55) * 0.1;
 
   // — the calm eye around the mark.

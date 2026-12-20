@@ -123,26 +123,27 @@ describe("P7 hero structure guard (task §2)", () => {
   });
 });
 
-describe("P7 light-system contract (hero v3)", () => {
-  const lights = read("src/components/home/hero-lights.tsx");
+describe("P7 light-system contract (hero v4)", () => {
+  const lights = read("src/components/home/hero-lights-gl.tsx");
   const effects = read("src/components/home/hero-effects.tsx");
   const hero = read("src/components/home/home-hero.tsx");
 
-  it("keeps three.js and heavyweight tech fully out of the home path", () => {
+  it("keeps three.js fully out of static imports in the home path", () => {
     expect(hero).not.toMatch(/from ["']three["']/);
     expect(lights).not.toMatch(/from ["']three["']/);
     expect(effects).not.toMatch(/from ["']three["']/);
+    expect(lights).toContain('await import("three")');
     expect(existsSync(join(ROOT, "src/components/hero-live"))).toBe(false);
-    expect(
-      existsSync(join(ROOT, "src/components/home/live-system-poster.tsx")),
-    ).toBe(false);
+    expect(existsSync(join(ROOT, "src/components/home/hero-lights.tsx"))).toBe(false);
+    expect(existsSync(join(ROOT, "src/components/home/live-system-poster.tsx"))).toBe(
+      false,
+    );
   });
 
-  it("compresses the ribbons into one filament that powers the next chapter", () => {
-    expect(lights).toContain("data-lights-body");
-    expect(lights).toContain("scale(1 ${scaleY");
-    expect(lights).toContain("const merge = smooth(clamp01(p / 0.5))");
-    expect(lights).toContain("const fall = smooth(clamp01((p - 0.5) / 0.5))");
+  it("compresses the light field into one filament that powers the next chapter", () => {
+    expect(lights).toContain("smoothstep(0.0, 0.55, uP)");
+    expect(lights).toContain("smoothstep(0.45, 1.0, uP)");
+    expect(lights).toContain("writeP");
     expect(read("src/app/globals.css")).toContain(".hero-lights-footline");
     expect(read("src/app/globals.css")).toContain(".capabilities-handoff::before");
     // The non-fading card handoff contract survives into the effects module.
@@ -153,6 +154,7 @@ describe("P7 light-system contract (hero v3)", () => {
   it("wires ambient layers + entrance/verb and the centre scroll cue", () => {
     expect(hero).toContain("hero-dotgrid"); // §D.1 dot grid, zero JS
     expect(hero).toContain("DepthArcs"); // concentric arcs around the mark
+    expect(hero).toContain("HeroNetwork"); // the network scaffold
     // Preserve the approved clipped, staggered headline entrance.
     const entrance = read("src/app/globals.css").match(/@keyframes hero-line-in\s*\{([\s\S]*?)\n\}/)?.[1];
     expect(entrance).toContain("clip-path: inset(0 0 100% 0)");

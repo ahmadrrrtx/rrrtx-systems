@@ -158,13 +158,13 @@ export function HeroEffects() {
         cueHidden ? "opacity-0" : "opacity-100"
       }`}
     >
-      <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper-2/80 px-3.5 py-1.5">
-        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-green" fill="none" aria-hidden="true">
+      <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-paper-2/85">
+        <svg viewBox="0 0 16 16" className="h-4 w-4 text-green" fill="none" aria-hidden="true">
           <path d="M8 2v10M4 9l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-2">
-          Scroll to explore
-        </span>
+      </span>
+      <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-2">
+        Scroll to explore
       </span>
     </div>
   );

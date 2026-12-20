@@ -47,16 +47,16 @@ describe("P3 decision cards and scroll system", () => {
     expect(existsSync(join(root, "src/components/home/system-scene.tsx"))).toBe(false);
     expect(existsSync(join(root, "src/components/HeroScene.tsx"))).toBe(false);
     expect(existsSync(join(root, "src/components/home/poster-plate.tsx"))).toBe(false);
-    // The heavyweight scene + poster were retired by the light system (v3).
+    // The heavyweight scene + poster were retired by the light field (v4).
     expect(existsSync(join(root, "src/components/hero-live"))).toBe(false);
-    expect(existsSync(join(root, "src/components/home/hero-lights.tsx"))).toBe(true);
+    expect(existsSync(join(root, "src/components/home/hero-lights-gl.tsx"))).toBe(true);
     const effects = read("src/components/home/hero-effects.tsx");
     expect(effects).not.toContain("opacity: 0.2");
     expect(effects).not.toContain("+=60vh");
     expect(effects).toContain('hero.dataset.heroCard = "ready"');
     expect(effects).toContain("scrollToY(naturalFocusTop");
     // The light loop rests while covered/hidden (reversible handoff contract).
-    expect(read("src/components/home/hero-lights.tsx")).toContain("!covered");
+    expect(read("src/components/home/hero-lights-gl.tsx")).toContain("!covered");
     expect(read("src/app/globals.css")).not.toContain("poster-float");
   });
 

@@ -1,7 +1,7 @@
 import { Button } from "@/components/site/button";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
-import HeroLights from "@/components/home/hero-lights";
+import HeroLightsGL from "@/components/home/hero-lights-gl";
 import { HeroEffects, Magnetic } from "@/components/home/hero-effects";
 
 /**
@@ -30,6 +30,44 @@ function ProofStrip() {
         <span className="text-green">4</span> shipped systems, source-linked
       </span>
     </p>
+  );
+}
+
+/**
+ * The network scaffold — fine dotted paths and small nodes behind the
+ * light field: the technical geometry that holds the composition
+ * together. Static, decorative.
+ */
+function HeroNetwork() {
+  return (
+    <svg
+      viewBox="0 0 1200 720"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      className="hero-network pointer-events-none absolute inset-0 h-full w-full"
+    >
+      <g stroke="#101210" strokeOpacity="0.16" strokeWidth="1" strokeDasharray="1 7">
+        <path d="M60 132 L300 132 L382 214" />
+        <path d="M1140 132 L900 132 L818 214" />
+        <path d="M60 588 L300 588 L382 506" />
+        <path d="M1140 588 L900 588 L818 506" />
+        <path d="M264 300 L264 420" />
+        <path d="M936 300 L936 420" />
+      </g>
+      <g fill="#101210" fillOpacity="0.2">
+        <rect x="297" y="129" width="6" height="6" />
+        <rect x="897" y="129" width="6" height="6" />
+        <rect x="297" y="585" width="6" height="6" />
+        <rect x="897" y="585" width="6" height="6" />
+      </g>
+      <g stroke="#00a862" strokeOpacity="0.35" strokeWidth="1.2">
+        <path d="M378 214 h10" strokeLinecap="round" />
+        <path d="M812 214 h10" strokeLinecap="round" />
+        <path d="M378 506 h10" strokeLinecap="round" />
+        <path d="M812 506 h10" strokeLinecap="round" />
+      </g>
+    </svg>
   );
 }
 
@@ -109,9 +147,9 @@ function DepthArcs() {
 /**
  * The central mark — the original RRRTX R (public/brand/mark.svg, verbatim
  * silhouette) as the hero's visual anchor: a lit emerald edge behind, the
- * ink→emerald face on top, contact shadow below. The light system
- * converges into the calm eye behind it. (aria-hidden: the wordmark in the
- * header already names the brand.)
+ * ink→emerald face on top, a glassy sheen across the facets, contact
+ * shadow below. The light field converges into the calm eye behind it.
+ * (aria-hidden: the wordmark in the header already names the brand.)
  */
 function CenterMark() {
   return (
@@ -123,6 +161,18 @@ function CenterMark() {
               <stop offset="0" stopColor="#13a06c" />
               <stop offset="1" stopColor="#0a4d3a" />
             </linearGradient>
+            <linearGradient id="core-sheen" x1="0.05" y1="0" x2="0.55" y2="0.9">
+              <stop offset="0" stopColor="#eafff5" stopOpacity="0.5" />
+              <stop offset="0.42" stopColor="#eafff5" stopOpacity="0.1" />
+              <stop offset="1" stopColor="#eafff5" stopOpacity="0" />
+            </linearGradient>
+            <mask id="core-mask">
+              <g fill="#fff">
+                <path d="M4 8 L10.57 15.16 L28.73 15.35 L29.89 17.87 L27.57 20 L32.6 25.03 L37.24 19.61 L36.85 13.03 L32.02 8.39 Z" />
+                <path d="M14.05 17.67 L35.11 39.15 L43.81 39.15 L22.74 17.67 Z" />
+                <path d="M11.92 21.16 L12.12 40.51 L22.55 31.8 Z" />
+              </g>
+            </mask>
           </defs>
           {/* lit edge peeking out behind the top-left */}
           <g transform="translate(-1.5 -1.8)" fill="#2fe89b" opacity="0.9">
@@ -136,6 +186,8 @@ function CenterMark() {
             <path d="M14.05 17.67 L35.11 39.15 L43.81 39.15 L22.74 17.67 Z" />
             <path d="M11.92 21.16 L12.12 40.51 L22.55 31.8 Z" />
           </g>
+          {/* glassy sheen across the facets */}
+          <rect x="0" y="0" width="48" height="48" fill="url(#core-sheen)" mask="url(#core-mask)" />
         </svg>
         <div className="hero-core-shadow" />
       </div>
@@ -146,18 +198,19 @@ function CenterMark() {
 }
 
 /**
- * 1 · HERO v3 — "The Light System".
+ * 1 · HERO v4 — "The Living Light Field".
  *
- * The original R sits at the centre of the hero as the visual anchor; two
- * mirrored emerald ribbon systems (HeroLights) enter from the edges and
- * converge into a calm eye around it. The copy lives in a translucent
- * panel on the right; the availability chip and CTA pair anchor the left;
- * the locked proof strip holds the baseline. On scroll the ribbons
- * compress into one filament that travels down and powers the next
- * chapter. `.hero-scope` = task hexes, hero subtree only (D1).
+ * The original R anchors the centre of a living emerald light field
+ * (HeroLightsGL): silk ribbons with hot white-green cores converge into a
+ * calm eye around it, a vertical filament runs top to bottom through the
+ * mark, and the network scaffold holds the composition. The copy panel's
+ * zone is kept clear of the glow (the shader retreats behind it); the
+ * chip + CTA pair anchor the opposite side; the locked proof strip holds
+ * the baseline. On scroll everything compresses into one filament that
+ * travels down and powers the next chapter.
  *
- * Mobile (<768): copy panel first, then CTAs, then the mark+lights in the
- * open band above the proof strip (DOM order = reading order).
+ * Mobile (<768): copy panel first, then CTAs, then the mark+light field
+ * in the open band above the proof strip (DOM order = reading order).
  */
 export function HomeHero() {
   return (
@@ -166,7 +219,8 @@ export function HomeHero() {
       className="hero-scope relative overflow-hidden border-b border-line"
     >
       <div className="hero-dotgrid" aria-hidden="true" />
-      <HeroLights />
+      <HeroLightsGL />
+      <HeroNetwork />
       <CenterMark />
       <Container className="relative z-10 flex min-h-[calc(100svh-4rem)] flex-col pt-24 pb-10">
         <div className="hero-layout flex flex-1 flex-col gap-10 md:grid md:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-x-8 lg:grid-cols-[minmax(300px,0.95fr)_minmax(0,1.05fr)] lg:gap-x-16">
@@ -190,7 +244,7 @@ export function HomeHero() {
               </span>
             </h1>
 
-            <p className="hero-fade hero-fade-2 max-w-[52ch] text-[17px] leading-[1.6] text-ink-2">
+            <p className="hero-sub hero-fade hero-fade-2 max-w-[52ch] text-[17px] leading-[1.6] text-ink-2">
               We build the websites, stores, and AI agents that run your
               business&apos;s front line — engineered from scratch, proven with
               shipped work, and owned by you. Every line of code.
@@ -208,10 +262,18 @@ export function HomeHero() {
             </span>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Magnetic>
-                <Button href="/contact">Start a project</Button>
+                <Button href="/contact">
+                  Start a project
+                  <svg viewBox="0 0 16 16" className="ml-1.5 h-3.5 w-3.5" fill="none" aria-hidden="true">
+                    <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </Button>
               </Magnetic>
               <Button href="/work" variant="ghost" className="border-ink">
                 See the work
+                <svg viewBox="0 0 16 16" className="ml-1.5 h-3 w-3" fill="currentColor" aria-hidden="true">
+                  <path d="M5 3.5v9l7-4.5-7-4.5Z" />
+                </svg>
               </Button>
             </div>
           </div>

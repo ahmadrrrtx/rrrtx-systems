@@ -30,7 +30,7 @@ function homePathSources(): string[] {
 }
 
 describe("home path motion guard", () => {
-  it("never imports three, framer-motion, or HeroScene", () => {
+  it("never imports three statically, framer-motion, or HeroScene; three only via the hero light field's dynamic import", () => {
     const offenders: string[] = [];
     for (const file of homePathSources()) {
       const source = read(file);
@@ -38,6 +38,10 @@ describe("home path motion guard", () => {
       if (/from ["']framer-motion["']/.test(source))
         offenders.push(`${file}: framer-motion`);
       if (/HeroScene/.test(source)) offenders.push(`${file}: HeroScene`);
+      // three.js reaches the home path only through the hero light
+      // field's code-split dynamic import — never anywhere else.
+      if (/import\(["']three["']\)/.test(source) && !file.endsWith("hero-lights-gl.tsx"))
+        offenders.push(`${file}: dynamic three outside hero-lights-gl`);
     }
     expect(offenders).toEqual([]);
   });

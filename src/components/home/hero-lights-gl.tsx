@@ -66,6 +66,12 @@ float band(float y, float c, float w) {
   return exp(-d * d);
 }
 
+// flat interior, crisp sheet edges — silk, not fog
+float sheet(float y, float c, float w) {
+  float d = (y - c) / max(w, 0.0001);
+  return exp(-d * d * d * d);
+}
+
 void main() {
   vec2 uv = vUv;
   float aspect = uRes.x / max(uRes.y, 1.0);
@@ -101,11 +107,13 @@ void main() {
     float w = mix(0.013, 0.062, k);
     w = mix(w, 0.014, merge);
 
-    float b = band(p.y, cy, w);
+    float b = sheet(p.y, cy, w);
     // internal streak lines flowing inward — the silk's drawn fibres
     float streak = fbm(vec2(p.x * 3.4 - side * flow * 1.9 + fi * 13.7, p.y * 14.0 + fi * 7.3));
-    streak = pow(streak, 1.7) * 1.35;
-    b *= 0.3 + 0.95 * streak;
+    streak = pow(streak, 2.1) * 1.6;
+    float fibre = fbm(vec2(p.x * 7.5 - side * flow * 2.6 + fi * 3.1, p.y * 30.0 + fi * 11.7));
+    streak += pow(fibre, 2.6) * 0.75;
+    b *= 0.22 + 1.05 * streak;
     b *= smoothstep(1.02, 0.5, k);
     ribbons += b * (0.16 + 0.045 * si);
 
@@ -159,11 +167,11 @@ void main() {
 
   total = clamp(total, 0.0, 1.6);
 
-  vec3 deep = vec3(0.02, 0.42, 0.24);
-  vec3 mid = vec3(0.0, 0.72, 0.42);
-  vec3 hot = vec3(0.78, 1.0, 0.88);
+  vec3 deep = vec3(0.008, 0.34, 0.185);
+  vec3 mid = vec3(0.0, 0.66, 0.375);
+  vec3 hot = vec3(0.82, 1.0, 0.9);
   vec3 col = mix(deep, mid, clamp(total * 1.15, 0.0, 1.0));
-  col = mix(col, hot, clamp(pow(total, 2.1) * 0.85, 0.0, 1.0));
+  col = mix(col, hot, clamp(pow(total, 2.0) * 0.95, 0.0, 1.0));
 
   float alpha = clamp(total * 1.05, 0.0, 0.9) * smoothstep(1.35, 0.95, total * 0.4 + 0.4);
 

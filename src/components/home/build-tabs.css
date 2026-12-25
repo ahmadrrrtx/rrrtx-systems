@@ -1,67 +1,26 @@
-/* "What we build" — tabbed panel + case deck.
-   Paper, ink, one green. The panel is a sheet; the active tab is a notch cut
-   into its top edge, so the strip and the panel read as one object rather than
-   a row of buttons above a box. */
+/* "What we build" — the Engineering Index.
+   Paper, ink, one green — and the emerald light that flows in from the hero.
+   The chapter is a card with four rounded corners and a margin of paper around
+   it, so it reads as one object arriving over the page — the same gesture as
+   the hero. The light crosses its top edge and travels down behind the
+   showcase; the screenshots stay crisp and dominant above it. */
 
-/* ONLY ONE SCROLL MECHANISM IS ALLOWED IN THIS CHAPTER: the tab clock.
-   There is no GSAP pin, no scroll-driven animation, no scroll snap and no
-   scroll hijacking — the card is plain CSS sticky and the page scrolls at its
-   normal speed the whole way through. If a future change needs to add scroll
-   behaviour here, delete something first.
-   -------------------------------------------------------------------------
-   The chapter is a card, like the hero: it holds at the top of the viewport
-   while its tabs play, then the next chapter slides up over it.
-   Two constraints shaped this:
-   - sticky only travels inside its containing block, so the span wrapper is one
-     extra screen tall;
-   - sticky pins an element by its TOP edge, so a card taller than the viewport
-     would keep its bottom (the deck) permanently below the fold. The card is
-     therefore only sticky when it actually fits: `data-cap-sticky` is set by
-     BuildTabs after measuring, and anything that does not fit stays in ordinary
-     flow. No GSAP pin, so nothing can trap the scroll. */
+/* The wrapper is always opaque: the hero card behind it must never show
+   through the page while the turn plays. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The wrapper is always opaque: the sticky hero card behind it must never
-     show through the page. */
   .capabilities-handoff[data-capabilities-span] {
     background: var(--color-paper);
-    /* The card floats inside the wrapper, so the wrapper owns the paper the
-       card's shadow falls on — and no more than that. */
     padding: 0.9rem 0 0;
-  }
-
-  /* Only reserve hold space when the card is actually going to hold: a
-     wrapper taller than its card otherwise leaves a screen of empty paper.
-     `data-cap-span` is set by BuildTabs after measuring (see the guard). */
-  .capabilities-handoff[data-cap-span="hold"] {
-    min-height: calc(var(--cap-card-h, 100svh) + 55svh);
-    padding-bottom: 4rem;
   }
 }
 
-/* Only ONE scroll mechanism lives in this chapter: the tab clock. There is no
-   GSAP pin, no scroll-driven animation and no scroll snap here — the card is
-   plain sticky and the page scrolls normally. */
-
 /* ── the chapter as a card ───────────────────────────────────────────────── */
-/* The section is no longer a bare band of paper: it is a card with four
-   rounded corners and a margin of paper around it, so it reads as one object
-   arriving over the page — the same gesture as the hero. Then:
-   - a silver-glass bevel on the edge (light on the top/left, shade on the
-     bottom/right, plus a 1px inner highlight), and
-   - a green rim light around all four sides, brightest at the corners.
-
-   Both are drawn with pseudo-elements rather than `border`, because the
-   gradient has to turn the corners; and the rim is *behind* the card's own
-   paint, so it can only ever read as light escaping from under the edges. */
 .capabilities-section {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  /* Tight enough that the chapter fits a 900px laptop viewport once sticky. */
   /* The documented chapter rhythm: vertical padding only. The card's own
      inset is a margin, so the page container keeps owning the horizontal
-     gutter and the tab strip keeps its four-across geometry. */
+     gutter. */
   padding: 2.25rem 0 2.5rem;
   /* The card's own inset is a margin; the deep negative top pulls the
      card up into the hero's tilt runway so it rises into view beneath
@@ -69,26 +28,22 @@
   margin: -50svh 1.1rem 0;
   background: var(--color-paper);
   border-radius: 1.35rem;
-  /* The card's own drop shadow, plus the silver-glass bevel: a light hairline
-     inside the top edge, a darker one inside the bottom, and a soft cast. */
+  /* The card's own drop shadow, plus the bevel: a light hairline inside the
+     top edge, a darker one inside the bottom, a green rim light around all
+     four sides — brightest at the corners. */
   box-shadow:
-    /* silver-glass bevel */
     inset 0 1px 0 rgb(255 255 255 / 0.9),
     inset 0 -1px 0 rgb(16 18 16 / 0.06),
     inset 1px 0 0 rgb(255 255 255 / 0.65),
     inset -1px 0 0 rgb(16 18 16 / 0.04),
-    /* green rim light: a hairline, a tight bloom and a wide one */
     0 0 0 1px rgb(11 122 85 / 0.22),
     0 0 22px -4px rgb(11 122 85 / 0.4),
     0 0 60px -14px rgb(52 211 153 / 0.5),
-    /* the cast shadow behind it */
     0 2px 3px rgb(16 18 16 / 0.05),
     0 22px 44px -26px rgb(16 18 16 / 0.3);
 }
 
-/* The green rim: a 1px ring that runs the whole perimeter, brighter where the
-   surface turns away from the light (the corners) and again at the top, so it
-   reads as light caught on a bevel rather than a painted border. */
+/* The green rim: a 1px ring that runs the whole perimeter. */
 .capabilities-section::before {
   content: "";
   position: absolute;
@@ -96,8 +51,6 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  /* Bright at the corners (where the bevel turns away from the viewer),
-     softer along the straight runs — light catching an edge, not a border. */
   background:
     linear-gradient(
       142deg,
@@ -109,7 +62,6 @@
       rgb(52 211 153 / 0.55) 88%,
       rgb(11 122 85 / 0.95) 100%
     );
-  /* Ring, not fill: punch the middle out so only the 1px edge paints. */
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -121,9 +73,8 @@
   pointer-events: none;
 }
 
-/* The silver glass: a soft specular sheen across the top of the card and a
-   faint cool wash down the left edge. Kept under 4% so it reads as a surface,
-   never as a tinted panel. */
+/* A soft specular sheen across the top of the card. Kept under 4% so it
+   reads as a surface, never as a tinted panel. */
 .capabilities-section::after {
   content: "";
   position: absolute;
@@ -132,92 +83,92 @@
   border-radius: inherit;
   background:
     linear-gradient(180deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 22%),
-    linear-gradient(96deg, rgb(214 226 232 / 0.28) 0%, rgb(214 226 232 / 0) 18%),
-    radial-gradient(120% 60% at 8% 0%, rgb(255 255 255 / 0.65) 0%, transparent 62%);
+    radial-gradient(120% 60% at 50% 0%, rgb(0 179 104 / 0.05) 0%, transparent 55%);
   pointer-events: none;
-  /* It is glass, so it must not eat the tab hover. */
-  mix-blend-mode: normal;
 }
 
-/* Phones: the card floats, so it must not also pay the page container's
-   gutter twice. The card takes over the horizontal rhythm and the container
-   gives its padding back, which is the only way the tab strip keeps its
-   documented four-across geometry at 390px. */
-@media (max-width: 640px) {
-  .capabilities-section {
-    margin-inline: 0.5rem;
-  }
-
-  /* The card is inset, so its inner gutter is its own: the page container's
-     24px either side would leave the tab strip too narrow for four tabs. */
-  .capabilities-section > :first-child {
-    padding-inline: 0.85rem;
-  }
-}
-
-/* Everything real sits above the sheen. */
+/* Everything real sits above the sheen and the light. */
 .capabilities-section > * {
   position: relative;
   z-index: 1;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .capabilities-section[data-cap-sticky="on"] {
-    position: sticky;
-    /* Park below the docked header, never under it. */
-    top: var(--site-header-height, 65px);
-    /* Fit the space between the dock and the bottom of the viewport, so the
-       deck is never stranded below the fold and the kicker is never covered. */
-    height: calc(100svh - var(--site-header-height, 65px));
-    align-items: center;
-    overflow: clip;
-    border-radius: 1.35rem;
-  }
+/* ── the seam: the hero's light crossing into the card ───────────────────── */
+.seam-threads {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 260px;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+.seam-threads svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.seam-thread {
+  fill: none;
+  stroke: rgb(0 179 104 / 0.85);
+  stroke-linecap: round;
+  opacity: calc(0.25 + var(--seam-glow, 0.5) * 0.6);
+  filter: drop-shadow(0 0 6px rgb(0 224 122 / 0.5));
+  stroke-dasharray: 10 26;
+  animation: seam-flow 2.6s linear infinite;
+}
+.seam-thread-2 {
+  stroke: rgb(52 211 153 / 0.7);
+  animation-duration: 3.4s;
+}
+.seam-thread-3 {
+  stroke: rgb(0 224 122 / 0.9);
+  animation-duration: 2s;
+}
+@keyframes seam-flow {
+  to { stroke-dashoffset: -72; }
 }
 
-/* Lift: the card is a little taller than the window. It pins by its bottom
-   edge (a negative top, exactly the hero's arithmetic), so the scroll carries
-   it up and parks it — the same "card rises" gesture, without reserving any
-   extra scroll length, because the travel is its own overflow. */
-@media (prefers-reduced-motion: no-preference) {
-  .capabilities-section[data-cap-sticky="lift"] {
-    position: sticky;
-    top: calc(100svh - var(--cap-card-h, 100svh));
-    /* No forced height: the card keeps its natural height and its bottom edge
-       lands on the bottom of the window. */
-    height: auto;
-    border-radius: 1.35rem;
-    overflow: clip;
-  }
+/* ── the emerald atmosphere ──────────────────────────────────────────────── */
+.section-light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: clip;
+  pointer-events: none;
+  /* the resting wash — also the reduced-motion composition */
+  background:
+    radial-gradient(90% 50% at 50% -4%, rgb(0 179 104 / 0.1) 0%, transparent 60%),
+    radial-gradient(70% 40% at 82% 30%, rgb(52 211 153 / 0.07) 0%, transparent 65%),
+    radial-gradient(60% 36% at 12% 82%, rgb(0 179 104 / 0.06) 0%, transparent 60%);
+}
+.section-light canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
-/* Reduced motion: no sticky at all. The chapters are ordinary flow. */
-@media (prefers-reduced-motion: reduce) {
-  .capabilities-handoff[data-capabilities-span] {
-    min-height: 0;
-  }
-
-  .capabilities-section {
-    border-radius: 0;
-    box-shadow: none;
-  }
-}
-
-.build-intro {
+/* ── the Engineering Index layout ────────────────────────────────────────── */
+.ei-layout {
   display: grid;
-  gap: 0.5rem;
-  margin-bottom: 0.85rem;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  grid-template-areas:
+    "intro showcase"
+    "index showcase"
+    "foot  foot";
+  column-gap: clamp(1.5rem, 3vw, 3rem);
+  row-gap: 1.4rem;
+  align-items: start;
 }
 
-.build-heading {
-  font-size: clamp(2.6rem, 6vw, 4.25rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-}
-
-.build-heading > span {
-  color: var(--color-green);
+.ei-intro {
+  grid-area: intro;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
 }
 
 .build-lede {
@@ -227,849 +178,655 @@
   line-height: 1.5;
 }
 
-/* ── panel ──────────────────────────────────────────────────────────────── */
-.build-panel {
+/* ── reactive heading: solid type, living dot field ──────────────────────── */
+.rh-wrap {
   position: relative;
+  padding: 0.35rem 0 0.15rem;
+}
+.rh-text {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(2.5rem, 4.6vw, 4.1rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--color-ink);
+}
+.rh-line {
+  display: block;
+}
+.rh-period {
+  color: var(--color-green);
+  text-shadow: 0 0 18px rgb(0 179 104 / 0.35);
+  animation: rh-period-breathe 4.5s ease-in-out infinite;
+}
+@keyframes rh-period-breathe {
+  0%, 100% { text-shadow: 0 0 14px rgb(0 179 104 / 0.25); }
+  50% { text-shadow: 0 0 26px rgb(0 179 104 / 0.55); }
+}
+.rh-canvas {
+  position: absolute;
+  inset: -22% -6%;
+  z-index: 0;
+  pointer-events: none;
 }
 
-/* ── tab strip: ink, with the active tab lit green ───────────────────────── */
-/* The strip is the ink band; the panel below is paper. The active tab is the
-   notch cut out of the ink — paper-coloured, with its label in neon green and
-   a green rule under it. Neon appears only on that tab and on hover/focus. */
-.bt-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0;
-  border: 1px solid #0c0e0c;
-  border-bottom: 0;
-  border-radius: 0.75rem 0.75rem 0 0;
-  background: linear-gradient(180deg, #161a17 0%, #101210 100%);
-  box-shadow: 0 1px 0 rgb(250 249 247 / 0.06) inset;
-}
-
-.bt-tab {
+/* ── the vertical index ──────────────────────────────────────────────────── */
+.ei-index {
+  grid-area: index;
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
   position: relative;
-  display: flex;
+}
+.ei-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1rem auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-  flex: 1 1 0;
-  padding: 1.05rem 0.9rem 1rem;
+  gap: 0.8rem;
+  padding: 0.85rem 0.9rem 0.85rem 0.35rem;
   border: 0;
-  border-bottom: 1px solid rgb(250 249 247 / 0.14);
-  border-right: 1px solid rgb(250 249 247 / 0.1);
+  border-radius: 0.5rem;
   background: transparent;
-  color: rgb(250 249 247 / 0.66);
   text-align: left;
   cursor: pointer;
-  transition: color 200ms var(--ease-brand), background-color 200ms var(--ease-brand);
+  transition: background-color 200ms var(--ease-brand);
 }
-
-.bt-tab:last-child {
-  border-right: 0;
-  flex-grow: 1.0001;
+.ei-item:hover {
+  background: rgb(16 18 16 / 0.035);
 }
-
-/* The stage sits directly under the strip; the notch erases the 1px seam. */
-.bt-stage {
-  margin-top: -1px;
-}
-
-.bt-tab:hover {
-  color: var(--color-paper);
-  background: rgb(250 249 247 / 0.05);
-}
-
-/* Hover lights the label green — the neon is a cursor response, not decoration. */
-.bt-tab:hover .bt-tab-label {
-  color: #5fe3a8;
-  text-shadow: 0 0 14px rgb(52 211 153 / 0.5);
-}
-
-.bt-tab:focus-visible {
-  outline: 2px solid var(--color-green);
-  outline-offset: -3px;
-}
-
-.bt-tab-n {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: rgb(250 249 247 / 0.42);
-  font-variant-numeric: tabular-nums;
-}
-
-.bt-tab-label {
-  font-size: clamp(0.8rem, 1.05vw, 0.95rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-}
-
-/* The notch: the active tab takes the panel's paper, loses its own bottom
-   border and drops 1px onto the panel so there is no seam between them. */
-.bt-tab[data-active="true"] {
-  color: var(--color-ink);
-  background: var(--color-paper);
-  border-bottom-color: transparent;
-  z-index: 2;
-}
-
-/* Green neon on the active label, and only there. */
-.bt-tab[data-active="true"] .bt-tab-label {
-  color: var(--color-green-deep);
-  text-shadow: 0 0 18px rgb(11 122 85 / 0.28);
-}
-
-.bt-tab[data-active="true"] .bt-tab-n {
-  color: var(--color-green);
-  text-shadow: 0 0 12px rgb(11 122 85 / 0.45);
-}
-
-.bt-tab[data-active="true"]::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -2px;
-  left: 0;
-  height: 2px;
-  background: var(--color-paper);
-}
-
-/* ── progress: 2px green fill under the active tab ──────────────────────── */
-.bt-tab-progress {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  overflow: hidden;
-}
-
-.bt-tab-progress > span {
-  display: block;
-  height: 100%;
-  width: 100%;
-  transform: scaleX(0);
-  transform-origin: left center;
-  background: var(--color-green);
-  box-shadow: 0 0 10px rgb(11 122 85 / 0.85);
-}
-
-.bt-tab-progress > span[data-on="true"] {
-  animation: bt-fill 6000ms linear forwards;
-}
-
-@keyframes bt-fill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-/* ── stage ──────────────────────────────────────────────────────────────── */
-.bt-stage {
+.ei-item-rail {
   position: relative;
-  border: 1px solid var(--color-line);
-  border-top: 0;
-  border-radius: 0 0 0.75rem 0.75rem;
-  background: var(--color-paper);
-  padding: 0 1.5rem 1rem;
-}
-
-.bt-rail {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 0 0.7rem;
-  border-bottom: 1px solid var(--color-line);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: #5a625b;
-}
-
-.bt-rail > :last-child {
-  text-align: right;
-}
-
-/* ── panes ──────────────────────────────────────────────────────────────── */
-.bt-pane {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 2.5rem;
-  align-items: center;
-  padding: 1.6rem 0 1.25rem;
-}
-
-/* No-JS + no active tab: only the first pane is shown by the CSS default. */
-.bt-pane:not([data-active="true"]) {
-  display: none;
-}
-
-.bt-pane[data-active="true"] {
-  animation: bt-pane-in 420ms var(--ease-brand) both;
-}
-
-@keyframes bt-pane-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-
-.bt-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: #4c544d;
-}
-
-/* ── the headline sets itself ───────────────────────────────────────────── */
-/* Font effect: each line rises into place and the variable weight axis settles
-   from heavier to its resting weight. Two properties only (transform, weight),
-   so it composites cheaply and reads as type being set rather than a slide. */
-.bt-title {
-  margin-top: 0.7rem;
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 750;
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
-.bt-title-line {
-  display: block;
-}
-
-.bt-pane[data-active="true"] .bt-title[data-set="true"] .bt-title-line {
-  animation: bt-set 620ms var(--ease-brand) both;
-  animation-delay: calc(var(--i) * 90ms);
-}
-
-@keyframes bt-set {
-  from {
-    opacity: 0;
-    transform: translateY(0.42em);
-    font-variation-settings: "wght" 800;
-    filter: blur(0.4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    font-variation-settings: "wght" 750;
-    filter: none;
-  }
-}
-
-.bt-note {
-  margin-top: 0.9rem;
-  max-width: 40ch;
-  color: var(--color-ink-2);
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-
-.bt-mode {
-  margin-top: 1.35rem;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  color: var(--color-green-deep);
-}
-
-.bt-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.7rem;
-}
-
-.bt-chips li {
-  padding: 0.32rem 0.55rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.3rem;
-  background: var(--color-paper-2);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: #414a42;
-}
-
-.bt-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1.6rem;
-}
-
-.bt-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.65rem 0.95rem;
-  border-radius: 0.375rem;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-size: 0.82rem;
-  font-weight: 600;
-  transition: background-color 180ms var(--ease-brand), box-shadow 220ms var(--ease-brand);
-}
-
-.bt-link:hover,
-.bt-link:focus-visible {
-  background: var(--color-green-deep);
-  box-shadow: 0 0 0 1px var(--color-green), 0 6px 18px -8px rgb(11 122 85 / 0.7);
-}
-
-.bt-secondary {
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.375rem;
-  color: var(--color-ink);
-  font-size: 0.82rem;
-  font-weight: 600;
-  transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
-}
-
-.bt-secondary:hover,
-.bt-secondary:focus-visible {
-  border-color: var(--color-ink);
-  background: var(--color-paper-2);
-}
-
-/* ── the deck ───────────────────────────────────────────────────────────── */
-/* Two cards, absolutely placed. The back card peeks up and right of the front
-   one and is rotated a couple of degrees — a stack, not a carousel. */
-.bt-deck {
-  position: relative;
-  min-height: clamp(15rem, 24vw, 19rem);
-  /* Room on the top-right for the back card to show. */
-  padding: 1.35rem 1.35rem 0 0;
-  isolation: isolate;
-}
-
-.bt-card {
-  position: absolute;
-  inset: 1.35rem 1.35rem 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.7rem 0.7rem 0.8rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.65rem;
-  background: var(--color-paper);
-  box-shadow: 0 16px 34px -24px rgb(16 18 16 / 0.5);
-  transition:
-    transform 520ms var(--ease-brand),
-    opacity 420ms var(--ease-brand),
-    box-shadow 420ms var(--ease-brand);
-}
-
-.bt-card[data-front="true"] {
-  z-index: 2;
-  transform: none;
-}
-
-.bt-card[data-front="false"] {
-  z-index: 1;
-  /* Peeking out behind, up and to the right, slightly turned — and it is the
-     thing you click to promote it, so it stays a real target. */
-  transform: translate(1.35rem, -1.35rem) rotate(2.4deg);
-  opacity: 0.95;
-  cursor: pointer;
-}
-
-.bt-deck:hover .bt-card[data-front="false"] {
-  transform: translate(1.6rem, -1.6rem) rotate(3deg);
-}
-
-.bt-window {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-  border-radius: 0.35rem;
-  background: linear-gradient(160deg, #252b25 0%, #191e19 55%, #141814 100%);
-  padding: 0.28rem;
-}
-
-.bt-window-chrome {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.1rem 0.1rem 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
-  color: rgb(250 249 247 / 0.55);
-}
-
-.bt-dots-3 {
-  display: inline-flex;
-  gap: 3px;
-}
-
-.bt-dots-3 i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgb(250 249 247 / 0.3);
-}
-
-.bt-card-caption {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-  color: #4c544d;
-}
-
-/* The rotated stamp, like a rubber mark on the sheet. */
-.bt-stamp {
-  position: absolute;
-  right: 1.1rem;
-  bottom: 2.6rem;
-  padding: 0.25rem 0.5rem;
-  border: 1.5px solid var(--color-green);
-  border-radius: 0.2rem;
-  background: rgb(250 249 247 / 0.92);
-  color: var(--color-green-deep);
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  transform: rotate(-6deg);
-}
-
-.bt-swap-peek {
-  position: absolute;
-  top: 0.45rem;
-  right: 0.45rem;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  padding: 0;
-  border: 1px solid var(--color-line);
+  align-self: stretch;
+}
+/* the connecting rail between the numbers */
+.ei-item-rail::before {
+  content: "";
+  position: absolute;
+  top: -0.95rem;
+  bottom: -0.95rem;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: rgb(16 18 16 / 0.12);
+}
+.ei-item:first-child .ei-item-rail::before {
+  top: 50%;
+}
+.ei-item:last-child .ei-item-rail::before {
+  bottom: 50%;
+}
+.ei-item-rail i {
+  position: relative;
+  z-index: 1;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: var(--color-paper);
-  color: var(--color-green-deep);
-  font-size: 10px;
-  line-height: 1;
-  cursor: pointer;
-  transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
+  border: 1.5px solid rgb(16 18 16 / 0.3);
+  transition: border-color 200ms var(--ease-brand), background-color 200ms var(--ease-brand), box-shadow 240ms var(--ease-brand), transform 240ms var(--ease-brand);
 }
-
-.bt-swap-peek:hover,
-.bt-swap-peek:focus-visible {
+.ei-item[data-active="true"] .ei-item-rail i {
+  background: var(--color-green);
   border-color: var(--color-green);
-  background: var(--color-green-soft);
+  box-shadow: 0 0 0 4px rgb(0 179 104 / 0.15), 0 0 14px rgb(0 179 104 / 0.45);
+  transform: scale(1.15);
+}
+.ei-item-n {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: rgb(16 18 16 / 0.45);
+  transition: color 200ms var(--ease-brand);
+}
+.ei-item[data-active="true"] .ei-item-n {
+  color: var(--color-green-deep);
+}
+.ei-item-body {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.ei-item-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  transition: color 200ms var(--ease-brand);
+}
+.ei-item[data-active="true"] .ei-item-name {
+  color: var(--color-green-deep);
+}
+.ei-item-line {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--color-ink-2);
 }
 
-.bt-card-link,
-.bt-swap {
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 0;
-  border: 0;
-  background: none;
+/* ── the showcase ────────────────────────────────────────────────────────── */
+.ei-showcase {
+  grid-area: showcase;
+  position: relative;
+  min-width: 0;
+}
+.ei-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-areas:
+    "field stage"
+    "meta  meta";
+  column-gap: clamp(1.1rem, 2vw, 1.8rem);
+  row-gap: 1rem;
+  align-items: center;
+}
+/* No-JS + no active discipline: only the first pane is shown by the CSS
+   default. */
+.ei-pane:not([data-active="true"]) {
+  display: none;
+}
+.ei-pane[data-active="true"] {
+  animation: ei-pane-in 380ms var(--ease-brand) both;
+}
+@keyframes ei-pane-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* the field note — clean paper over the light */
+.ei-field {
+  grid-area: field;
+  position: relative;
+  z-index: 1;
+  padding: 1rem 1.1rem 1.05rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.8rem;
+  background: rgb(250 249 247 / 0.86);
+}
+.ei-field-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgb(11 122 85 / 0.35);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
   color: var(--color-green-deep);
-  font-size: 0.8rem;
+}
+.ei-field-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-green);
+  box-shadow: 0 0 8px rgb(0 179 104 / 0.6);
+}
+.ei-project-name {
+  margin-top: 0.85rem;
+  font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ei-project-name[data-set="true"] {
+  animation: ei-name-in 560ms var(--ease-brand) both;
+}
+@keyframes ei-name-in {
+  from { opacity: 0; transform: translateY(0.35em); }
+  to { opacity: 1; transform: none; }
+}
+.ei-project-blurb {
+  margin-top: 0.55rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--color-ink-2);
+}
+.ei-facts {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.ei-facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  color: var(--color-ink);
+}
+.ei-facts li svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  color: var(--color-green);
+}
+.ei-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.15rem;
+}
+.ei-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.05rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand), border-color 180ms var(--ease-brand), box-shadow 220ms var(--ease-brand);
+}
+.ei-view:hover,
+.ei-view:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: 0 0 0 4px rgb(0 179 104 / 0.14);
+}
+.ei-case {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-green-deep);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
-
-.bt-card-link:hover,
-.bt-swap:hover,
-.bt-card-link:focus-visible,
-.bt-swap:focus-visible {
+.ei-case:hover,
+.ei-case:focus-visible {
   color: var(--color-ink);
 }
 
-/* ── mocks (pure HTML/SVG) ──────────────────────────────────────────────── */
-.bt-mock {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-height: 0;
-  height: 100%;
-  border-radius: 0.25rem;
-  background: var(--color-paper);
-  padding: 0.55rem 0.6rem;
-  font-size: 9px;
+/* ── the device frames — real screenshots, crisp and dominant ────────────── */
+.ei-stage {
+  grid-area: stage;
+  position: relative;
+  min-width: 0;
+  padding-bottom: 2.2rem;
+}
+.ei-device {
+  margin: 0;
+}
+.ei-device-desktop {
+  position: relative;
+  border-radius: 0.7rem;
   overflow: hidden;
+  background: #141814;
+  border: 1px solid rgb(16 18 16 / 0.85);
+  box-shadow:
+    0 1px 0 rgb(250 249 247 / 0.08) inset,
+    0 18px 40px -18px rgb(16 18 16 / 0.4),
+    0 0 0 1px rgb(11 122 85 / 0.12),
+    0 0 44px -8px rgb(0 179 104 / 0.35);
 }
-
-.bt-mock-top {
+.ei-chrome {
   display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  background: linear-gradient(180deg, #1c221d 0%, #141814 100%);
+}
+.ei-chrome-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.ei-chrome-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(250 249 247 / 0.22);
+}
+.ei-chrome-dots i:first-child {
+  background: rgb(52 211 153 / 0.75);
+}
+.ei-chrome-url {
+  flex: 1;
+  min-width: 0;
+  padding: 0.22rem 0.6rem;
+  border-radius: 0.3rem;
+  background: rgb(250 249 247 / 0.07);
   font-family: var(--font-mono);
-  font-size: 7.5px;
-  letter-spacing: 0.08em;
-  color: #4c544d;
-  border-bottom: 1px solid var(--color-line);
-  padding-bottom: 0.35rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: rgb(250 249 247 / 0.66);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ei-device-desktop img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top center;
+  background: var(--color-paper-2);
+}
+.ei-device-phone {
+  position: absolute;
+  left: -1.4rem;
+  bottom: 0;
+  width: clamp(120px, 32%, 176px);
+  padding: 0.42rem;
+  border-radius: 1.15rem;
+  background: #141814;
+  border: 1px solid rgb(16 18 16 / 0.9);
+  box-shadow:
+    0 14px 30px -12px rgb(16 18 16 / 0.45),
+    0 0 0 1px rgb(11 122 85 / 0.14),
+    0 0 30px -6px rgb(0 179 104 / 0.4);
+}
+.ei-phone-notch {
+  position: absolute;
+  top: 0.28rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34%;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: rgb(250 249 247 / 0.25);
+  z-index: 1;
+}
+.ei-device-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 17;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 0.8rem;
+  background: var(--color-paper-2);
+}
+.ei-pane[data-active="true"] .ei-device-desktop {
+  animation: ei-device-in 540ms var(--ease-brand) both;
+}
+.ei-pane[data-active="true"] .ei-device-phone {
+  animation: ei-phone-in 560ms var(--ease-brand) 90ms both;
+}
+@keyframes ei-device-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ei-phone-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
 }
 
-.bt-mock-top b {
+/* ── the meta row: evidence + second real system ─────────────────────────── */
+.ei-meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-line);
+}
+.bt-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  color: #4c544d;
+}
+.ei-also {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  background: rgb(250 249 247 / 0.8);
+  transition: border-color 180ms var(--ease-brand), box-shadow 220ms var(--ease-brand);
+}
+.ei-also:hover,
+.ei-also:focus-visible {
+  border-color: var(--color-green);
+  box-shadow: 0 0 0 3px rgb(0 179 104 / 0.12);
+}
+.ei-also img {
+  width: 64px;
+  height: 40px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 0.35rem;
+  border: 1px solid rgb(16 18 16 / 0.1);
+}
+.ei-also-text {
+  display: grid;
+  gap: 0.1rem;
+}
+.ei-also-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: #5f6760;
+}
+.ei-also-caption {
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--color-ink);
 }
-
-.bt-mock-top b span {
-  font-weight: 400;
+.ei-also-arrow {
+  color: var(--color-green-deep);
+  font-size: 0.85rem;
+}
+.ei-single {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
   color: #5f6760;
 }
 
-.bt-mock-eyebrow,
-.bt-mock .bt-price {
+/* ── the foot: the clock made visible ────────────────────────────────────── */
+.ei-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-top: 1rem;
+}
+.ei-foot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 0.72rem;
   letter-spacing: 0.1em;
-  color: #5f6760;
+  color: var(--color-ink-2);
+  white-space: nowrap;
 }
-
-.bt-shop {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-  padding: 0.6rem 0;
-}
-
-.bt-bat {
-  width: 26px;
-  height: 42px;
-  flex: none;
-}
-
-.bt-shop strong {
-  display: block;
-  font-size: 10.5px;
-  letter-spacing: -0.01em;
-}
-
-.bt-price {
-  color: var(--color-green-deep);
-}
-
-.bt-grid {
-  display: grid;
-  flex: 1 1 auto;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.25rem;
-  margin: 0.15rem 0 0.3rem;
-  min-height: 3.2rem;
-}
-
-.bt-grid span {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  padding: 0.25rem 0.2rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.15rem;
-  font-family: var(--font-mono);
-  font-size: 6.5px;
-  letter-spacing: 0.04em;
-  color: #4c544d;
-}
-
-.bt-grid span i {
-  flex: 1 1 auto;
-  border-radius: 0.1rem;
-  background: linear-gradient(150deg, var(--color-paper-2), var(--color-green-soft));
-}
-
-.bt-mock-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 0.4rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid var(--color-line);
-  font-family: var(--font-mono);
-  font-size: 7.5px;
-  letter-spacing: 0.06em;
-  color: #4d564e;
-}
-
-.bt-badge {
-  padding: 0.15rem 0.35rem;
-  border-radius: 0.15rem;
-  background: var(--color-green-soft);
-  color: var(--color-green-deep);
-  font-size: 7px;
-  font-weight: 500;
-}
-
-.bt-menu-tabs {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0.5rem 0;
-  font-family: var(--font-mono);
-  font-size: 7px;
-  letter-spacing: 0.06em;
-  color: #5f6760;
-}
-
-.bt-menu-tabs span {
-  padding: 0.18rem 0.35rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.15rem;
-}
-
-.bt-menu-tabs span[data-on="true"] {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.bt-menu-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.26rem 0;
-  border-bottom: 1px solid var(--color-line);
-  font-size: 8px;
-  letter-spacing: 0.04em;
-}
-
-.bt-menu-row span {
-  color: #5f6760;
-  font-family: var(--font-mono);
-  font-size: 7px;
-}
-
-.bt-menu-row i {
-  height: 1px;
-  background: var(--color-line);
-  border-bottom: 1px dotted var(--color-line);
-}
-
-.bt-mock-term {
-  display: grid;
-  gap: 0.4rem;
-  align-content: start;
-  padding-top: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  line-height: 1.5;
-  background: #141814;
-  color: rgb(250 249 247 / 0.88);
-}
-
-.bt-term-line span {
-  color: var(--color-green-dark);
-}
-
-.bt-term-line.bt-dim {
-  color: rgb(250 249 247 / 0.5);
-}
-
-.bt-mock-flow {
-  display: grid;
-  gap: 0.4rem;
-  align-content: start;
-  padding-top: 0.6rem;
-}
-
-.bt-flow-node {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.34rem 0.45rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.2rem;
-  font-family: var(--font-mono);
-  font-size: 7.5px;
-  letter-spacing: 0.08em;
-}
-
-.bt-flow-node span {
-  color: #5f6760;
-  font-size: 7px;
-}
-
-.bt-flow-node[data-on="true"] {
-  border-color: var(--color-green);
-  background: var(--color-green-soft);
-  color: var(--color-green-deep);
-}
-
-.bt-flow-note {
-  margin-top: 0.15rem;
-  font-family: var(--font-mono);
-  font-size: 7px;
-  letter-spacing: 0.06em;
-  color: #5f6760;
-}
-
-.bt-desk-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.34rem 0;
-  border-bottom: 1px solid var(--color-line);
-  font-size: 8.5px;
-}
-
-.bt-desk-row span {
-  color: #4c544d;
-}
-
-.bt-desk-row b {
-  font-size: 10px;
-  letter-spacing: -0.01em;
-}
-
-/* ── foot ───────────────────────────────────────────────────────────────── */
-.bt-foot {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--color-line);
-}
-
-.bt-dots {
-  display: flex;
-  gap: 0.3rem;
-}
-
-.bt-dots span {
-  width: 5px;
-  height: 5px;
+.ei-foot-dot {
+  width: 0.45rem;
+  height: 0.45rem;
   border-radius: 50%;
-  background: var(--color-line);
-  transition: background-color 240ms var(--ease-brand);
-}
-
-.bt-dots span[data-on="true"] {
   background: var(--color-green);
+  box-shadow: 0 0 10px rgb(0 179 104 / 0.5);
 }
-
+.ei-foot-line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: rgb(16 18 16 / 0.18);
+}
+.ei-foot-fill {
+  position: absolute;
+  inset: -1px 0 auto 0;
+  height: 2px;
+  background: var(--color-green);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.ei-foot-fill[data-on="true"] {
+  animation: ei-fill 6.5s linear forwards;
+}
+@keyframes ei-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 .bt-counter {
-  margin-left: auto;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.1em;
   color: #4c544d;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-
-.bt-pause {
+.ei-play,
+.ei-scroll {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--color-line);
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+  border: 1.5px solid rgb(16 18 16 / 0.75);
   border-radius: 50%;
   background: var(--color-paper);
-  color: #4c544d;
-  transition: border-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color 180ms var(--ease-brand), color 180ms var(--ease-brand), box-shadow 220ms var(--ease-brand);
 }
-
-.bt-pause svg {
-  width: 11px;
-  height: 11px;
+.ei-play svg,
+.ei-scroll svg {
+  width: 13px;
+  height: 13px;
 }
-
-.bt-pause:hover,
-.bt-pause:focus-visible {
+.ei-play:hover,
+.ei-play:focus-visible,
+.ei-scroll:hover,
+.ei-scroll:focus-visible {
   border-color: var(--color-green);
   color: var(--color-green-deep);
+  box-shadow: 0 0 0 4px rgb(0 179 104 / 0.14);
+}
+.ei-scroll {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.ei-scroll svg {
+  width: 15px;
+  height: 15px;
+}
+.ei-scroll-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-2);
+  white-space: nowrap;
 }
 
-/* ── responsive ─────────────────────────────────────────────────────────── */
-@media (max-width: 900px) {
-  .bt-pane {
+/* ── responsive engineering ──────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .ei-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
+    grid-template-areas:
+      "intro"
+      "index"
+      "showcase"
+      "foot";
   }
-
-  .bt-deck {
-    min-height: clamp(18rem, 62vw, 22rem);
+  .ei-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.15rem 1rem;
   }
-}
-
-@media (max-width: 640px) {
-  .bt-strip {
-    padding: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .bt-strip::-webkit-scrollbar {
+  .ei-item-rail::before {
     display: none;
   }
-
-  .bt-tab {
-    flex: 0 0 auto;
-    padding: 0.85rem 0.7rem 0.8rem;
+}
+@media (max-width: 900px) {
+  .ei-pane {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "field"
+      "stage"
+      "meta";
+    row-gap: 1.2rem;
   }
-
-  /* On phones the number is the visual tab and the name is the accessible one:
-     the label is clipped rather than removed, so every tab keeps its name. */
-  .bt-tab-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .ei-stage {
+    max-width: 620px;
   }
-
-  .bt-tab[data-active="true"] .bt-tab-label {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-    font-size: 0.78rem;
+  .ei-device-phone {
+    left: auto;
+    right: -0.6rem;
   }
-
-  .bt-tab-n {
-    font-size: 11px;
+}
+@media (max-width: 640px) {
+  .capabilities-section {
+    margin-inline: 0.5rem;
   }
-
-  .bt-stage {
-    padding: 0 0.9rem 0.9rem;
+  .capabilities-section > :first-child {
+    padding-inline: 0.85rem;
   }
-
-  .bt-card[data-front="false"] {
-    transform: translate(0.8rem, -0.7rem) rotate(1.8deg) scale(0.98);
+  .ei-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ei-item {
+    padding: 0.7rem 0.6rem 0.7rem 0.2rem;
+  }
+  .rh-text {
+    font-size: clamp(2.1rem, 9.4vw, 2.8rem);
+  }
+  .ei-stage {
+    padding-bottom: 1.6rem;
+  }
+  .ei-device-phone {
+    width: clamp(96px, 30%, 132px);
+    right: -0.4rem;
+  }
+  .ei-foot {
+    flex-wrap: wrap;
+    row-gap: 0.7rem;
+  }
+  .ei-foot-line {
+    order: 10;
+    flex-basis: 100%;
+  }
+  .ei-scroll-label {
+    display: none;
+  }
+  .ei-field {
+    padding: 0.9rem 0.95rem 1rem;
   }
 }
 
-/* ── reduced motion ─────────────────────────────────────────────────────── */
+/* ── reduced motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .bt-pane[data-active="true"],
-  .bt-pane[data-active="true"] .bt-title[data-set="true"] .bt-title-line {
+  .seam-thread {
     animation: none;
   }
-
-  .bt-tab-progress > span[data-on="true"] {
+  .rh-period {
+    animation: none;
+  }
+  .rh-canvas {
+    display: none;
+  }
+  .ei-pane[data-active="true"],
+  .ei-pane[data-active="true"] .ei-project-name[data-set="true"],
+  .ei-pane[data-active="true"] .ei-device-desktop,
+  .ei-pane[data-active="true"] .ei-device-phone {
+    animation: none;
+  }
+  .ei-foot-fill[data-on="true"] {
     animation: none;
     transform: scaleX(1);
     opacity: 0.35;
   }
-
-  .bt-card {
-    transition: none;
+  .capabilities-handoff[data-capabilities-span] {
+    min-height: 0;
+  }
+  .capabilities-section {
+    border-radius: 0;
+    box-shadow: none;
   }
 }
 

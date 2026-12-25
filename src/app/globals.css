@@ -1213,10 +1213,10 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   top: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(560px, 72%);
-  height: 96px;
-  background: linear-gradient(to bottom, rgb(0 224 122 / 0.5), rgb(0 224 122 / 0));
-  filter: blur(14px);
+  width: min(640px, 78%);
+  height: 150px;
+  background: linear-gradient(to bottom, rgb(0 224 122 / 0.55), rgb(0 224 122 / 0));
+  filter: blur(17px);
   opacity: var(--beam-p, 0);
   pointer-events: none;
 }

@@ -75,7 +75,9 @@ export default function HeroExit() {
       set("--exit-rx", `${(tilt * 14).toFixed(2)}deg`);
       set("--exit-s", (1 - tilt * 0.06).toFixed(4));
       set("--exit-y", `${(-smoothstep(0.02, 0.9, v) * 9).toFixed(2)}vh`);
-      set("--lights-o", (1 - smoothstep(0.03, 0.48, v)).toFixed(3));
+      // the light does not die mid-bend — it rides the card down to the
+      // seam, where the next chapter's stream carries it onward
+      set("--lights-o", (1 - smoothstep(0.12, 0.8, v)).toFixed(3));
       set("--content-o", (1 - smoothstep(0.4, 0.88, v)).toFixed(3));
       set(
         "--shadow-o",

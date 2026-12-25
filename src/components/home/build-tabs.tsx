@@ -4,29 +4,53 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./build-tabs.css";
 
+export type ShowcaseShot = {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+};
+
 export type BuildTab = {
-  /** "01" — the index shown in the tab, the field note and the counter. */
+  /** "01" — the index shown in the selector, the field note and the counter. */
   n: string;
-  /** Tab label, e.g. "Storefronts & Websites". */
+  /** Discipline label, e.g. "Storefronts & Websites". */
   name: string;
-  /** Two-line headline inside the panel. */
+  /** The one-line index description beside the discipline. */
+  line: string;
+  /** Two-line headline inside the showcase. */
   title: string;
   /** One line of subcopy. */
   note: string;
   /** Discipline / mode line, e.g. "COMMERCE & WEB / COD-FIRST". */
   eyebrow: string;
   chips: string[];
-  /** The two case cards that form this tab's deck. */
-  cards: {
-    href: string;
-    window: string;
-    caption: string;
-    /** The rotated stamp over the back card. */
-    stamp: string;
-    mock: "storefront" | "site" | "agent" | "automation" | "dashboard";
-  }[];
   href: string;
   action: string;
+  /** The real project showcased for this discipline. */
+  project: {
+    name: string;
+    blurb: string;
+    /** Three facts, taken from the real case study — never invented. */
+    facts: string[];
+    /** The real deployed interface (or repository). */
+    url: string;
+    /** The address shown on the browser chrome. */
+    urlLabel: string;
+    /** The assistant discipline opens the live widget on this page. */
+    tryIt?: boolean;
+    caseHref: string;
+    caseLabel: string;
+    desktop: ShowcaseShot;
+    mobile: ShowcaseShot;
+  };
+  /** A second real system in the same discipline, when one exists. */
+  also?: {
+    name: string;
+    caption: string;
+    href: string;
+    thumb: ShowcaseShot;
+  };
 };
 
 const PASS_MS = 6500;
@@ -34,34 +58,29 @@ const PASS_MS = 6500;
 const SETTLE_MS = 900;
 
 /**
- * "What we build" — a tabbed panel with a deck of case cards.
+ * "What we build" — the Engineering Index: a vertical four-discipline
+ * selector on the left and a large real-project showcase on the right.
  *
- * Scroll contract: this chapter owns exactly one automatic behaviour — the tab
- * clock. Nothing here listens to scroll, animates on scroll, or intercepts it.
- * The card holds with plain CSS sticky (see build-tabs.css) and the page keeps
- * its normal scroll speed throughout. Tests assert the page still scrolls
- * freely through this section.
+ * Scroll contract: this chapter owns exactly one automatic behaviour — the
+ * discipline clock. Nothing here listens to scroll, animates on scroll, or
+ * intercepts it. The section sits in ordinary flow and the page keeps its
+ * normal scroll speed throughout.
  *
- * The five panels are server-rendered in full, so the section is readable,
- * linkable and printable before any JavaScript runs. CSS-only, the first tab is
- * presented and the rest are hidden but present (`.bt-panel` display rules key
- * off `data-active`), which means no-JS shows one honest panel rather than five
- * stacked ones.
+ * The four showcases are server-rendered in full, so the section is
+ * readable, linkable and printable before any JavaScript runs. CSS-only,
+ * the first discipline is presented and the rest are hidden but present
+ * (`.ei-pane` display rules key off `data-active`), which means no-JS shows
+ * one honest showcase rather than four stacked ones.
  *
  * Enhancement (this file, after hydration):
- * - Tab strip becomes a real tablist: arrow keys move, Home/End jump, focus
- *   follows selection (automatic activation), and each panel is labelled by its
- *   own tab.
- * - A 2px green progress line fills under the active tab across PASS_MS. The
- *   auto-advance stops for good on any interaction and offers a visible pause
- *   control while it runs (WCAG 2.2.2). It also never runs under
- *   `prefers-reduced-motion`.
- * - Clicking the back card of a deck swaps it to the front; the front card's
- *   link is the only tab stop, so the deck cannot produce duplicate stops.
- * - Font effect: the headline "sets" itself on change — each word rises into
- *   place with a short stagger and the variable weight axis settles from 800 to
- *   750. It is one class toggle, so it costs no extra paint work beyond the
- *   transform, and it is suppressed under reduced motion.
+ * - The selector becomes a real vertical tablist: arrow keys move,
+ *   Home/End jump, focus follows selection (automatic activation), and
+ *   each showcase is labelled by its own tab.
+ * - The discipline clock advances every PASS_MS. The auto-advance stops for
+ *   good on any interaction and offers a visible pause control while it
+ *   runs (WCAG 2.2.2). It also never runs under `prefers-reduced-motion`.
+ * - Switching disciplines dispatches `ei:switch`, so the emerald light
+ *   behind the showcase answers the selection without ever restarting.
  */
 export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
   const [active, setActive] = useState(0);
@@ -74,9 +93,6 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
   const timerRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Hydration: the tablist semantics and the "settle" animation are enhancement
-  // only, so they are enabled a frame after mount to avoid a flash of unstyled
-  // animation on first paint.
   useEffect(() => {
     activeRef.current = active;
   }, [active]);
@@ -105,8 +121,13 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
 
   const select = useCallback((next: number, focus = false) => {
     const bounded = Math.min(tabs.length - 1, Math.max(0, next));
+    const changed = activeRef.current !== bounded;
     activeRef.current = bounded;
     setActive(bounded);
+    if (changed) {
+      // the light answers the selection — it never restarts, only pulses
+      window.dispatchEvent(new CustomEvent("ei:switch"));
+    }
     if (focus) {
       const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>("[role='tab']");
       buttons?.[bounded]?.focus();
@@ -134,79 +155,9 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
   }, [clearClock, select, stopAuto, tabs.length]);
 
   /**
-   * Sticky is opt-in and measured.
-   *
-   * A sticky card pins by its top edge, so if the card is taller than the
-   * viewport its bottom — the deck and its link — stays permanently below the
-   * fold. Measure instead of assuming: only cards that fit get sticky, and
-   * everything else (phones, short laptops, enlarged text) stays in flow where
-   * the whole chapter can be scrolled. Re-measured on resize and on text zoom.
-   */
-  useEffect(() => {
-    const section = panelRef.current?.closest<HTMLElement>(".capabilities-section");
-    if (!section) return;
-
-    const measure = () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        section.dataset.capSticky = "off";
-        return;
-      }
-      // Measure the CONTENT, not the section box: once sticky is on, the box is
-      // forced to 100svh, so measuring the box would flip this guard on and off
-      // forever. Content height is invariant to the sticky state.
-      const container = section.firstElementChild as HTMLElement | null;
-      const style = getComputedStyle(section);
-      const content =
-        (container?.getBoundingClientRect().height ?? 0) +
-        parseFloat(style.paddingTop || "0") +
-        parseFloat(style.paddingBottom || "0");
-      // A little headroom for the browser chrome that svh accounts for.
-      // Fit under the dock: a card that needs the header's height too is a card
-      // whose kicker would sit behind the nav.
-      const header = document.querySelector<HTMLElement>("[data-site-header]");
-      const headerH = header?.offsetHeight ?? 0;
-      const slack = window.innerHeight - headerH - 8 - content;
-      const fits = content > 0 && slack >= 0;
-      /*
-       * A card that overflows the viewport by a little does not have to give up
-       * the sticky card gesture. The hero card gets its lift from exactly this
-       * arithmetic: it is taller than the window, so it pins by its BOTTOM edge
-       * (a negative sticky top) and the remaining travel carries it up and out
-       * of the way. We borrow that, but only for a small overflow — a phone
-       * card is hundreds of pixels too tall, and bottom-pinning one of those
-       * would strand its headline off-screen. Those stay in ordinary flow.
-       */
-      const lift = !fits && slack >= -220;
-      section.dataset.capSticky = fits ? "on" : lift ? "lift" : "off";
-      // The span wrapper sizes itself from this, so it never reserves more space
-      // than the card needs. The flag is written last and only when it changes,
-      // so the ResizeObserver below cannot loop on its own writes.
-      const span = section.parentElement;
-      if (span) {
-        span.style.setProperty("--cap-card-h", `${Math.round(content)}px`);
-        // Only a card that fully fits reserves hold space; a lifting card gets
-        // its travel from its own overflow, so it must not reserve any.
-        const next = fits ? "hold" : "inline";
-        if (span.dataset.capSpan !== next) span.dataset.capSpan = next;
-      }
-    };
-
-    measure();
-    window.addEventListener("resize", measure, { passive: true });
-    // Enlarged text changes the height without a resize event.
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    observer?.observe(section);
-    return () => {
-      window.removeEventListener("resize", measure);
-      observer?.disconnect();
-    };
-  }, []);
-
-  /**
-   * The clock runs only while the chapter is actually on screen and settled.
-   * Because the chapter is sticky, that is also what makes "stop here and it
-   * plays itself" true: arrive, and the tabs walk; scroll away, and they hold
-   * where they are without spending the reader's takeover flag.
+   * The clock runs only while the chapter is actually on screen and settled:
+   * arrive, and the disciplines walk; scroll away, and they hold where they
+   * are without spending the reader's takeover flag.
    */
   useEffect(() => {
     if (!ready) return;
@@ -239,7 +190,7 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
     };
   }, [ready, startClock, clearClock]);
 
-  /** The play control re-arms the pass from the current tab. */
+  /** The play control re-arms the pass from the current discipline. */
   const resume = () => {
     takenOver.current = false;
     if (progressRef.current) {
@@ -253,10 +204,10 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const keys: Record<string, number> = {
-      ArrowRight: active + 1,
-      ArrowLeft: active - 1,
       ArrowDown: active + 1,
       ArrowUp: active - 1,
+      ArrowRight: active + 1,
+      ArrowLeft: active - 1,
       Home: 0,
       End: tabs.length - 1,
     };
@@ -271,22 +222,37 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
     select(index);
   };
 
+  /** The live assistant is a real product on this page — open it. */
+  const openAssistant = () => {
+    stopAuto();
+    const candidates = Array.from(
+      document.querySelectorAll<HTMLElement>("button, [role='button']"),
+    );
+    const trigger = candidates.find((el) =>
+      /ask\s*·?\s*rrrtx|ask rrrtx/i.test(el.textContent || ""),
+    );
+    trigger?.click();
+  };
+
+  const scrollOn = () => {
+    stopAuto();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById("doors")
+      ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+
   return (
-    <div
-      ref={panelRef}
-      className="build-panel"
-      data-build-ready={ready ? "true" : "false"}
-      data-build-auto={auto ? "true" : "false"}
-    >
-      {/* The strip fuses with the panel: the active tab loses its bottom
-          border and takes the panel's paper, so it reads as a notch cut into
-          the panel edge rather than a button sitting above it. */}
+    <>
+      {/* ── the vertical index ─────────────────────────────────────────── */}
       <div
         ref={listRef}
-        className="bt-strip"
+        className="ei-index"
         role="tablist"
+        aria-orientation="vertical"
         aria-label="What we build"
         onKeyDown={onKeyDown}
+        data-build-ready={ready ? "true" : "false"}
       >
         {tabs.map((tab, index) => (
           <button
@@ -297,27 +263,24 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
             aria-selected={index === active}
             aria-controls={`build-panel-${tab.n}`}
             tabIndex={index === active ? 0 : -1}
-            className="bt-tab"
+            className="ei-item"
             data-active={index === active ? "true" : "false"}
             onClick={() => onTabClick(index)}
           >
-            <span className="bt-tab-n" aria-hidden="true">{tab.n}</span>
-            <span className="bt-tab-label">{tab.name}</span>
-            {/* Progress lives in the active tab only: a 2px fill that tracks
-                the six-second dwell before the next panel. */}
-            <span className="bt-tab-progress" aria-hidden="true">
-              <span ref={index === active ? progressRef : undefined} data-on={index === active ? "true" : "false"} />
+            <span className="ei-item-rail" aria-hidden="true">
+              <i />
+            </span>
+            <span className="ei-item-n" aria-hidden="true">{tab.n}</span>
+            <span className="ei-item-body">
+              <span className="ei-item-name">{tab.name}</span>
+              <span className="ei-item-line">{tab.line}</span>
             </span>
           </button>
         ))}
       </div>
 
-      <div className="bt-stage">
-        <div className="bt-rail" aria-hidden="true">
-          <span>BUILT, NOT JUST PROMISED</span>
-          <span>SELECTED SYSTEMS / 01—{String(tabs.length).padStart(2, "0")}</span>
-        </div>
-
+      {/* ── the showcase ───────────────────────────────────────────────── */}
+      <div ref={panelRef} className="ei-showcase" data-build-auto={auto ? "true" : "false"}>
         {tabs.map((tab, index) => {
           const current = index === active;
           return (
@@ -326,195 +289,152 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
               id={`build-panel-${tab.n}`}
               role="tabpanel"
               aria-labelledby={`build-tab-${tab.n}`}
-              className="bt-pane"
+              className="ei-pane"
               data-active={current ? "true" : "false"}
-              // Hidden panels are still in the DOM for no-JS parity, but they
-              // must never be reachable or announced.
+              // Hidden showcases are still in the DOM for no-JS parity, but
+              // they must never be reachable or announced.
               {...(current ? {} : { inert: "" as unknown as boolean })}
             >
-              <div className="bt-copy">
-                <p className="bt-eyebrow">
-                  FIELD NOTE / {tab.n} · {tab.cards.length} SYSTEMS
+              <div className="ei-field">
+                <p className="ei-field-pill">
+                  <span className="ei-field-dot" aria-hidden="true" />
+                  FIELD NOTE / {tab.n}
                 </p>
-                <h3 className="bt-title" data-set={ready ? "true" : "false"}>
-                  {tab.title.split("\n").map((line, i) => (
-                    <span className="bt-title-line" key={i} style={{ ["--i" as string]: i }}>
-                      {line}
-                    </span>
-                  ))}
+                <h3 className="ei-project-name" data-set={ready ? "true" : "false"}>
+                  {tab.project.name}
                 </h3>
-                <p className="bt-note">{tab.note}</p>
-                <p className="bt-mode">{tab.eyebrow}</p>
-                <ul className="bt-chips" aria-label={`${tab.name} evidence`}>
-                  {tab.chips.map((chip) => <li key={chip}>{chip}</li>)}
+                <p className="ei-project-blurb">{tab.project.blurb}</p>
+                <ul className="ei-facts" aria-label={`${tab.project.name} — real facts`}>
+                  {tab.project.facts.map((fact) => (
+                    <li key={fact}>
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <circle cx="8" cy="8" r="7.25" fill="currentColor" />
+                        <path d="m4.8 8.2 2.1 2.1 4.3-4.6" stroke="#FAF9F7" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      {fact}
+                    </li>
+                  ))}
                 </ul>
-                <div className="bt-actions">
-                  <Link className="bt-link" href={tab.href}>
-                    {tab.action}
-                    <span aria-hidden="true">↗</span>
+                <div className="ei-actions">
+                  {tab.project.tryIt ? (
+                    <button type="button" className="ei-view" onClick={openAssistant}>
+                      View project
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  ) : (
+                    <a
+                      className="ei-view"
+                      href={tab.project.url}
+                      target={tab.project.url.startsWith("http") ? "_blank" : undefined}
+                      rel={tab.project.url.startsWith("http") ? "noopener noreferrer" : undefined}
+                    >
+                      View project
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                  <Link className="ei-case" href={tab.project.caseHref}>
+                    {tab.project.caseLabel}
                   </Link>
-                  <Link className="bt-secondary" href="/contact">Start a project</Link>
                 </div>
               </div>
 
-              <Deck cards={tab.cards} instantKey={index} />
+              <div className="ei-stage" aria-label={`${tab.project.name} — real screenshots`}>
+                <figure className="ei-device ei-device-desktop">
+                  <div className="ei-chrome" aria-hidden="true">
+                    <span className="ei-chrome-dots"><i /><i /><i /></span>
+                    <span className="ei-chrome-url">{tab.project.urlLabel}</span>
+                  </div>
+                  {/* Genuine screenshot of the deployed interface. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={tab.project.desktop.src}
+                    width={tab.project.desktop.width}
+                    height={tab.project.desktop.height}
+                    alt={tab.project.desktop.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+                <figure className="ei-device ei-device-phone">
+                  <span className="ei-phone-notch" aria-hidden="true" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={tab.project.mobile.src}
+                    width={tab.project.mobile.width}
+                    height={tab.project.mobile.height}
+                    alt={tab.project.mobile.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+              </div>
+
+              <div className="ei-meta">
+                <p className="bt-eyebrow">
+                  {tab.eyebrow} · {tab.chips.join(" · ")}
+                </p>
+                {tab.also ? (
+                  <Link className="ei-also" href={tab.also.href}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={tab.also.thumb.src}
+                      width={tab.also.thumb.width}
+                      height={tab.also.thumb.height}
+                      alt={tab.also.thumb.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="ei-also-text">
+                      <span className="ei-also-label">ALSO IN THIS DISCIPLINE</span>
+                      <span className="ei-also-caption">{tab.also.caption}</span>
+                    </span>
+                    <span className="ei-also-arrow" aria-hidden="true">↗</span>
+                  </Link>
+                ) : (
+                  <p className="ei-single">ONE REAL SYSTEM, SHOWN LIVE ABOVE</p>
+                )}
+              </div>
             </section>
           );
         })}
-
-        <div className="bt-foot">
-          <div className="bt-dots" aria-hidden="true">
-            {tabs.map((tab, index) => (
-              <span key={tab.n} data-on={index === active ? "true" : "false"} />
-            ))}
-          </div>
-          <span className="bt-counter" role="status" aria-live={auto ? "off" : "polite"}>
-            {String(active + 1).padStart(2, "0")} / {String(tabs.length).padStart(2, "0")}
-          </span>
-          {auto ? (
-            <button type="button" className="bt-pause" onClick={stopAuto} aria-label="Pause the panel rotation">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9 6v12M15 6v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </button>
-          ) : (
-            <button type="button" className="bt-pause" onClick={resume} aria-label="Play the panel rotation">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M8 5.5v13l11-6.5-11-6.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-              </svg>
-            </button>
-          )}
-        </div>
       </div>
-    </div>
-  );
-}
 
-/**
- * A two-card deck: the front card is the tab stop, the back card peeks out
- * behind it and swaps to the front on click. Only one link is reachable at a
- * time — the back card is inert until it is promoted.
- */
-function Deck({ cards, instantKey }: { cards: BuildTab["cards"]; instantKey: number }) {
-  const [front, setFront] = useState(0);
-  // A tab change presents its own first card; reset when the deck's owner moves.
-  useEffect(() => {
-    setFront(0);
-  }, [instantKey]);
-
-  return (
-    <div className="bt-deck" data-deck>
-      {cards.map((card, index) => {
-        const isFront = index === front;
-        return (
-          <div
-            key={card.href}
-            className="bt-card"
-            data-front={isFront ? "true" : "false"}
-          >
-            <div className="bt-window">
-              <div className="bt-window-chrome" aria-hidden="true">
-                <span className="bt-dots-3"><i /><i /><i /></span>
-                <span>{card.window}</span>
-              </div>
-              <CardMock kind={card.mock} />
-            </div>
-            <p className="bt-card-caption">{card.caption}</p>
-            <span className="bt-stamp" aria-hidden="true">{card.stamp}</span>
-            {isFront ? (
-              <Link className="bt-card-link" href={card.href}>
-                Open this system <span aria-hidden="true">↗</span>
-              </Link>
-            ) : (
-              /* The only focusable thing on the back card, and it lives in the
-                 corner that actually peeks out — so it is both visible and
-                 clickable rather than buried under the front card. */
-              <button
-                type="button"
-                className="bt-swap-peek"
-                onClick={() => setFront(index)}
-                aria-label={`Bring ${card.caption.split(" · ")[0]} to the front`}
-              >
-                <span aria-hidden="true">⇄</span>
-              </button>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
- * Pure HTML/SVG previews — no images, no network requests, and no pretending
- * these are live screenshots. Same approach as the section they replace.
- */
-function CardMock({ kind }: { kind: BuildTab["cards"][number]["mock"] }) {
-  if (kind === "storefront") {
-    return (
-      <div className="bt-mock bt-mock-shop" role="img" aria-label="Janjua storefront preview: cricket bat, cash on delivery, order on WhatsApp.">
-        <div className="bt-mock-top"><b>JANJUA <span>/ SPORTS</span></b><span>STORE / 01</span></div>
-        <div className="bt-shop">
-          <svg viewBox="0 0 72 112" fill="none" aria-hidden="true" className="bt-bat">
-            <path d="M40 5 31 38l-7 11-7 43c-.7 4 1.7 7 5.8 8l9.1 2c4 .8 7-1.3 7.8-5l8-43-2-12 6.4-34-12-3Z" fill="#FAF9F7" stroke="#101210" strokeWidth="2" />
-            <path d="m40 7 11 3-4 18-11-2 4-19ZM28 59l15 3-3 15-15-3 3-15Z" fill="#0B7A55" />
+      {/* ── the foot: the clock made visible ───────────────────────────── */}
+      <div className="ei-foot">
+        <p className="ei-foot-label">
+          <span className="ei-foot-dot" aria-hidden="true" />
+          Explore our capabilities
+        </p>
+        <div className="ei-foot-line" aria-hidden="true">
+          <span
+            ref={progressRef}
+            className="ei-foot-fill"
+            data-on={auto ? "true" : "false"}
+          />
+        </div>
+        <span className="bt-counter" role="status" aria-live={auto ? "off" : "polite"}>
+          {String(active + 1).padStart(2, "0")} / {String(tabs.length).padStart(2, "0")}
+        </span>
+        {auto ? (
+          <button type="button" className="ei-play" onClick={stopAuto} aria-label="Pause the discipline rotation">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6v12M15 6v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        ) : (
+          <button type="button" className="ei-play" onClick={resume} aria-label="Play the discipline rotation">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5-11-6.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
+        <button type="button" className="ei-scroll" onClick={scrollOn} aria-label="Scroll to explore the next chapter">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14m0 0 6-6m-6 6-6-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <div>
-            <span className="bt-mock-eyebrow">FEATURED</span>
-            <strong>Cricket Bat · Eng</strong>
-            <span className="bt-price">Rs 8,500</span>
-          </div>
-        </div>
-        <div className="bt-grid" aria-hidden="true">
-          {["Gloves", "Pads", "Balls", "Bags"].map((tile) => (
-            <span key={tile}><i />{tile}</span>
-          ))}
-        </div>
-        <div className="bt-mock-bottom"><span className="bt-badge">COD</span><span>Order on WhatsApp →</span></div>
+        </button>
+        <span className="ei-scroll-label" aria-hidden="true">Scroll to explore</span>
       </div>
-    );
-  }
-  if (kind === "site") {
-    return (
-      <div className="bt-mock bt-mock-site" role="img" aria-label="Love Bites website preview: three branch menus, no cart.">
-        <div className="bt-mock-top"><b>LOVE BITES <span>/ MENU</span></b><span>LOCAL / 03</span></div>
-        <div className="bt-menu-tabs"><span data-on="true">Chiniot</span><span>Sargodha</span><span>Faisalabad</span></div>
-        {["ROYAL CRUST", "SMOKE STACK", "LAVA CAKE"].map((line, i) => (
-          <div className="bt-menu-row" key={line}><span>0{i + 1}</span><b>{line}</b><i /><span>—</span></div>
-        ))}
-      </div>
-    );
-  }
-  if (kind === "agent") {
-    return (
-      <div className="bt-mock bt-mock-term" role="img" aria-label="Terminal preview: an agent polling twenty-five feeds on a schedule.">
-        <div className="bt-term-line"><span>$</span> fetch --feeds 25</div>
-        <div className="bt-term-line bt-dim">polling 25 sources…</div>
-        <div className="bt-term-line"><span>✓</span> 19 new items</div>
-        <div className="bt-term-line"><span>✓</span> digest written</div>
-        <div className="bt-term-line bt-dim">cost $0.00 · $7/mo infra</div>
-      </div>
-    );
-  }
-  if (kind === "automation") {
-    return (
-      <div className="bt-mock bt-mock-flow" role="img" aria-label="Automation preview: a three-module scenario from form to inbox.">
-        {["FORM", "SCENARIO", "INBOX"].map((node, i) => (
-          <div className="bt-flow-node" key={node} data-on={i === 1 ? "true" : "false"}>
-            <span>0{i + 1}</span>{node}
-          </div>
-        ))}
-        <p className="bt-flow-note">3 modules · scheduled · blueprint published</p>
-      </div>
-    );
-  }
-  return (
-    <div className="bt-mock bt-mock-desk" role="img" aria-label="Dashboard preview: a daily owner digest with revenue and handoff log.">
-      <div className="bt-mock-top"><b>RRRTX DESK <span>/ DIGEST</span></b><span>TODAY</span></div>
-      <div className="bt-desk-row"><span>Jobs booked</span><b>18</b></div>
-      <div className="bt-desk-row"><span>Revenue captured</span><b>AED 4,120</b></div>
-      <div className="bt-desk-row"><span>Human handoffs</span><b>3</b></div>
-      <div className="bt-mock-bottom"><span className="bt-badge">LIVE</span><span>sent 07:00</span></div>
-    </div>
+    </>
   );
 }

@@ -1071,6 +1071,10 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
      card rises underneath through the same scroll */
   height: 150svh;
   z-index: 3;
+  /* The frame is scaffolding, not a surface: its box must never swallow
+     clicks meant for the chapter rising underneath it. The visible card
+     inside stays interactive (below), and stops once the page has turned. */
+  pointer-events: none;
 }
 .hero-tilt-frame > .hero-scope {
   position: sticky;
@@ -1078,6 +1082,10 @@ html:has([data-site-header][data-header-hidden="true"]) .scroll-progress-track {
   /* the whole card — paper ground included — dissolves as it lifts,
      so the second page shows through the turning card */
   opacity: var(--content-o, 1);
+  pointer-events: auto;
+}
+.hero-tilt-frame.is-turned > .hero-scope {
+  pointer-events: none;
 }
 .hero-tilt-frame > .hero-scope,
 .hero-lift-shadow {

@@ -43,6 +43,11 @@ export default function HeroExit() {
     if (reduced.matches) return;
 
     const network = hero.querySelector<SVGSVGElement>(".hero-network");
+    const setTurned = (turned: boolean) => {
+      // the invisible, turned card must not swallow clicks meant for the
+      // chapter beneath it
+      frame.classList.toggle("is-turned", turned);
+    };
 
     let frameTop = 0;
     let runway = 1;
@@ -92,10 +97,11 @@ export default function HeroExit() {
       apply(q);
 
       // the scaffold's gliding sparks rest once the page has turned
+      const turned = target >= 0.999;
+      setTurned(turned);
       if (network) {
-        const rest = target >= 0.999;
-        network.classList.toggle("is-resting", rest);
-        if (rest) network.pauseAnimations();
+        network.classList.toggle("is-resting", turned);
+        if (turned) network.pauseAnimations();
         else network.unpauseAnimations();
       }
 
@@ -121,6 +127,7 @@ export default function HeroExit() {
       window.removeEventListener("orientationchange", measure);
       window.removeEventListener("scroll", onScroll);
       network?.unpauseAnimations();
+      frame.classList.remove("is-turned");
       for (const name of Object.keys(last)) frame.style.removeProperty(name);
     };
   }, []);

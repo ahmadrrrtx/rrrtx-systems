@@ -81,7 +81,7 @@ for (const width of [390, 768, 810, 1024, 1440]) {
     for (const card of await cards.all()) {
       expect(await card.locator("a, button, input, select, textarea").count()).toBe(1);
       expect(await card.locator(".door-card-link").count()).toBe(1);
-      expect(await card.locator(".door-visual").evaluate((element) => element.getBoundingClientRect().height)).toBe(200);
+      expect(await card.locator(".door-visual").evaluate((element) => element.getBoundingClientRect().height)).toBe(300);
       // The actual title link stretches its click target over the whole card.
       // Check hit-testing instead of only the visible title's bounding box.
       await card.scrollIntoViewIfNeeded();

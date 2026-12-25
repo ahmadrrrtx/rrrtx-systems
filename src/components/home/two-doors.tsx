@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/site/container";
 import { Kicker } from "@/components/site/kicker";
 import { Reveal } from "@/components/site/reveal";
+import { DoorsJunction } from "./doors-junction";
 import "./two-doors.css";
 
 const DOORS = [
@@ -25,20 +27,24 @@ const DOORS = [
   },
 ] as const;
 
-/** These miniature illustrations are decorative; the real copy is in the card. */
+/** Desk has no interface to show yet, so its hero is a designed composition
+ *  built from the product context alone — no mock screens, no invented UI.
+ *  Custom Systems shows real client work, smaller, under the official logo. */
 function DoorVisual({ kind }: { kind: "desk" | "custom" }) {
   if (kind === "desk") {
     return (
       <div className="door-visual door-visual-desk" aria-hidden="true">
         <Reveal className="door-art desk-art">
-          <div className="door-art-topline"><span>DESK / LIVE THREAD</span><span><i /> CONNECTED</span></div>
-          <div className="desk-thread">
-            <span className="desk-bubble desk-customer">AC not cooling — Business Bay</span>
-            <span className="desk-exchange">
-              <span className="desk-bubble desk-typing"><i /><i /><i /></span>
-              <span className="desk-bubble desk-reply">Booked · Tue 10:00 ✓</span>
-            </span>
-            <span className="desk-response">reply in 8s · EN·AR·HI·UR</span>
+          <div className="desk-hero">
+            <div className="desk-hero-top">
+              <Image src="/brand/favicon.svg" width={32} height={32} alt="" className="desk-hero-mark" />
+              <span className="desk-hero-status"><i /> IN DEVELOPMENT · COMING SOON</span>
+            </div>
+            <div className="desk-hero-name">RRRTX<span>Desk</span></div>
+            <div className="desk-hero-langs" role="presentation">
+              <b>EN</b><b>AR</b><b>HI</b><b>UR</b>
+            </div>
+            <div className="desk-hero-rail"><i /><i /><i /></div>
           </div>
         </Reveal>
       </div>
@@ -48,26 +54,16 @@ function DoorVisual({ kind }: { kind: "desk" | "custom" }) {
   return (
     <div className="door-visual door-visual-custom" aria-hidden="true">
       <div className="door-art custom-art">
-        <div className="door-art-topline"><span>BUILT FOR YOUR LOGIC</span><span>01 / 01</span></div>
-        <div className="custom-workspace">
-          <div className="custom-store">
-            <div className="custom-store-head"><b>STORE / 01</b><span>●</span></div>
-            <div className="custom-product">
-              <span className="custom-product-icon">
-                <svg viewBox="0 0 48 48" fill="none" focusable="false">
-                  <path d="M9 15 24 7l15 8v18l-15 8-15-8V15Z" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="m9 15 15 8 15-8M24 23v18" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-              </span>
-              <span><b>YOUR PRODUCT</b><small>Made to sell.</small></span>
-            </div>
-            <span className="custom-store-action">VIEW PRODUCT <span>↗</span></span>
+        <Image className="custom-logo" src="/brand/logo-dark.svg" width={260} height={64} alt="" />
+        <div className="custom-stack">
+          <div className="custom-frame custom-frame-site">
+            <Image src="/assets/showcase/rrrtx-site-desktop.jpg" width={1440} height={900} alt="" sizes="200px" />
           </div>
-          <div className="custom-code">
-            <span className="custom-code-caption">SYSTEM / TS</span>
-            <span><i>01</i><code><b>const</b> system = {'{'}</code></span>
-            <span><i>02</i><code>&nbsp; logic: <b>&quot;yours&quot;</b>,</code></span>
-            <span><i>03</i><code>{'}'};</code></span>
+          <div className="custom-frame custom-frame-shop">
+            <Image src="/assets/showcase/janjua-catalog-desktop.jpg" width={1440} height={900} alt="" sizes="180px" />
+          </div>
+          <div className="custom-phone">
+            <Image src="/assets/showcase/lovebites-mobile.jpg" width={780} height={1688} alt="" sizes="70px" />
           </div>
         </div>
       </div>
@@ -79,6 +75,8 @@ function DoorVisual({ kind }: { kind: "desk" | "custom" }) {
 export function TwoDoors() {
   return (
     <section id="doors" aria-label="Two doors" className="doors-section">
+      <DoorsJunction />
+      <div className="doors-content">
       <Container>
         <div className="doors-heading-block">
           <Kicker>02 — TWO WAYS WE WORK</Kicker>
@@ -87,7 +85,7 @@ export function TwoDoors() {
 
         <div className="doors-grid">
           {DOORS.map((door) => (
-            <div className="door-card" key={door.id}>
+            <div className="door-card" data-door={door.id} key={door.id}>
               <DoorVisual kind={door.id} />
               <div className="door-body">
                 <span className="door-tag">{door.tag}</span>
@@ -124,6 +122,7 @@ export function TwoDoors() {
           <Link href="/audit">Not sure? Start with a free audit <span aria-hidden="true">→</span></Link>
         </div>
       </Container>
+      </div>
     </section>
   );
 }

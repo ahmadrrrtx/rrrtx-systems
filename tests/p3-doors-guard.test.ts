@@ -34,7 +34,7 @@ describe("P3 decision cards and scroll system", () => {
     expect(css).toContain(".door-card-link::before { position: absolute; inset: 0;");
     expect(css).toContain(".door-card:hover .door-art");
     expect(css).toContain("prefers-reduced-motion");
-    expect(css).toMatch(/\.door-visual\s*\{[^}]*height:\s*200px/);
+    expect(css).toMatch(/\.door-visual\s*\{[^}]*height:\s*300px/);
     expect(css).toMatch(/\.door-card\s*\{[^}]*border:\s*1px solid rgb\(16 18 16 \/ 0\.12\)/);
     expect(css).toContain("desk-typing-window 1.2s");
     expect(css).toContain("desk-reply-in 1.2s");

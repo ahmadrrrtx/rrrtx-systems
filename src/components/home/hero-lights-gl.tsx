@@ -367,17 +367,27 @@ export default function HeroLightsGL() {
           (uniforms!.uCenterX as { value: number }).value = cx;
           hero.style.setProperty("--hero-center-x", `${(cx * 100).toFixed(2)}%`);
         }
-        // cache scroll metrics so the draw loop never reads layout
+        // cache scroll metrics so the draw loop never reads layout.
+        // Document-absolute (rect + scrollY): offsetTop is relative to the
+        // offset parent, and a stale measure mistimes the whole descent.
         const frameEl = document.querySelector<HTMLElement>(".hero-tilt-frame");
         if (hero && frameEl) {
-          mTop = frameEl.offsetTop;
-          mRunway = Math.max(frameEl.offsetHeight - (hero.offsetHeight || window.innerHeight), 1);
+          const fr = frameEl.getBoundingClientRect();
+          const hr2 = hero.getBoundingClientRect();
+          mTop = fr.top + window.scrollY;
+          mRunway = Math.max(fr.height - hr2.height, 1);
         } else if (hero) {
-          mTop = hero.offsetTop;
-          mRunway = hero.offsetHeight || window.innerHeight;
+          const hr2 = hero.getBoundingClientRect();
+          mTop = hr2.top + window.scrollY;
+          mRunway = hr2.height || window.innerHeight;
         }
       };
       resize();
+      // fonts and late layout settle after hydration — re-measure once they do
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(resize).catch(() => {});
+      }
+      window.requestAnimationFrame(resize);
 
       const still = () => {
         if (!renderer || !uniforms) return;
@@ -446,7 +456,27 @@ export default function HeroLightsGL() {
         if (!raf) raf = window.requestAnimationFrame(draw);
       };
 
-      const onScroll = () => schedule();
+      const remeasureScroll = () => {
+        // self-healing scroll metrics, once per gesture — a stale measure
+        // mistimes the whole descent
+        const frameEl = document.querySelector<HTMLElement>(".hero-tilt-frame");
+        const hero = document.querySelector<HTMLElement>('section[aria-label="Introduction"]');
+        if (!hero) return;
+        if (frameEl) {
+          const fr = frameEl.getBoundingClientRect();
+          const hr = hero.getBoundingClientRect();
+          mTop = fr.top + window.scrollY;
+          mRunway = Math.max(fr.height - hr.height, 1);
+        } else {
+          const hr = hero.getBoundingClientRect();
+          mTop = hr.top + window.scrollY;
+          mRunway = hr.height || window.innerHeight;
+        }
+      };
+      const onScroll = () => {
+        remeasureScroll();
+        schedule();
+      };
       let resizeTimer = 0;
       const onResize = () => {
         // debounced: canvas re-allocation is a hitch (mobile URL-bar

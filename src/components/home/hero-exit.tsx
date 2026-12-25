@@ -52,16 +52,29 @@ export default function HeroExit() {
     let frameTop = 0;
     let runway = 1;
     const measure = () => {
-      frameTop = frame.offsetTop;
-      runway = Math.max(
-        frame.offsetHeight - (hero.offsetHeight || window.innerHeight),
-        1,
-      );
+      // Document-absolute (rect + scrollY), never offsetTop — the frame's
+      // offset parent is not the document, and a stale measure plays the
+      // whole turn in slow motion.
+      const fr = frame.getBoundingClientRect();
+      const hr = hero.getBoundingClientRect();
+      frameTop = fr.top + window.scrollY;
+      runway = Math.max(fr.height - hr.height, 1);
     };
     measure();
+    // Self-healing: fonts settle after hydration, and the first layout can
+    // differ from the emulated one — so re-measure when they land, and once
+    // more every time a scroll gesture wakes the driver.
     window.addEventListener("load", measure);
     window.addEventListener("resize", measure);
     window.addEventListener("orientationchange", measure);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(measure).catch(() => {});
+    }
+    const measureRo =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    measureRo?.observe(frame);
+    measureRo?.observe(hero);
+    window.requestAnimationFrame(measure);
 
     let raf = 0;
     let q = 0;
@@ -115,6 +128,7 @@ export default function HeroExit() {
 
     const onScroll = () => {
       if (awake) return;
+      measure(); // self-healing, once per gesture
       awake = true;
       raf = requestAnimationFrame(tick);
     };
@@ -122,6 +136,7 @@ export default function HeroExit() {
 
     return () => {
       cancelAnimationFrame(raf);
+      measureRo?.disconnect();
       window.removeEventListener("load", measure);
       window.removeEventListener("resize", measure);
       window.removeEventListener("orientationchange", measure);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import "./build-tabs.css";
 
 /**
@@ -17,6 +17,34 @@ import "./build-tabs.css";
  * the field rests as a still texture. The loop is gated on visibility and
  * hidden tabs, and the whole thing costs a few hundred fillRects a frame.
  */
+/** Each letter becomes its own span so the cursor can act on it. Spaces stay
+ *  plain text, so the line still wraps at word boundaries as before. */
+function splitLine(line: string, withPeriod: boolean) {
+  const body = withPeriod ? line.slice(0, -1) : line;
+  const words = body.split(" ");
+  const nodes: ReactNode[] = [];
+  words.forEach((word, wi) => {
+    if (wi > 0) nodes.push(" ");
+    nodes.push(
+      <span className="rh-word" key={`w${wi}`}>
+        {Array.from(word).map((ch, ci) => (
+          <span className="rh-char" aria-hidden="true" key={ci}>
+            {ch}
+          </span>
+        ))}
+      </span>,
+    );
+  });
+  if (withPeriod) {
+    nodes.push(
+      <span className="rh-char rh-period" aria-hidden="true" key="period">
+        .
+      </span>,
+    );
+  }
+  return nodes;
+}
+
 export function ReactiveHeadline({ lines, label }: { lines: string[]; label: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -74,6 +102,16 @@ export function ReactiveHeadline({ lines, label }: { lines: string[]; label: str
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const REACH = 120;
 
+    // spreading ripples: the cursor leaves a ring of light that travels
+    // outward from where it passed and fades — the field answers the hand
+    type Ripple = { x: number; y: number; born: number };
+    const ripples: Ripple[] = [];
+    const RIPPLE_SPEED = 240; // px per second
+    const RIPPLE_LIFE = 1.7; // seconds
+    const RIPPLE_WIDTH = 30; // px, ring thickness
+    let lastSpawnX = -1e4;
+    let lastSpawnY = -1e4;
+
     const onMove = (event: PointerEvent) => {
       const rect = wrap.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
@@ -82,6 +120,14 @@ export function ReactiveHeadline({ lines, label }: { lines: string[]; label: str
         pointer.ex = pointer.x;
         pointer.ey = pointer.y;
         pointer.active = true;
+      }
+      // a new ring every time the cursor has moved on enough
+      const moved = Math.hypot(pointer.x - lastSpawnX, pointer.y - lastSpawnY);
+      if (moved > 26) {
+        lastSpawnX = pointer.x;
+        lastSpawnY = pointer.y;
+        ripples.push({ x: pointer.x, y: pointer.y, born: performance.now() });
+        if (ripples.length > 12) ripples.shift();
       }
     };
     const onLeave = () => {
@@ -109,14 +155,38 @@ export function ReactiveHeadline({ lines, label }: { lines: string[]; label: str
       scrollDrift += (driftTarget - scrollDrift) * 0.06;
 
       ctx.clearRect(0, 0, width, height);
-      const t = (performance.now() - t0) / 1000;
+      const now = performance.now();
+      const t = (now - t0) / 1000;
       const reach2 = REACH * REACH;
+
+      // retire spent rings; keep the live ones for this frame
+      while (ripples.length && (now - ripples[0].born) / 1000 > RIPPLE_LIFE) {
+        ripples.shift();
+      }
+      const live = ripples.map((r) => {
+        const age = (now - r.born) / 1000;
+        return { x: r.x, y: r.y, radius: age * RIPPLE_SPEED, fade: 1 - age / RIPPLE_LIFE };
+      });
 
       for (const dot of dots) {
         let px = dot.x;
         let py = dot.y + scrollDrift * (0.35 + (dot.row % 5) * 0.16);
         let greenMix = 0;
         let lift = 0;
+
+        // rings push dots outward as they pass, then the field settles
+        for (const ring of live) {
+          const rdx = dot.x - ring.x;
+          const rdy = dot.y - ring.y;
+          const rd = Math.sqrt(rdx * rdx + rdy * rdy) || 1;
+          const offset = (rd - ring.radius) / RIPPLE_WIDTH;
+          if (Math.abs(offset) > 2.2) continue;
+          const crest = Math.exp(-offset * offset) * ring.fade;
+          px += (rdx / rd) * crest * 5;
+          py += (rdy / rd) * crest * 5;
+          greenMix = Math.max(greenMix, crest);
+          lift = Math.max(lift, crest * 0.7);
+        }
 
         if (pointer.active && !coarse) {
           const ox = px - pointer.ex;
@@ -136,7 +206,7 @@ export function ReactiveHeadline({ lines, label }: { lines: string[]; label: str
 
         // idle shimmer: the field breathes very slowly
         const shimmer = 0.5 + 0.5 * Math.sin(t * 0.6 + dot.seed * Math.PI * 2);
-        let alpha = 0.1 + shimmer * 0.06 + glow * 0.1 + lift * 0.25;
+        let alpha = 0.1 + shimmer * 0.06 + glow * 0.1 + lift * 0.3;
         if (dot.green) alpha += 0.16;
         const r = 1 + dot.seed * 0.55 + lift * 0.7;
         if (dot.green || greenMix > 0.05) {
@@ -214,6 +284,55 @@ export function ReactiveHeadline({ lines, label }: { lines: string[]; label: str
     };
   }, []);
 
+  // The heading's own letters answer the cursor: each one lifts, spreads
+  // apart and takes on a neon-green glow as the pointer nears it.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const chars = Array.from(wrap.querySelectorAll<HTMLElement>(".rh-char"));
+    const REACH = 180;
+    let px = -1e4;
+    let py = -1e4;
+    let active = false;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      for (const el of chars) {
+        let e = 0;
+        if (active) {
+          const r = el.getBoundingClientRect();
+          const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py);
+          const k = Math.max(0, 1 - d / REACH);
+          e = k * k * (3 - 2 * k);
+        }
+        el.style.setProperty("--k", e.toFixed(3));
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    const onMove = (event: PointerEvent) => {
+      px = event.clientX;
+      py = event.clientY;
+      active = true;
+      schedule();
+    };
+    const onLeave = () => {
+      active = false;
+      schedule();
+    };
+    wrap.addEventListener("pointermove", onMove);
+    wrap.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      wrap.removeEventListener("pointermove", onMove);
+      wrap.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
   const last = lines.length - 1;
   return (
     <div className="rh-wrap" ref={wrapRef}>
@@ -221,14 +340,7 @@ export function ReactiveHeadline({ lines, label }: { lines: string[]; label: str
       <h2 className="rh-text" aria-label={label}>
         {lines.map((line, index) => (
           <span className="rh-line" key={index}>
-            {index === last && line.endsWith(".") ? (
-              <>
-                {line.slice(0, -1)}
-                <span className="rh-period">.</span>
-              </>
-            ) : (
-              line
-            )}
+            {splitLine(line, index === last && line.endsWith("."))}
           </span>
         ))}
       </h2>

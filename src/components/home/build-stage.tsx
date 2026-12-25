@@ -156,36 +156,36 @@ const TABS: BuildTab[] = [
     href: "/systems/full-stack",
     action: "See how a build runs",
     project: {
-      name: "Janjua Sports, end-to-end",
+      name: "RRRTX Systems, our own site",
       blurb:
-        "The same storefront, seen as a system: every component, page and integration built from scratch and handed over with the source.",
-      facts: ["Next.js storefront, no theme rental", "Source owned end-to-end", "Deploys as routine, not requests"],
-      url: "https://janjua-sports.vercel.app/",
-      urlLabel: "janjua-sports.vercel.app",
-      caseHref: "/work/janjua-sports-ecommerce",
+        "This site, run as a system: the homepage, the case studies and the assistant built in one codebase, on Next.js and Turso.",
+      facts: ["Next.js + Turso, built in-house", "Pages, case studies and assistant in one codebase", "Source owned, deployed from our repo"],
+      url: "https://rrrtx-systems.com/",
+      urlLabel: "rrrtx-systems.com",
+      caseHref: "/systems/full-stack",
       caseLabel: "Read the case study",
       desktop: {
-        src: "/assets/showcase/janjua-catalog-desktop.jpg",
+        src: "/assets/showcase/rrrtx-site-desktop.jpg",
         width: 1440,
         height: 900,
-        alt: "The Janjua Sports catalogue — category storefronts and product grid, live and owned end-to-end.",
+        alt: "RRRTX Systems' own homepage — the hero, the light system and the live assistant, built and owned by us.",
       },
       mobile: {
-        src: "/assets/work-janjua-catalog.webp",
-        width: 360,
-        height: 480,
-        alt: "The catalogue on a phone — the genuine product grid from the case study.",
+        src: "/assets/showcase/rrrtx-site-mobile.jpg",
+        width: 780,
+        height: 1688,
+        alt: "The RRRTX Systems homepage on a phone — the live mobile layout.",
       },
     },
     also: {
-      name: "Integrations",
-      caption: "Integrations · form to inbox, documented",
-      href: "/work/make-automation-agent",
+      name: "Janjua Sports",
+      caption: "Janjua Sports · Next.js, owned end-to-end",
+      href: "/work/janjua-sports-ecommerce",
       thumb: {
-        src: "/assets/work-make-deliver.webp",
-        width: 330,
-        height: 440,
-        alt: "The Gmail delivery step of the published Make.com blueprint.",
+        src: "/assets/work-janjua-catalog.webp",
+        width: 360,
+        height: 480,
+        alt: "The Janjua Sports catalogue — the genuine product grid from the case study.",
       },
     },
   },
@@ -194,14 +194,7 @@ const TABS: BuildTab[] = [
 export function BuildStage() {
   return (
     <section aria-label="What we build" className="capabilities-section">
-      {/* the light descending from the hero crosses the card's edge here */}
-      <div className="seam-threads" aria-hidden="true">
-        <svg viewBox="0 0 1200 260" preserveAspectRatio="none" focusable="false">
-          <path className="seam-thread seam-thread-1" d="M600 0 C 600 70, 560 96, 420 150 C 330 184, 300 220, 288 260" />
-          <path className="seam-thread seam-thread-2" d="M600 0 C 600 80, 640 104, 780 158 C 872 194, 902 226, 914 260" />
-          <path className="seam-thread seam-thread-3" d="M600 0 C 600 90, 596 130, 600 260" />
-        </svg>
-      </div>
+      {/* the light descending from the hero is carried by SectionLight below */}
       <SectionLight />
       <Container>
         <div className="ei-layout">

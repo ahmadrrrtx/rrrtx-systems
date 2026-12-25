@@ -187,13 +187,43 @@
   position: relative;
   z-index: 1;
   font-size: clamp(2.5rem, 4.6vw, 4.1rem);
-  font-weight: 800;
+  font-weight: 860;
   line-height: 0.98;
   letter-spacing: -0.045em;
   color: var(--color-ink);
 }
 .rh-line {
   display: block;
+}
+/* letters: each one lifts, spreads and glows as the cursor nears it */
+.rh-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.rh-char {
+  display: inline-block;
+  transform: translateY(calc(var(--k, 0) * -7px));
+  letter-spacing: calc(var(--k, 0) * 0.06em);
+  color: color-mix(in srgb, var(--color-ink) calc(100% - var(--k, 0) * 100%), #00b368);
+  text-shadow:
+    0 0 calc(var(--k, 0) * 20px) rgb(0 224 122 / calc(var(--k, 0) * 0.85)),
+    0 0 calc(var(--k, 0) * 6px) rgb(0 224 122 / calc(var(--k, 0) * 0.7));
+  transition:
+    transform 520ms var(--ease-brand),
+    letter-spacing 520ms var(--ease-brand),
+    color 480ms var(--ease-brand),
+    text-shadow 520ms var(--ease-brand);
+}
+.rh-char.rh-period {
+  color: var(--color-green);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rh-char {
+    transform: none;
+    letter-spacing: normal;
+    text-shadow: none;
+    transition: none;
+  }
 }
 .rh-period {
   color: var(--color-green);

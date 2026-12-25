@@ -187,6 +187,30 @@ export function SectionLight() {
       }
     };
 
+    /** Offset a centre-line into one strand of a twisting braid. */
+    const braid = (pts: number[][], r: RibbonDef, t: number, j: number, core: number) => {
+      const out: number[][] = [];
+      const n = pts.length;
+      const amp = Math.max(8, core * 0.4);
+      for (let i = 0; i < n; i += 1) {
+        const a = pts[Math.max(0, i - 1)];
+        const b = pts[Math.min(n - 1, i + 1)];
+        const tx = b[0] - a[0];
+        const ty = b[1] - a[1];
+        const len = Math.hypot(tx, ty) || 1;
+        const nx = -ty / len;
+        const ny = tx / len;
+        const u = i / (n - 1);
+        // 120° apart per strand, travelling with time — the twist flows
+        const off =
+          Math.sin(u * Math.PI * 2.4 + t * 0.9 + r.phase + j * 2.094) *
+          amp *
+          Math.sin(u * Math.PI);
+        out.push([pts[i][0] + nx * off, pts[i][1] + ny * off]);
+      }
+      return out;
+    };
+
     const drawRibbon = (pts: number[][], w: number, alpha: number, vertical: boolean) => {
       if (pts.length < 2 || alpha <= 0.004) return;
       const grad = vertical
@@ -337,7 +361,17 @@ export function SectionLight() {
         let alpha = r.alpha * breath * (energy + switchGlow) * (ri === 0 ? 1.15 : 1);
         if (footBand) alpha *= 0.9 + 0.2 * Math.sin(t * 0.8 + ri);
         const widen = ri === 0 ? 1 + catchGlow * 0.5 : 1;
-        drawRibbon(pts, Math.max(6, r.width * Math.min(width, 1300)) * widen, alpha, ri === 0 || footBand);
+        const core = Math.max(6, r.width * Math.min(width, 1300)) * widen;
+        // silk, not stripes: three fine strands braided around the centre
+        // line, so the light twists as it travels rather than sliding flat
+        for (let j = 0; j < 3; j += 1) {
+          drawRibbon(
+            braid(pts, r, t, j, core),
+            Math.max(1.4, core * 0.26),
+            alpha * (j === 1 ? 1 : 0.62),
+            ri === 0 || footBand,
+          );
+        }
         // two ever-flowing pulses per ribbon, out of phase
         const base = (t * r.speed * flow) / Math.max(width, height) + r.phase * 0.13;
         drawPulse(pts, base % 1, Math.min(0.65, alpha * 1.7));

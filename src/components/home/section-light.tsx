@@ -4,22 +4,29 @@ import { useEffect, useRef } from "react";
 
 /**
  * SectionLight — the emerald light system that continues the hero's field
- * into this chapter.
+ * into this chapter, alive the same way the hero's is.
  *
  * One canvas behind the whole section. The hero's descending filament is
  * caught at the card's top edge (the seam) and carried downward as a soft
  * emerald stream; a fifth of the way in it splits into ribbons that travel
  * behind the project showcase and along the lower sweep, with a wider,
- * fainter layer behind for depth. Fine technical geometry — dotted grid,
- * arcs, nodes, the same scaffold language as the hero network — sits
- * underneath, drifting a hair with the scroll. A few sparks ride the
- * ribbon paths and answer the cursor politely.
+ * fainter layer behind for depth. Two more ribbons run along the foot band,
+ * so the light also flows behind "Explore our capabilities".
  *
- * Continuity: the stream's brightness follows the hero's page-turn progress
- * (same geometry the bend uses), and every discipline selection dispatches
- * `ei:switch`, which sends one soft pulse down the ribbons — the light never
- * restarts, it responds. Under reduced motion or save-data the canvas never
- * starts and a still CSS wash carries the same composition.
+ * Reactive, like the hero's field:
+ * - the cursor bends the ribbons — they lean toward the pointer within a
+ *   couple hundred pixels and brighten, then ease home;
+ * - scrolling quickens the flow and lifts the glow with velocity;
+ * - as the page-turn completes, a bright pulse physically travels down the
+ *   entering stream from the seam — the light visibly arrives with you;
+ * - every discipline selection (`ei:switch`) sends a surge down the whole
+ *   system — the light never restarts, it answers.
+ *
+ * Fine technical geometry — dotted grid, arcs, nodes, the same scaffold
+ * language as the hero network — sits underneath, drifting a hair with the
+ * scroll. Sparks ride the ribbon paths and answer the cursor politely.
+ * Under reduced motion or save-data the canvas never starts and a still
+ * CSS wash carries the same composition.
  */
 
 const GREEN = "11 122 85";
@@ -74,8 +81,11 @@ export function SectionLight() {
       sectionTop = rect.top + window.scrollY;
       heroFrame = document.querySelector<HTMLElement>(".hero-tilt-frame");
       if (heroFrame) {
-        heroFrameTop = heroFrame.offsetTop;
-        heroRunway = Math.max(heroFrame.offsetHeight - window.innerHeight, 1);
+        const fr = heroFrame.getBoundingClientRect();
+        heroFrameTop = fr.top + window.scrollY;
+        const hero = document.querySelector<HTMLElement>('section[aria-label="Introduction"]');
+        const hr = hero?.getBoundingClientRect();
+        heroRunway = Math.max(fr.height - (hr?.height ?? window.innerHeight), 1);
       }
       buildGeometry();
     };
@@ -88,7 +98,6 @@ export function SectionLight() {
       const g = off.getContext("2d", { alpha: true });
       if (!g) return;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // dotted grid — the hero network's quieter cousin
       g.fillStyle = "rgb(16 18 16 / 0.05)";
       const step = width < 640 ? 22 : 26;
       for (let y = step; y < height; y += step) {
@@ -96,7 +105,6 @@ export function SectionLight() {
           g.fillRect(x, y, 1.2, 1.2);
         }
       }
-      // fine arcs + nodes
       g.strokeStyle = "rgb(16 18 16 / 0.06)";
       g.lineWidth = 1;
       g.setLineDash([1, 7]);
@@ -132,20 +140,24 @@ export function SectionLight() {
     /* ── ribbons ───────────────────────────────────────────────────────── */
     const ribbons: RibbonDef[] = [
       // the entering filament: seam → split point, centre stage
-      { pts: [[0.5, -0.02], [0.5, 0.1], [0.5, 0.17], [0.5, 0.24]], width: 0.052, alpha: 0.34, speed: 90, phase: 0 },
+      { pts: [[0.5, -0.02], [0.5, 0.1], [0.5, 0.17], [0.5, 0.24]], width: 0.055, alpha: 0.5, speed: 110, phase: 0 },
       // right branch — passes behind the showcase frames
-      { pts: [[0.5, 0.22], [0.66, 0.3], [0.82, 0.38], [0.9, 0.52], [0.78, 0.68], [0.6, 0.8]], width: 0.06, alpha: 0.26, speed: 70, phase: 1.7 },
+      { pts: [[0.5, 0.22], [0.66, 0.3], [0.82, 0.38], [0.9, 0.52], [0.78, 0.68], [0.6, 0.8]], width: 0.062, alpha: 0.4, speed: 84, phase: 1.7 },
       // lower-left sweep
-      { pts: [[0.5, 0.24], [0.4, 0.4], [0.28, 0.56], [0.16, 0.74], [0.1, 0.9]], width: 0.05, alpha: 0.2, speed: 60, phase: 3.1 },
+      { pts: [[0.5, 0.24], [0.4, 0.4], [0.28, 0.56], [0.16, 0.74], [0.1, 0.9]], width: 0.052, alpha: 0.32, speed: 72, phase: 3.1 },
       // deep layer — wider, fainter, behind everything
-      { pts: [[0.5, 0.2], [0.7, 0.34], [0.86, 0.5], [0.7, 0.72], [0.46, 0.9]], width: 0.12, alpha: 0.1, speed: 42, phase: 4.4 },
-      { pts: [[0.5, 0.26], [0.34, 0.44], [0.18, 0.62], [0.08, 0.84]], width: 0.1, alpha: 0.08, speed: 36, phase: 2.2 },
+      { pts: [[0.5, 0.2], [0.7, 0.34], [0.86, 0.5], [0.7, 0.72], [0.46, 0.9]], width: 0.13, alpha: 0.16, speed: 50, phase: 4.4 },
+      { pts: [[0.5, 0.26], [0.34, 0.44], [0.18, 0.62], [0.08, 0.84]], width: 0.11, alpha: 0.13, speed: 44, phase: 2.2 },
+      // the foot band — light flowing behind "Explore our capabilities"
+      { pts: [[0.06, 0.965], [0.3, 0.94], [0.55, 0.975], [0.78, 0.945], [0.96, 0.97]], width: 0.02, alpha: 0.4, speed: 130, phase: 5.3 },
+      { pts: [[0.1, 1.0], [0.4, 0.985], [0.68, 1.0], [0.92, 0.985]], width: 0.045, alpha: 0.18, speed: 90, phase: 0.9 },
     ];
 
-    /** Sample a ribbon into points with a slow wobble. */
+    /** Sample a ribbon into points with a slow wobble + cursor bend. */
     const sampleRibbon = (r: RibbonDef, t: number, out: number[][]) => {
       out.length = 0;
       const n = r.pts.length - 1;
+      const pointerLive = pointer.active && !coarse;
       for (let i = 0; i <= 22; i += 1) {
         const u = i / 22;
         const seg = Math.min(n - 1, Math.floor(u * n));
@@ -155,9 +167,22 @@ export function SectionLight() {
         let x = (p0[0] + (p1[0] - p0[0]) * lu) * width;
         let y = (p0[1] + (p1[1] - p0[1]) * lu) * height;
         // silk wobble — perpendicular, growing toward the middle
-        const wob = Math.sin(t * 0.5 + r.phase + u * 4.2) * 6 * Math.sin(u * Math.PI);
+        const wob = Math.sin(t * 0.55 + r.phase + u * 4.2) * 6.5 * Math.sin(u * Math.PI);
         x += wob;
-        y += Math.cos(t * 0.4 + r.phase * 1.3 + u * 3.1) * 3 * Math.sin(u * Math.PI);
+        y += Math.cos(t * 0.45 + r.phase * 1.3 + u * 3.1) * 3.2 * Math.sin(u * Math.PI);
+        // the field leans toward the cursor — reactive, like the hero's
+        if (pointerLive) {
+          const ox = pointer.ex - x;
+          const oy = pointer.ey - y;
+          const d2 = ox * ox + oy * oy;
+          if (d2 < 220 * 220) {
+            const d = Math.sqrt(d2) || 1;
+            const k = 1 - d / 220;
+            const ease = k * k * (3 - 2 * k);
+            x += (ox / d) * ease * 15;
+            y += (oy / d) * ease * 15;
+          }
+        }
         out.push([x, y]);
       }
     };
@@ -174,7 +199,7 @@ export function SectionLight() {
       ctx.strokeStyle = grad;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      // soft under-glow, then the silk core
+      // soft under-glow, then the silk core — the hero's recipe
       ctx.globalAlpha = alpha * 0.5;
       ctx.lineWidth = w * 2.1;
       strokePath(pts);
@@ -191,7 +216,7 @@ export function SectionLight() {
     };
 
     /** A bright pulse travelling along a ribbon — light visibly flowing. */
-    const drawPulse = (pts: number[][], s: number, alpha: number) => {
+    const drawPulse = (pts: number[][], s: number, alpha: number, lw = 2.2) => {
       const n = pts.length - 1;
       const at = (u: number) => {
         const i = Math.min(n - 1, Math.max(0, Math.floor(u * n)));
@@ -201,8 +226,8 @@ export function SectionLight() {
           pts[i][1] + (pts[i + 1][1] - pts[i][1]) * lu,
         ];
       };
-      const from = at(Math.max(0, s - 0.07));
-      const to = at(Math.min(1, s + 0.07));
+      const from = at(Math.max(0, s - 0.08));
+      const to = at(Math.min(1, s + 0.08));
       const mid = at(s);
       const g = ctx.createLinearGradient(from[0], from[1], to[0], to[1]);
       g.addColorStop(0, `rgb(${MINT} / 0)`);
@@ -210,7 +235,7 @@ export function SectionLight() {
       g.addColorStop(1, `rgb(${MINT} / 0)`);
       ctx.strokeStyle = g;
       ctx.lineCap = "round";
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = lw;
       ctx.beginPath();
       ctx.moveTo(from[0], from[1]);
       ctx.lineTo(mid[0], mid[1]);
@@ -220,10 +245,11 @@ export function SectionLight() {
 
     /* ── sparks riding the paths ───────────────────────────────────────── */
     type Spark = { rib: number; s: number; speed: number; off: number; r: number };
-    const sparks: Spark[] = Array.from({ length: 22 }, (_, i) => ({
-      rib: i % ribbons.length,
+    const sparks: Spark[] = Array.from({ length: 30 }, (_, i) => ({
+      // a third of the sparks ride the foot-band ribbons
+      rib: i < 20 ? i % 5 : 5 + (i % 2),
       s: (i * 0.137) % 1,
-      speed: 0.018 + (i % 5) * 0.007,
+      speed: 0.02 + (i % 5) * 0.008,
       off: ((i * 7) % 11) - 5,
       r: 1.1 + (i % 4) * 0.4,
     }));
@@ -255,7 +281,7 @@ export function SectionLight() {
       lastScrollY = y;
     };
 
-    let pulseT = 2; // >1 = idle; 0..1 = a discipline-switch pulse travelling
+    let pulseT = 2; // >1 = idle; 0..1 = a discipline-switch surge travelling
     const onSwitch = () => {
       pulseT = 0;
     };
@@ -269,7 +295,7 @@ export function SectionLight() {
     const paint = () => {
       const t = (performance.now() - t0) / 1000;
       velocity *= 0.95;
-      const flow = 1 + Math.min(velocity / 30, 1.1);
+      const flow = 1 + Math.min(velocity / 22, 1.6);
       if (pointer.active) {
         pointer.ex += (pointer.x - pointer.ex) * 0.16;
         pointer.ey += (pointer.y - pointer.ey) * 0.16;
@@ -279,12 +305,12 @@ export function SectionLight() {
       const turn = heroFrame
         ? clamp01((window.scrollY - heroFrameTop) / heroRunway)
         : 1;
-      const catchGlow = Math.sin(Math.min(turn, 1) * Math.PI) * 0.55;
-      const energy = 0.72 + catchGlow + Math.min(velocity / 90, 0.25);
+      const catchGlow = Math.sin(Math.min(turn, 1) * Math.PI) * 0.8;
+      const energy = 0.85 + catchGlow + Math.min(velocity / 60, 0.35);
 
       // the seam threads above answer the same energy
       if (seamHost) {
-        const seam = Math.min(1, 0.4 + catchGlow + Math.max(0, 1 - Math.abs(turn - 1) * 4) * 0.35).toFixed(3);
+        const seam = Math.min(1, 0.45 + catchGlow + Math.max(0, 1 - Math.abs(turn - 1) * 4) * 0.35).toFixed(3);
         if (seam !== lastSeam) {
           lastSeam = seam;
           seamHost.style.setProperty("--seam-glow", seam);
@@ -299,18 +325,30 @@ export function SectionLight() {
         ctx.drawImage(geometry, 0, par);
       }
 
-      if (pulseT <= 1.2) pulseT += 0.016 * flow;
-      const switchGlow = pulseT <= 1 ? Math.sin(pulseT * Math.PI) * 0.5 : 0;
+      if (pulseT <= 1.2) pulseT += 0.02 * flow;
+      const switchGlow = pulseT <= 1 ? Math.sin(pulseT * Math.PI) * 0.95 : 0;
 
       const pts: number[][] = [];
       ribbons.forEach((r, ri) => {
         sampleRibbon(r, t, pts);
-        const alpha = r.alpha * (energy + switchGlow) * (ri === 0 ? 1.15 : 1);
-        drawRibbon(pts, Math.max(6, r.width * Math.min(width, 1300)), alpha, ri === 0);
-        // the ever-flowing pulse
-        const s = ((t * r.speed * flow) / Math.max(width, height) + r.phase * 0.13) % 1;
-        drawPulse(pts, s, Math.min(0.5, alpha * 1.6));
-        if (pulseT <= 1) drawPulse(pts, pulseT, 0.55 * (1 - ri * 0.12));
+        // slow breathing — the field is alive even at rest
+        const breath = 0.86 + 0.14 * Math.sin(t * 0.5 + r.phase * 1.9);
+        const footBand = ri >= 5;
+        let alpha = r.alpha * breath * (energy + switchGlow) * (ri === 0 ? 1.15 : 1);
+        if (footBand) alpha *= 0.9 + 0.2 * Math.sin(t * 0.8 + ri);
+        const widen = ri === 0 ? 1 + catchGlow * 0.5 : 1;
+        drawRibbon(pts, Math.max(6, r.width * Math.min(width, 1300)) * widen, alpha, ri === 0 || footBand);
+        // two ever-flowing pulses per ribbon, out of phase
+        const base = (t * r.speed * flow) / Math.max(width, height) + r.phase * 0.13;
+        drawPulse(pts, base % 1, Math.min(0.65, alpha * 1.7));
+        drawPulse(pts, (base + 0.5) % 1, Math.min(0.45, alpha * 1.3));
+        // the light physically arrives with the page-turn: a bright pulse
+        // descends the entering stream in step with the bend
+        if (ri === 0 && turn > 0.02 && turn < 1.02) {
+          drawPulse(pts, Math.min(1, turn), 0.85, 3.2);
+        }
+        // a discipline switch sends a surge down the whole system
+        if (pulseT <= 1) drawPulse(pts, pulseT, 0.8 * (1 - ri * 0.08), 3);
       });
 
       // sparks
@@ -335,7 +373,7 @@ export function SectionLight() {
           }
         }
         const fade = Math.sin(sp.s * Math.PI); // die at the path ends, not mid-air
-        ctx.fillStyle = `rgb(${GREEN} / ${(fade * (0.3 + near * 0.45)).toFixed(3)})`;
+        ctx.fillStyle = `rgb(${GREEN} / ${(fade * (0.32 + near * 0.5)).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(x, y, sp.r + near * 0.8, 0, Math.PI * 2);
         ctx.fill();

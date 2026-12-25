@@ -112,20 +112,20 @@
 }
 .seam-thread {
   fill: none;
-  stroke: rgb(0 179 104 / 0.85);
+  stroke: rgb(0 179 104 / 0.9);
   stroke-linecap: round;
-  opacity: calc(0.25 + var(--seam-glow, 0.5) * 0.6);
-  filter: drop-shadow(0 0 6px rgb(0 224 122 / 0.5));
-  stroke-dasharray: 10 26;
-  animation: seam-flow 2.6s linear infinite;
+  opacity: calc(0.35 + var(--seam-glow, 0.5) * 0.65);
+  filter: drop-shadow(0 0 8px rgb(0 224 122 / 0.6));
+  stroke-dasharray: 12 24;
+  animation: seam-flow 2.2s linear infinite;
 }
 .seam-thread-2 {
-  stroke: rgb(52 211 153 / 0.7);
-  animation-duration: 3.4s;
+  stroke: rgb(52 211 153 / 0.8);
+  animation-duration: 2.9s;
 }
 .seam-thread-3 {
-  stroke: rgb(0 224 122 / 0.9);
-  animation-duration: 2s;
+  stroke: rgb(0 224 122 / 0.95);
+  animation-duration: 1.7s;
 }
 @keyframes seam-flow {
   to { stroke-dashoffset: -72; }
@@ -325,15 +325,55 @@
 }
 /* No-JS + no active discipline: only the first pane is shown by the CSS
    default. */
-.ei-pane:not([data-active="true"]) {
+.ei-pane:not([data-active="true"]):not([data-leaving="true"]) {
   display: none;
 }
 .ei-pane[data-active="true"] {
-  animation: ei-pane-in 380ms var(--ease-brand) both;
+  animation: ei-pane-in 460ms var(--ease-brand) both;
 }
 @keyframes ei-pane-in {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+/* the outgoing showcase fades and drifts up while the new one rises in —
+   a true hand-off, not a cut */
+.ei-pane[data-leaving="true"] {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  animation: ei-pane-out 320ms var(--ease-brand) both;
+}
+@keyframes ei-pane-out {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0; transform: translateY(-10px); filter: blur(2px); }
+}
+/* the emerald sweep that carries each change across the showcase */
+.ei-sweep {
+  position: absolute;
+  inset: -4% -2%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(0 179 104 / 0.16) 46%,
+    rgb(52 211 153 / 0.3) 50%,
+    rgb(0 179 104 / 0.16) 54%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+}
+.ei-sweep[data-on="true"] {
+  animation: ei-sweep 680ms var(--ease-brand) both;
+}
+@keyframes ei-sweep {
+  0% { opacity: 0; transform: translateX(-120%); }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(120%); }
 }
 
 /* the field note — clean paper over the light */
@@ -378,6 +418,27 @@
 }
 @keyframes ei-name-in {
   from { opacity: 0; transform: translateY(0.35em); }
+  to { opacity: 1; transform: none; }
+}
+/* the incoming field note sets itself in a gentle stagger — pill, name,
+   blurb, facts, actions, one after another */
+.ei-pane[data-active="true"] .ei-field-pill {
+  animation: ei-rise 440ms var(--ease-brand) 40ms both;
+}
+.ei-pane[data-active="true"] .ei-project-blurb {
+  animation: ei-rise 460ms var(--ease-brand) 110ms both;
+}
+.ei-pane[data-active="true"] .ei-facts li {
+  animation: ei-rise 460ms var(--ease-brand) both;
+}
+.ei-pane[data-active="true"] .ei-facts li:nth-child(1) { animation-delay: 170ms; }
+.ei-pane[data-active="true"] .ei-facts li:nth-child(2) { animation-delay: 230ms; }
+.ei-pane[data-active="true"] .ei-facts li:nth-child(3) { animation-delay: 290ms; }
+.ei-pane[data-active="true"] .ei-actions {
+  animation: ei-rise 480ms var(--ease-brand) 340ms both;
+}
+@keyframes ei-rise {
+  from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: none; }
 }
 .ei-project-blurb {
@@ -663,11 +724,13 @@
   inset: -1px 0 auto 0;
   height: 2px;
   background: var(--color-green);
+  box-shadow: 0 0 10px rgb(0 179 104 / 0.55);
   transform-origin: left center;
   transform: scaleX(0);
 }
+/* duration must match PASS_MS in build-tabs.tsx */
 .ei-foot-fill[data-on="true"] {
-  animation: ei-fill 6.5s linear forwards;
+  animation: ei-fill 4.5s linear forwards;
 }
 @keyframes ei-fill {
   from { transform: scaleX(0); }
@@ -810,8 +873,18 @@
   .rh-canvas {
     display: none;
   }
+  .ei-sweep {
+    display: none;
+  }
+  .ei-pane[data-leaving="true"] {
+    display: none;
+  }
   .ei-pane[data-active="true"],
   .ei-pane[data-active="true"] .ei-project-name[data-set="true"],
+  .ei-pane[data-active="true"] .ei-field-pill,
+  .ei-pane[data-active="true"] .ei-project-blurb,
+  .ei-pane[data-active="true"] .ei-facts li,
+  .ei-pane[data-active="true"] .ei-actions,
   .ei-pane[data-active="true"] .ei-device-desktop,
   .ei-pane[data-active="true"] .ei-device-phone {
     animation: none;

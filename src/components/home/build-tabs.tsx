@@ -53,9 +53,10 @@ export type BuildTab = {
   };
 };
 
-const PASS_MS = 6500;
+/** The rotation cadence — keep in sync with the ei-fill animation in CSS. */
+const PASS_MS = 4500;
 /** How long the chapter must be settled before the pass starts. */
-const SETTLE_MS = 900;
+const SETTLE_MS = 550;
 
 /**
  * "What we build" — the Engineering Index: a vertical four-discipline
@@ -76,21 +77,31 @@ const SETTLE_MS = 900;
  * - The selector becomes a real vertical tablist: arrow keys move,
  *   Home/End jump, focus follows selection (automatic activation), and
  *   each showcase is labelled by its own tab.
- * - The discipline clock advances every PASS_MS. The auto-advance stops for
- *   good on any interaction and offers a visible pause control while it
- *   runs (WCAG 2.2.2). It also never runs under `prefers-reduced-motion`.
+ * - Arriving at the chapter starts the rotation: Storefronts & Websites
+ *   first, then the next discipline every four and a half seconds, looping
+ *   — with a visible pause control while it runs (WCAG 2.2.2). A click or
+ *   keypress switches immediately and only pauses the pass (the play
+ *   control, or leaving and returning to the chapter, re-arms it); the
+ *   explicit pause button stays paused until play. It never runs under
+ *   `prefers-reduced-motion`.
  * - Switching disciplines dispatches `ei:switch`, so the emerald light
- *   behind the showcase answers the selection without ever restarting.
+ *   behind the showcase surges and answers the selection — it never
+ *   restarts. The outgoing showcase fades away while the incoming one
+ *   rises in, and a soft emerald sweep carries the change.
  */
 export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
   const [active, setActive] = useState(0);
+  const [leaving, setLeaving] = useState<number | null>(null);
+  const [sweep, setSweep] = useState(0);
   const [auto, setAuto] = useState(false);
   const [ready, setReady] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const takenOver = useRef(false);
+  const takenOver = useRef(false); // an interaction paused the pass
+  const userPaused = useRef(false); // the pause button — stays paused
   const activeRef = useRef(0);
   const progressRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<number | null>(null);
+  const leaveTimerRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -111,21 +122,29 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
     }
   }, []);
 
-  /** Stop for good: the reader has taken over, so it never restarts. */
-  const stopAuto = useCallback(() => {
+  /** Pause the pass (an interaction or the pause control did it). */
+  const pauseAuto = useCallback((explicit: boolean) => {
+    if (explicit) userPaused.current = true;
     takenOver.current = true;
     clearClock();
     setAuto(false);
-    if (progressRef.current) progressRef.current.style.animationPlayState = "paused";
   }, [clearClock]);
 
   const select = useCallback((next: number, focus = false) => {
     const bounded = Math.min(tabs.length - 1, Math.max(0, next));
-    const changed = activeRef.current !== bounded;
+    const prev = activeRef.current;
+    const changed = prev !== bounded;
     activeRef.current = bounded;
+    if (changed) {
+      // the outgoing showcase stays on screen just long enough to fade
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+      setLeaving(prev);
+      leaveTimerRef.current = window.setTimeout(() => setLeaving(null), 340);
+      setSweep((s) => s + 1);
+    }
     setActive(bounded);
     if (changed) {
-      // the light answers the selection — it never restarts, only pulses
+      // the light answers the selection — it never restarts, only surges
       window.dispatchEvent(new CustomEvent("ei:switch"));
     }
     if (focus) {
@@ -135,51 +154,56 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
   }, [tabs.length]);
 
   /**
-   * Auto-advance clock. One interval, one owner: it is cleared by `stopAuto`
-   * (so a click cannot leave a ticking timer behind — that bug shipped once),
-   * and restarted by the resume control.
+   * Auto-advance clock. One interval, one owner: it is cleared by
+   * `pauseAuto` (so a click cannot leave a ticking timer behind — that bug
+   * shipped once), and it loops — after the last discipline it returns to
+   * Storefronts and keeps the chapter alive. The explicit pause control is
+   * the WCAG 2.2.2 mechanism; any click only pauses until the chapter is
+   * next re-entered or play is pressed.
    */
   const startClock = useCallback(() => {
     clearClock();
     setAuto(true);
-    if (progressRef.current) progressRef.current.style.animationPlayState = "running";
     timerRef.current = window.setInterval(() => {
-      const next = activeRef.current + 1;
-      if (next > tabs.length - 1) {
-        stopAuto();
-        return;
-      }
+      const next = (activeRef.current + 1) % tabs.length;
       select(next);
-      if (next === tabs.length - 1) stopAuto();
     }, PASS_MS);
-  }, [clearClock, select, stopAuto, tabs.length]);
+  }, [clearClock, select, tabs.length]);
 
   /**
-   * The clock runs only while the chapter is actually on screen and settled:
-   * arrive, and the disciplines walk; scroll away, and they hold where they
-   * are without spending the reader's takeover flag.
+   * The clock runs while the chapter is on screen and settled: arrive, and
+   * the disciplines walk — Storefronts first, the next one every 4.5
+   * seconds; scroll away, and they hold where they are. Returning re-arms
+   * the pass unless the reader explicitly pressed pause.
    */
   useEffect(() => {
     if (!ready) return;
-    const root = panelRef.current;
+    const root = panelRef.current?.closest<HTMLElement>(".capabilities-section");
     if (!root) return;
 
     let settle = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.55;
-        if (visible && !takenOver.current) {
-          window.clearTimeout(settle);
-          settle = window.setTimeout(() => startClock(), SETTLE_MS);
+        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+        if (visible) {
+          if (!userPaused.current) {
+            // a fresh arrival re-arms a paused-by-interaction pass
+            takenOver.current = false;
+            window.clearTimeout(settle);
+            settle = window.setTimeout(() => {
+              if (!takenOver.current && !userPaused.current) startClock();
+            }, SETTLE_MS);
+          }
         } else {
           window.clearTimeout(settle);
+          // out of view: stop ticking, but don't spend the reader's intent
           if (!takenOver.current) {
             clearClock();
             setAuto(false);
           }
         }
       },
-      { threshold: [0, 0.55] },
+      { threshold: [0, 0.25] },
     );
     observer.observe(root);
 
@@ -192,13 +216,8 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
 
   /** The play control re-arms the pass from the current discipline. */
   const resume = () => {
+    userPaused.current = false;
     takenOver.current = false;
-    if (progressRef.current) {
-      // Restart the fill so it is honest about a fresh six-second dwell.
-      progressRef.current.style.animation = "none";
-      void progressRef.current.offsetWidth;
-      progressRef.current.style.animation = "";
-    }
     startClock();
   };
 
@@ -213,18 +232,18 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
     };
     if (!(event.key in keys)) return;
     event.preventDefault();
-    stopAuto();
+    pauseAuto(false);
     select(keys[event.key], true);
   };
 
   const onTabClick = (index: number) => {
-    stopAuto();
+    pauseAuto(false);
     select(index);
   };
 
   /** The live assistant is a real product on this page — open it. */
   const openAssistant = () => {
-    stopAuto();
+    pauseAuto(false);
     const candidates = Array.from(
       document.querySelectorAll<HTMLElement>("button, [role='button']"),
     );
@@ -235,7 +254,7 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
   };
 
   const scrollOn = () => {
-    stopAuto();
+    pauseAuto(false);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document
       .getElementById("doors")
@@ -281,8 +300,11 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
 
       {/* ── the showcase ───────────────────────────────────────────────── */}
       <div ref={panelRef} className="ei-showcase" data-build-auto={auto ? "true" : "false"}>
+        {/* the emerald sweep that carries each change */}
+        <span className="ei-sweep" aria-hidden="true" key={sweep} data-on={sweep > 0 ? "true" : "false"} />
         {tabs.map((tab, index) => {
           const current = index === active;
+          const isLeaving = index === leaving && !current;
           return (
             <section
               key={tab.n}
@@ -291,9 +313,10 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
               aria-labelledby={`build-tab-${tab.n}`}
               className="ei-pane"
               data-active={current ? "true" : "false"}
+              data-leaving={isLeaving ? "true" : "false"}
               // Hidden showcases are still in the DOM for no-JS parity, but
               // they must never be reachable or announced.
-              {...(current ? {} : { inert: "" as unknown as boolean })}
+              {...(current || isLeaving ? {} : { inert: "" as unknown as boolean })}
             >
               <div className="ei-field">
                 <p className="ei-field-pill">
@@ -407,6 +430,7 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
         </p>
         <div className="ei-foot-line" aria-hidden="true">
           <span
+            key={active}
             ref={progressRef}
             className="ei-foot-fill"
             data-on={auto ? "true" : "false"}
@@ -416,7 +440,7 @@ export function BuildTabs({ tabs }: { tabs: BuildTab[] }) {
           {String(active + 1).padStart(2, "0")} / {String(tabs.length).padStart(2, "0")}
         </span>
         {auto ? (
-          <button type="button" className="ei-play" onClick={stopAuto} aria-label="Pause the discipline rotation">
+          <button type="button" className="ei-play" onClick={() => pauseAuto(true)} aria-label="Pause the discipline rotation">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M9 6v12M15 6v12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
